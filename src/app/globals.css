@@ -141,6 +141,12 @@ body {
   @apply font-sans;
 }
 
+/* 弹层锁定滚动时：页面已常驻预留槽位，不再补偿 11px */
+html body[data-scroll-locked] {
+  padding-right: 0 !important;
+  margin-right: 0 !important;
+}
+
 /* 中文字体样式 */
 .font-chinese {
   font-family: 'PingFang SC', 'Hiragino Sans GB',
@@ -148,6 +154,12 @@ body {
 }
 
 /* 自定义滚动条样式 */
+/* 始终预留纵向滚动条槽位：内容高度变化 / 弹层锁定滚动时页面不再左右跳动 */
+html {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+}
+
 /* Webkit 浏览器 (Chrome, Safari, Edge) */
 ::-webkit-scrollbar {
   width: 8px;
