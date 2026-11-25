@@ -53,7 +53,7 @@ export async function GET(
           return new NextResponse(new Uint8Array(thumb), {
             headers: {
               'Content-Type': 'image/webp',
-              'Cache-Control': 'public, max-age=31536000, immutable',
+              'Cache-Control': 'public, max-age=2592000, immutable',
               'Content-Disposition': 'inline',
             },
           });
@@ -64,7 +64,7 @@ export async function GET(
         return new NextResponse(new Uint8Array(buffer), {
           headers: {
             'Content-Type': contentType,
-            'Cache-Control': 'public, max-age=31536000, immutable',
+            'Cache-Control': 'public, max-age=2592000, immutable',
             'Content-Disposition': 'inline',
           },
         });
@@ -134,7 +134,7 @@ export async function GET(
     return new NextResponse(data, {
       headers: {
         'Content-Type': contentType,
-        'Cache-Control': 'public, max-age=31536000, immutable', // 缓存1年
+        'Cache-Control': 'public, max-age=2592000, immutable', // 缓存30天
         'Content-Disposition': 'inline', // 直接在浏览器中显示
       },
     });

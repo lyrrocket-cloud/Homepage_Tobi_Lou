@@ -429,7 +429,7 @@ export default function Home() {
               {/* 头像容器 */}
               <div className="relative w-48 h-48 md:w-64 md:h-64 rounded-full overflow-hidden border-4 border-[#CEA472]/50 shadow-2xl shadow-[#CEA472]/20">
                 <Image
-                  src="/assets/avatar.jpg"
+                  src="/assets/avatar@2x.webp"
                   alt="Tobi Lou"
                   fill
                   className="object-cover"
@@ -510,7 +510,7 @@ export default function Home() {
           <div className="flex items-center justify-center gap-3 mb-4">
             <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-[#CEA472]/50 shadow-lg shadow-[#CEA472]/30">
               <Image
-                src="/assets/avatar.jpg"
+                src="/assets/avatar@2x.webp"
                 alt="Tobi Lou"
                 fill
                 className="object-cover"

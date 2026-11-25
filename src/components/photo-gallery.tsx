@@ -245,11 +245,10 @@ export function PhotoGallery({
       {/* 背景图 */}
       <div className="fixed inset-0 z-0">
         <Image
-          src="/assets/background.jpg"
+          src="/assets/background.webp"
           alt="背景"
           fill
           className="object-cover"
-          priority
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0f] via-[#0a0a0f]/95 to-[#0a0a0f]/80" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0f]/60 via-transparent to-[#0a0a0f]" />

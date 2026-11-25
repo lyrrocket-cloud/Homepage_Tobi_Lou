@@ -57,24 +57,37 @@ const nextConfig: NextConfig = {
     },
   },
 
-  // HTTP 头设置
+  // HTTP 头设置（按类型分级缓存；同一路径只保留一个 Cache-Control）
+  // Next 对命中多条规则的同名 header 取最后一条，因此从宽到窄排列
   async headers() {
     return [
       {
+        // HTML 文档：允许协商缓存，ETag/Last-Modified 由 Next 输出并保留
         source: '/:path*',
+        headers: [{ key: 'Cache-Control', value: 'no-cache' }],
+      },
+      {
+        // 动态接口：不缓存业务数据
+        source: '/api/:path*',
+        headers: [{ key: 'Cache-Control', value: 'no-store' }],
+      },
+      {
+        // 图片代理：已按宽度输出 webp
+        source: '/api/image/:path*',
         headers: [
-          {
-            key: 'Cache-Control',
-            value: 'no-store, no-cache, must-revalidate, max-age=0',
-          },
-          {
-            key: 'Pragma',
-            value: 'no-cache',
-          },
-          {
-            key: 'Expires',
-            value: '0',
-          },
+          { key: 'Cache-Control', value: 'public, max-age=2592000, immutable' },
+        ],
+      },
+      {
+        // 自有静态资源（图片、字体）：保留 ETag
+        source: '/assets/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
+      },
+      {
+        // 带 hash 的构建产物
+        source: '/_next/static/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         ],
       },
     ];

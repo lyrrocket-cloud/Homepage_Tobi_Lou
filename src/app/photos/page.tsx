@@ -70,11 +70,10 @@ function PhotoGalleryLoading() {
     <div className="min-h-screen bg-[#0a0a0f] relative overflow-hidden">
       <div className="fixed inset-0 z-0">
         <Image
-          src="/assets/background.jpg"
+          src="/assets/background.webp"
           alt="背景"
           fill
           className="object-cover"
-          priority
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/80 to-black/90" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-black/60" />

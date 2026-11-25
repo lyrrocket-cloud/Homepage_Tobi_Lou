@@ -50,6 +50,15 @@ export default function RootLayout({
   return (
     <html lang="zh-CN">
       <body className={`antialiased`}>
+        {/* 首屏背景图唯一预加载入口，组件内不再重复触发 */}
+        <link
+          rel="preload"
+          as="image"
+          href="/assets/background.webp"
+          imageSrcSet="/assets/background.webp 1600w"
+          imageSizes="100vw"
+          fetchPriority="high"
+        />
         <SmoothScroll />
         <GlobalBackground />
         <GlobalNav />

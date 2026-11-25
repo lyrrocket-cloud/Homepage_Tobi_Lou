@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { isPhotoTransitionPending } from '@/lib/photo-transition';
 
 /** 首页全屏背景图，加载完成前遮罩保持不透明，避免慢网下露出黑底 */
-const HOME_BG_IMAGE = '/assets/background.jpg';
+const HOME_BG_IMAGE = '/assets/background.webp';
 /** 背景图加载失败/过慢时的兜底，防止遮罩卡死 */
 const BG_READY_TIMEOUT = 1500;
 
@@ -54,20 +54,32 @@ export default function Template({ children }: { children: React.ReactNode }) {
     };
     const timer = window.setTimeout(release, BG_READY_TIMEOUT);
 
-    const img = new Image();
-    img.onload = release;
-    img.onerror = release;
-    img.src = HOME_BG_IMAGE;
-    // 已在缓存中/已完成解码
-    if (img.complete) {
+    // 背景图由 layout 的 preload 统一发起，这里只等待它完成，不再重复请求
+    const link = document.querySelector<HTMLLinkElement>(
+      `link[rel="preload"][as="image"][href="${HOME_BG_IMAGE}"]`
+    );
+    if (!link) {
       release();
+      return;
     }
+
+    // 已在缓存中/已完成加载
+    const alreadyLoaded = performance
+      .getEntriesByType('resource')
+      .some((entry) => entry.name === link.href);
+    if (alreadyLoaded) {
+      release();
+      return;
+    }
+
+    link.addEventListener('load', release);
+    link.addEventListener('error', release);
 
     return () => {
       done = true;
       window.clearTimeout(timer);
-      img.onload = null;
-      img.onerror = null;
+      link.removeEventListener('load', release);
+      link.removeEventListener('error', release);
     };
   }, [pathname, skipOverlay]);
 

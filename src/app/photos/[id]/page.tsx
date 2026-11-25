@@ -173,7 +173,7 @@ export default function PhotoDetailPage() {
     <div className="min-h-screen bg-transparent relative overflow-hidden">
       {/* 背景 */}
       <div className="fixed inset-0 z-0">
-        <Image src="/assets/background.jpg" alt="" fill priority className="object-cover" />
+        <Image src="/assets/background.webp" alt="" fill className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/80 to-black/90" />
       </div>
 

@@ -59,12 +59,10 @@ export function GlobalBackground() {
   return (
     <div className="fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
       <Image
-        src="/assets/background.jpg"
+        src="/assets/background.webp"
         alt=""
         fill
         className="object-cover"
-        priority
-        quality={90}
       />
       {/* 垂直渐变遮罩 */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/80 to-black/90" />
