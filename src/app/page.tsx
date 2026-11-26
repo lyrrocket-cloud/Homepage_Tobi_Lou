@@ -355,27 +355,6 @@ function useInView<T extends HTMLElement>(options?: IntersectionObserverInit) {
 export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
   const [carouselPhotos, setCarouselPhotos] = useState<Photo[]>([]);
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  // 滚动进度（rAF 节流）
-  useEffect(() => {
-    let rafId = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        const doc = document.documentElement;
-        const total = doc.scrollHeight - doc.clientHeight;
-        const pct = total > 0 ? doc.scrollTop / total : 0;
-        setScrollProgress(pct);
-      });
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      cancelAnimationFrame(rafId);
-    };
-  }, []);
 
   // 各 section 的可见性
   const hero          = useInView<HTMLElement>();
@@ -412,12 +391,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-transparent text-white relative font-sans">
-      {/* 滚动进度条 */}
-      <div
-        className="scroll-progress-bar"
-        style={{ transform: `scaleX(${scrollProgress})` }}
-      />
-
       {/* Hero 区域 */}
       <section ref={hero.ref} className="relative py-20 pt-32 px-4">
         <div className="max-w-7xl mx-auto">

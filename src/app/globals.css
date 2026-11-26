@@ -361,19 +361,6 @@ html.lenis body {
   animation: drift-c 22s ease-in-out infinite alternate;
 }
 
-/* ===== 滚动进度条 ===== */
-.scroll-progress-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #CEA472, rgba(206, 164, 114, 0.4));
-  z-index: 200;
-  transform-origin: left;
-  will-change: transform;
-  box-shadow: 0 0 12px rgba(206, 164, 114, 0.6);
-}
-
 /* ===== Hero 入场 ===== */
 @keyframes hero-fade-up {
   from { opacity: 0; transform: translateY(24px); }
