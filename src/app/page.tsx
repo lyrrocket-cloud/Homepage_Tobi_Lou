@@ -20,6 +20,7 @@ import { PhotoCarousel } from '@/components/photo-carousel';
 import { SplitTextTitle } from '@/components/split-text-title';
 import { sizedImageUrl } from '@/lib/image-url';
 import { MapLoading } from '@/components/map-loading';
+import { NotesSection } from '@/components/notes-section';
 
 // 格式化日期：将 '2025.01' 转换为 '2025年01月'
 function formatDate(dateStr: string): string {
@@ -473,6 +474,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* 游记集 */}
+      <NotesSection />
 
       {/* Footer */}
       <footer

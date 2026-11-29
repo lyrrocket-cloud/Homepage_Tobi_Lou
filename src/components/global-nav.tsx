@@ -101,6 +101,7 @@ export function GlobalNav() {
   const links = [
     { href: '/', label: '首页', external: false },
     { href: '/photos', label: '照片集', external: false },
+    { href: '/notes', label: '游记集', external: false },
     { href: 'https://lyrrocket.quickconnect.cn/mo/sharing/7xLwl056X', label: '视频集', external: true },
   ];
 
@@ -112,7 +113,7 @@ export function GlobalNav() {
           <div className="w-10"></div>
 
           {/* 中间导航链接 */}
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-5 md:gap-8">
             {links.map((link) => {
               const isActive =
                 !link.external &&

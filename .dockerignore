@@ -26,7 +26,5 @@ logs
 .idea
 
 # 文档与素材（不参与构建）
-*.md
-assets
 scripts
 coze.config.json
