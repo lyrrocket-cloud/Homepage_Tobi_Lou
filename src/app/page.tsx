@@ -365,6 +365,7 @@ export default function Home() {
   const worldTracker  = useInView<HTMLDivElement>();
   const chinaTracker  = useInView<HTMLDivElement>();
   const footer        = useInView<HTMLElement>();
+  const notesReveal   = useInView<HTMLElement>();
 
   // 获取最新的9张照片用于轮播
   useEffect(() => {
@@ -476,7 +477,12 @@ export default function Home() {
       </section>
 
       {/* 游记集 */}
-      <NotesSection />
+      <section
+        ref={notesReveal.ref}
+        className={`relative py-12 reveal ${notesReveal.onceVisible ? 'is-visible' : ''}`}
+      >
+        <NotesSection />
+      </section>
 
       {/* Footer */}
       <footer
