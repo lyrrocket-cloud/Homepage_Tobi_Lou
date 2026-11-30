@@ -2,7 +2,7 @@
 title: "【西北】西行路上"
 destination: "中国 · 西北"
 date: 2016-10-31
-cover: "/api/image/notes%2Fnorthwest%2Fcover.webp"
+cover: "/api/image/notes%2Fnorthwest%2Fcover.gif"
 coverWidth: 600
 coverHeight: 338
 source: "https://www.mafengwo.cn/i/6281954.html"
@@ -29,13 +29,13 @@ summary: "广袤的 西北 大地正是一片神奇的土地，"
 
 ![](/api/image/notes%2Fnorthwest%2Fimg-003.webp)
 
-![](/api/image/notes%2Fnorthwest%2Fimg-004.webp)
+![](/api/image/notes%2Fnorthwest%2Fimg-004.gif)
 
 ![](/api/image/notes%2Fnorthwest%2Fimg-005.webp)
 
 茶卡盐湖
 
-![](/api/image/notes%2Fnorthwest%2Fimg-006.webp)
+![](/api/image/notes%2Fnorthwest%2Fimg-006.gif)
 
 茶卡盐湖
 
@@ -43,7 +43,7 @@ summary: "广袤的 西北 大地正是一片神奇的土地，"
 
 月牙泉
 
-![](/api/image/notes%2Fnorthwest%2Fimg-008.webp)
+![](/api/image/notes%2Fnorthwest%2Fimg-008.gif)
 
 ![](/api/image/notes%2Fnorthwest%2Fimg-009.webp)
 
@@ -53,7 +53,7 @@ summary: "广袤的 西北 大地正是一片神奇的土地，"
 
 张掖七彩丹霞旅游景区
 
-![](/api/image/notes%2Fnorthwest%2Fimg-011.webp)
+![](/api/image/notes%2Fnorthwest%2Fimg-011.gif)
 
 张掖七彩丹霞旅游景区
 
@@ -149,7 +149,7 @@ Tips：
 
 起伏的道路逐渐开阔，之前因为堵车郁郁的心情也变得开朗起来。
 
-![](/api/image/notes%2Fnorthwest%2Fimg-027.webp)
+![](/api/image/notes%2Fnorthwest%2Fimg-027.gif)
 
 Tips：
 
@@ -187,9 +187,9 @@ Tips：
 
 湖边藏民为了吸引游客而搭设的种种人造景观也显的有些突兀。
 
-![](/api/image/notes%2Fnorthwest%2Fimg-030.webp)
+![](/api/image/notes%2Fnorthwest%2Fimg-030.gif)
 
-![](/api/image/notes%2Fnorthwest%2Fimg-004.webp)
+![](/api/image/notes%2Fnorthwest%2Fimg-004.gif)
 
 回想去年十一，也是经 青海湖 借青藏铁路入藏，
 
@@ -267,7 +267,7 @@ Tips：
 
 Tips：茶卡盐湖实际上是一个非常依赖天气和时刻的景区，每天正午阳光最盛湖面平静如镜的时刻才是观赏其的最佳时刻。
 
-![](/api/image/notes%2Fnorthwest%2Fimg-006.webp)
+![](/api/image/notes%2Fnorthwest%2Fimg-006.gif)
 
 茶卡盐湖
 
@@ -317,7 +317,7 @@ Tips：
 
 供司机休憩，供游客
 
-![](/api/image/notes%2Fnorthwest%2Fimg-047.webp)
+![](/api/image/notes%2Fnorthwest%2Fimg-047.gif)
 
 ![](/api/image/notes%2Fnorthwest%2Fimg-048.webp)
 
@@ -335,7 +335,7 @@ Tips：
 
 途经于此千万不要错过这里。
 
-![](/api/image/notes%2Fnorthwest%2Fimg-050.webp)
+![](/api/image/notes%2Fnorthwest%2Fimg-050.gif)
 
 入夜，终于抵达 敦煌 。
 
@@ -553,7 +553,7 @@ Tips：
 
 倒是感觉制作成延时视频更加震撼一些。
 
-![](/api/image/notes%2Fnorthwest%2Fimg-008.webp)
+![](/api/image/notes%2Fnorthwest%2Fimg-008.gif)
 
 ![](/api/image/notes%2Fnorthwest%2Fimg-070.webp)
 
@@ -629,11 +629,11 @@ Tips：
 
 更显恢弘壮观。
 
-![](/api/image/notes%2Fnorthwest%2Fimg-080.webp)
+![](/api/image/notes%2Fnorthwest%2Fimg-080.gif)
 
 雅丹国家地质公园
 
-![](/api/image/notes%2Fnorthwest%2Fimg-081.webp)
+![](/api/image/notes%2Fnorthwest%2Fimg-081.gif)
 
 雅丹国家地质公园
 
@@ -1029,11 +1029,11 @@ Tips：
 
 居延海
 
-![](/api/image/notes%2Fnorthwest%2Fimg-129.webp)
+![](/api/image/notes%2Fnorthwest%2Fimg-129.gif)
 
 居延海
 
-![](/api/image/notes%2Fnorthwest%2Fimg-130.webp)
+![](/api/image/notes%2Fnorthwest%2Fimg-130.gif)
 
 居延海
 

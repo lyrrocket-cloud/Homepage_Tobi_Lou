@@ -2,7 +2,7 @@
 title: "【Exotic India】 当精彩与荒诞并行 - 印度纪行"
 destination: "印度"
 date: 2017-11-18
-cover: "/api/image/notes%2Findia%2Fcover.webp"
+cover: "/api/image/notes%2Findia%2Fcover.gif"
 coverWidth: 600
 coverHeight: 338
 source: "https://www.mafengwo.cn/i/7951444.html"
@@ -177,7 +177,7 @@ Lassi即酸奶，这家简陋的酸奶店据说提供全 瓦拉纳西 最好的�
 
 蓝色小屋
 
-![](/api/image/notes%2Findia%2Fimg-019.webp)
+![](/api/image/notes%2Findia%2Fimg-019.gif)
 
 入夜，另一场重头戏将如期在 恒河 边上演， 恒河 夜祭(Ganga Aarti)，
 
@@ -267,7 +267,7 @@ Lassi即酸奶，这家简陋的酸奶店据说提供全 瓦拉纳西 最好的�
 
 无论如何， 鹿野苑 是一个充满见证意义的地方，见证了 印度 的宗教变迁，见证了佛教的东南传播。
 
-![](/api/image/notes%2Findia%2Fimg-030.webp)
+![](/api/image/notes%2Findia%2Fimg-030.gif)
 
 ![](/api/image/notes%2Findia%2Fimg-031.webp)
 
@@ -291,7 +291,7 @@ Lassi即酸奶，这家简陋的酸奶店据说提供全 瓦拉纳西 最好的�
 
 但毫无疑问，这座经历了莫卧儿帝国多任皇帝建造的城堡，同样也是这个帝国辉煌的象征。
 
-![](/api/image/notes%2Findia%2Fimg-035.webp)
+![](/api/image/notes%2Findia%2Fimg-035.gif)
 
 阿格拉堡
 
@@ -373,7 +373,7 @@ Lassi即酸奶，这家简陋的酸奶店据说提供全 瓦拉纳西 最好的�
 
 泰姬陵
 
-![](/api/image/notes%2Findia%2Fimg-046.webp)
+![](/api/image/notes%2Findia%2Fimg-046.gif)
 
 泰姬陵
 
@@ -389,7 +389,7 @@ Lassi即酸奶，这家简陋的酸奶店据说提供全 瓦拉纳西 最好的�
 
 使得建筑主体更显得突出和伟岸。
 
-![](/api/image/notes%2Findia%2Fimg-048.webp)
+![](/api/image/notes%2Findia%2Fimg-048.gif)
 
 泰姬陵
 
@@ -505,7 +505,7 @@ Lassi即酸奶，这家简陋的酸奶店据说提供全 瓦拉纳西 最好的�
 
 想要心无旁骛的在这里游览，难度实在是非常大。
 
-![](/api/image/notes%2Findia%2Fimg-061.webp)
+![](/api/image/notes%2Findia%2Fimg-061.gif)
 
 法塔赫布尔西格里城
 
@@ -553,7 +553,7 @@ Lassi即酸奶，这家简陋的酸奶店据说提供全 瓦拉纳西 最好的�
 
 风之宫殿
 
-![](/api/image/notes%2Findia%2Fimg-069.webp)
+![](/api/image/notes%2Findia%2Fimg-069.gif)
 
 风之宫殿
 
@@ -615,7 +615,7 @@ Lassi即酸奶，这家简陋的酸奶店据说提供全 瓦拉纳西 最好的�
 
 坠入其中，是否能体会到17世纪，莫卧儿帝国的贵族精巧闲适的生活？
 
-![](/api/image/notes%2Findia%2Fimg-078.webp)
+![](/api/image/notes%2Findia%2Fimg-078.gif)
 
 琥珀堡
 
@@ -753,7 +753,7 @@ Lassi即酸奶，这家简陋的酸奶店据说提供全 瓦拉纳西 最好的�
 
 这座孤岛便如同莲花盛放，不停生长，哺育世间万物。
 
-![](/api/image/notes%2Findia%2Fimg-102.webp)
+![](/api/image/notes%2Findia%2Fimg-102.gif)
 
 巴哈伊教莲花庙
 
@@ -795,7 +795,7 @@ Lassi即酸奶，这家简陋的酸奶店据说提供全 瓦拉纳西 最好的�
 
 是否他们才是 印度 的未来，终又一天摆脱目前的窘境，走向现代，文明的未来？
 
-![](/api/image/notes%2Findia%2Fimg-108.webp)
+![](/api/image/notes%2Findia%2Fimg-108.gif)
 
 胡马雍陵
 

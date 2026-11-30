@@ -2,7 +2,7 @@
 title: "【冰岛】冰与火，黑与白"
 destination: "冰岛"
 date: 2019-05-02
-cover: "/api/image/notes%2Ficeland%2Fcover.webp"
+cover: "/api/image/notes%2Ficeland%2Fcover.gif"
 coverWidth: 640
 coverHeight: 360
 source: "https://www.mafengwo.cn/i/12573494.html"
@@ -89,7 +89,7 @@ Eldborg Crater
 
 哈尔格林姆教堂
 
-![](/api/image/notes%2Ficeland%2Fimg-013.webp)
+![](/api/image/notes%2Ficeland%2Fimg-013.gif)
 
 入夜，前往 雷克雅未克 郊外的Grotta 灯塔 ，欣赏期待已久的 北极 光，
 
@@ -121,7 +121,7 @@ Eldborg Crater
 
 因此初识 冰岛 从这里开始，再为合适不过。
 
-![](/api/image/notes%2Ficeland%2Fimg-017.webp)
+![](/api/image/notes%2Ficeland%2Fimg-017.gif)
 
 斯奈山半岛
 
@@ -163,7 +163,7 @@ Eldborg Crater
 
 斯奈山半岛
 
-![](/api/image/notes%2Ficeland%2Fimg-023.webp)
+![](/api/image/notes%2Ficeland%2Fimg-023.gif)
 
 Eldborg Crater
 
@@ -267,7 +267,7 @@ Eldborg Crater
 
 斯奈山半岛
 
-![](/api/image/notes%2Ficeland%2Fimg-035.webp)
+![](/api/image/notes%2Ficeland%2Fimg-035.gif)
 
 教会山
 
@@ -403,7 +403,7 @@ Eldborg Crater
 
 辛格维勒国家公园
 
-![](/api/image/notes%2Ficeland%2Fimg-052.webp)
+![](/api/image/notes%2Ficeland%2Fimg-052.gif)
 
 大间歇泉
 
@@ -427,7 +427,7 @@ Eldborg Crater
 
 大间歇泉
 
-![](/api/image/notes%2Ficeland%2Fimg-055.webp)
+![](/api/image/notes%2Ficeland%2Fimg-055.gif)
 
 黄金瀑布
 
@@ -463,7 +463,7 @@ Eldborg Crater
 
 ![](/api/image/notes%2Ficeland%2Fimg-060.webp)
 
-![](/api/image/notes%2Ficeland%2Fimg-061.webp)
+![](/api/image/notes%2Ficeland%2Fimg-061.gif)
 
 斯科加瀑布
 
@@ -531,7 +531,7 @@ Eldborg Crater
 
 索荷马塞杜 飞机残骸
 
-![](/api/image/notes%2Ficeland%2Fimg-069.webp)
+![](/api/image/notes%2Ficeland%2Fimg-069.gif)
 
 黑沙滩
 
@@ -555,7 +555,7 @@ Eldborg Crater
 
 黑沙滩
 
-![](/api/image/notes%2Ficeland%2Fimg-072.webp)
+![](/api/image/notes%2Ficeland%2Fimg-072.gif)
 
 黑沙滩
 
@@ -625,11 +625,11 @@ Eldborg Crater
 
 光线与气泡发生散射，形成了这沁人心脾的蓝色。
 
-![](/api/image/notes%2Ficeland%2Fimg-079.webp)
+![](/api/image/notes%2Ficeland%2Fimg-079.gif)
 
 瓦特纳冰川国家公园
 
-![](/api/image/notes%2Ficeland%2Fimg-080.webp)
+![](/api/image/notes%2Ficeland%2Fimg-080.gif)
 
 瓦特纳冰川国家公园
 
@@ -655,7 +655,7 @@ Eldborg Crater
 
 瓦特纳冰川国家公园
 
-![](/api/image/notes%2Ficeland%2Fimg-085.webp)
+![](/api/image/notes%2Ficeland%2Fimg-085.gif)
 
 冰河湖
 
@@ -691,7 +691,7 @@ Eldborg Crater
 
 冰河湖
 
-![](/api/image/notes%2Ficeland%2Fimg-090.webp)
+![](/api/image/notes%2Ficeland%2Fimg-090.gif)
 
 冰河湖
 

@@ -51,7 +51,7 @@ summary: "香格里拉 在哪里？"
 
 对后续旅程，也愈发期待。
 
-![](/api/image/notes%2Fshangri-la%2Fimg-003.webp)
+![](/api/image/notes%2Fshangri-la%2Fimg-003.gif)
 
 按照计划，
 
@@ -103,7 +103,7 @@ summary: "香格里拉 在哪里？"
 
 但对于初见318的小伙伴来说，已足够震撼。
 
-![](/api/image/notes%2Fshangri-la%2Fimg-009.webp)
+![](/api/image/notes%2Fshangri-la%2Fimg-009.gif)
 
 到达 理塘 后便转入了227国道，两边的风景也随之变化。
 
@@ -127,7 +127,7 @@ summary: "香格里拉 在哪里？"
 
 ![](/api/image/notes%2Fshangri-la%2Fimg-012.webp)
 
-![](/api/image/notes%2Fshangri-la%2Fimg-013.webp)
+![](/api/image/notes%2Fshangri-la%2Fimg-013.gif)
 
 不少本地藏民，转着白塔，拂动着转经轮。
 
@@ -157,7 +157,7 @@ summary: "香格里拉 在哪里？"
 
 初识的 川西 ，在这一天给了我们一路惊奇。
 
-![](/api/image/notes%2Fshangri-la%2Fimg-016.webp)
+![](/api/image/notes%2Fshangri-la%2Fimg-016.gif)
 
 松茸是 川西 的另一份珍藏，
 
@@ -193,7 +193,7 @@ summary: "香格里拉 在哪里？"
 
 ![](/api/image/notes%2Fshangri-la%2Fimg-018.webp)
 
-![](/api/image/notes%2Fshangri-la%2Fimg-019.webp)
+![](/api/image/notes%2Fshangri-la%2Fimg-019.gif)
 
 从这里出发，亚丁的游览线路会分为长线和短线，
 
@@ -235,7 +235,7 @@ summary: "香格里拉 在哪里？"
 
 如果天气好，还可以在此眺望，三神山之首央迈勇。
 
-![](/api/image/notes%2Fshangri-la%2Fimg-026.webp)
+![](/api/image/notes%2Fshangri-la%2Fimg-026.gif)
 
 因为这天，一来同行的伙伴高反严重，二来当日的天气实在不佳，
 
@@ -279,7 +279,7 @@ summary: "香格里拉 在哪里？"
 
 但无论如何，这里如待挖掘的宝藏，优美与优雅配得上 香格里拉 的称号。
 
-![](/api/image/notes%2Fshangri-la%2Fimg-031.webp)
+![](/api/image/notes%2Fshangri-la%2Fimg-031.gif)
 
 我们落宿的藏居的主人，是一对上了年纪的藏族夫妇。
 
@@ -439,7 +439,7 @@ summary: "香格里拉 在哪里？"
 
 富含碳酸钙的泉水，不断沉积，最终形成了这片层层叠叠的奇观。
 
-![](/api/image/notes%2Fshangri-la%2Fimg-049.webp)
+![](/api/image/notes%2Fshangri-la%2Fimg-049.gif)
 
 在无人机的帮助下，我们得以同 白水 台同框。
 
@@ -465,7 +465,7 @@ summary: "香格里拉 在哪里？"
 
 也使得习惯了在平原行驶的我们，一路走的心惊胆战。
 
-![](/api/image/notes%2Fshangri-la%2Fimg-053.webp)
+![](/api/image/notes%2Fshangri-la%2Fimg-053.gif)
 
 在虎跳峡，我们也亲眼见到了第一次道路塌方。
 
@@ -503,7 +503,7 @@ summary: "香格里拉 在哪里？"
 
 ![](/api/image/notes%2Fshangri-la%2Fimg-055.webp)
 
-![](/api/image/notes%2Fshangri-la%2Fimg-056.webp)
+![](/api/image/notes%2Fshangri-la%2Fimg-056.gif)
 
 狮子 山，大水车，这些 丽江 古城的标志，
 
@@ -513,7 +513,7 @@ summary: "香格里拉 在哪里？"
 
 令人眼花缭乱，但也勾勒了古城的商贸重镇的繁华。
 
-![](/api/image/notes%2Fshangri-la%2Fimg-057.webp)
+![](/api/image/notes%2Fshangri-la%2Fimg-057.gif)
 
 选择一处带有观景露台的客栈，便是拍摄 丽江 古城的最佳机位。
 
@@ -569,7 +569,7 @@ summary: "香格里拉 在哪里？"
 
 ![](/api/image/notes%2Fshangri-la%2Fimg-063.webp)
 
-![](/api/image/notes%2Fshangri-la%2Fimg-064.webp)
+![](/api/image/notes%2Fshangri-la%2Fimg-064.gif)
 
 第三站是情人滩，这里和大洛水一样，是一片巨大的亲水平台。
 

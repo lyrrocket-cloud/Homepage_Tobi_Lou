@@ -14,34 +14,36 @@ export function NoteCard({ note, priority = false, index = 0 }: NoteCardProps) {
   return (
     <Link
       href={`/notes/${note.slug}`}
-      className="photo-card group block border-0 rounded-none bg-black/40 backdrop-blur-sm hover:bg-black/60 transition-all duration-500 cursor-pointer overflow-hidden"
+      className="photo-card group border-0 rounded-none bg-black/40 backdrop-blur-sm hover:bg-black/60 transition-all duration-500 cursor-pointer overflow-hidden flex flex-col sm:flex-row"
       style={{ ['--pc-delay' as string]: `${index * 40}ms` }}
     >
-      <div className="relative aspect-[4/3] overflow-hidden">
+      <div className="relative w-full h-44 sm:w-72 md:w-80 sm:h-auto shrink-0 overflow-hidden bg-black/40">
         <Image
           src={note.cover}
           alt={note.title}
           fill
           priority={priority}
-          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          sizes="(max-width: 640px) 100vw, 320px"
           className="object-cover group-hover:scale-110 transition-transform duration-700"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-        <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-500">
-          <h3 className="text-white font-bold text-lg line-clamp-2">{note.title}</h3>
-        </div>
       </div>
-      <div className="p-4 bg-gradient-to-r from-black/60 to-black/40">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-          <div className="flex items-center gap-2 text-sm text-white/80">
-            <MapPin className="w-4 h-4 text-[#CEA472] flex-shrink-0" />
-            <span className="line-clamp-1">{note.destination}</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-white/60">
-            <Calendar className="w-4 h-4 text-[#CEA472] flex-shrink-0" />
-            <span>{formatNoteDate(note.date)}</span>
-          </div>
+      <div className="flex-1 p-5 md:p-6 bg-gradient-to-r from-black/60 to-black/40 flex flex-col justify-center">
+        <h3 className="text-xl md:text-2xl font-bold text-white group-hover:text-[#CEA472] transition-colors line-clamp-2">
+          {note.title}
+        </h3>
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-white/60">
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin className="w-4 h-4 text-[#CEA472]" />
+            {note.destination}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Calendar className="w-4 h-4 text-[#CEA472]" />
+            {formatNoteDate(note.date)}
+          </span>
         </div>
+        {note.summary ? (
+          <p className="mt-3 text-sm leading-6 text-white/45 line-clamp-2">{note.summary}</p>
+        ) : null}
       </div>
     </Link>
   );

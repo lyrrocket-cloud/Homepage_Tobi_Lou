@@ -2,7 +2,7 @@
 title: "【埃及】入埃及记"
 destination: "埃及"
 date: 2018-08-27
-cover: "/api/image/notes%2Fegypt%2Fcover.webp"
+cover: "/api/image/notes%2Fegypt%2Fcover.gif"
 coverWidth: 480
 coverHeight: 270
 source: "https://www.mafengwo.cn/i/10336690.html"
@@ -189,7 +189,7 @@ summary: "埃及 ，"
 
 ![](/api/image/notes%2Fegypt%2Fimg-016.webp)
 
-![](/api/image/notes%2Fegypt%2Fimg-017.webp)
+![](/api/image/notes%2Fegypt%2Fimg-017.gif)
 
 很多人说 阿斯旺 的尼罗河是最美的，
 
@@ -257,7 +257,7 @@ summary: "埃及 ，"
 
 阿布辛贝勒神庙
 
-![](/api/image/notes%2Fegypt%2Fimg-027.webp)
+![](/api/image/notes%2Fegypt%2Fimg-027.gif)
 
 阿布辛贝勒神庙
 
@@ -493,11 +493,11 @@ summary: "埃及 ，"
 
 ![](/api/image/notes%2Fegypt%2Fimg-045.webp)
 
-![](/api/image/notes%2Fegypt%2Fimg-046.webp)
+![](/api/image/notes%2Fegypt%2Fimg-046.gif)
 
-![](/api/image/notes%2Fegypt%2Fimg-047.webp)
+![](/api/image/notes%2Fegypt%2Fimg-047.gif)
 
-![](/api/image/notes%2Fegypt%2Fimg-048.webp)
+![](/api/image/notes%2Fegypt%2Fimg-048.gif)
 
 论热气球很多人会想到 土耳其 的 卡帕多奇亚 ，
 
@@ -747,7 +747,7 @@ summary: "埃及 ，"
 
 ![](/api/image/notes%2Fegypt%2Fimg-070.webp)
 
-![](/api/image/notes%2Fegypt%2Fimg-071.webp)
+![](/api/image/notes%2Fegypt%2Fimg-071.gif)
 
 赫尔格达 最初的成名是因为这座小城边的 红海 中，蕴含了大量瑰丽的珊瑚礁。
 
@@ -789,7 +789,7 @@ summary: "埃及 ，"
 
 ![](/api/image/notes%2Fegypt%2Fimg-075.webp)
 
-![](/api/image/notes%2Fegypt%2Fimg-076.webp)
+![](/api/image/notes%2Fegypt%2Fimg-076.gif)
 
 酒店的沙滩和泳池总体来说水平在线，
 
@@ -901,7 +901,7 @@ summary: "埃及 ，"
 
 吉萨金字塔群
 
-![](/api/image/notes%2Fegypt%2Fimg-088.webp)
+![](/api/image/notes%2Fegypt%2Fimg-088.gif)
 
 吉萨金字塔群
 
@@ -921,7 +921,7 @@ summary: "埃及 ，"
 
 吉萨金字塔群
 
-![](/api/image/notes%2Fegypt%2Fimg-090.webp)
+![](/api/image/notes%2Fegypt%2Fimg-090.gif)
 
 吉萨金字塔群
 

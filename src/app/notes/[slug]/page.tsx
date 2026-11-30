@@ -46,63 +46,71 @@ export default async function NoteDetailPage({
   const imageSizes = getImageSizes();
 
   return (
-    <main className="relative z-10 min-h-screen pt-28 pb-24 px-4">
-      <article className="max-w-3xl mx-auto">
-        <Link
-          href="/notes"
-          className="inline-flex items-center gap-2 text-sm text-[#FFFFFF]/50 hover:text-[#CEA472] transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          返回游记集
-        </Link>
-
-        <header className="mt-8">
-          <h1 className="text-3xl md:text-5xl font-bold leading-tight text-white">
-            {note.title}
-          </h1>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#FFFFFF]/50">
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-[#CEA472]" />
-              {note.destination}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-[#CEA472]" />
-              {formatNoteDate(note.date)}
-            </span>
-          </div>
-        </header>
-
-        <div className="mt-8 overflow-hidden rounded-2xl border border-[#CEA472]/20">
-          <Image
-            src={note.cover}
-            alt={note.title}
-            width={note.coverWidth}
-            height={note.coverHeight}
-            priority
-            sizes="(max-width: 768px) 100vw, 768px"
-            className="w-full h-auto"
-          />
+    <main className="relative z-10 min-h-screen pt-24 pb-16 px-4">
+      <div className="max-w-5xl mx-auto">
+        <div className="animate-section-in" style={{ animationDelay: '200ms' }}>
+          <Link
+            href="/notes"
+            className="inline-flex items-center gap-2 text-sm text-[#CEA472] hover:text-[#CEA472]/80 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            返回
+          </Link>
         </div>
 
-        <div className="mt-10 border-t border-[#CEA472]/15 pt-10">
+        <div className="mt-6 animate-section-in" style={{ animationDelay: '300ms' }}>
+          <div className="relative w-full overflow-hidden bg-black/40 border border-[#CEA472]/20">
+            <Image
+              src={note.cover}
+              alt={note.title}
+              width={note.coverWidth}
+              height={note.coverHeight}
+              priority
+              sizes="(max-width: 1024px) 100vw, 1024px"
+              className="w-full h-auto"
+            />
+          </div>
+
+          <div className="mt-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-semibold text-white">{note.title}</h1>
+              <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-white/70">
+                <span className="inline-flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-[#CEA472]" />
+                  {note.destination}
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-[#CEA472]" />
+                  {formatNoteDate(note.date)}
+                </span>
+              </div>
+            </div>
+            <a
+              href={note.source}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm text-[#CEA472]/80 hover:text-[#CEA472] transition-colors"
+            >
+              <ExternalLink className="w-4 h-4" />
+              马蜂窝原文
+            </a>
+          </div>
+        </div>
+
+        <div className="mt-10 animate-section-in" style={{ animationDelay: '400ms' }}>
           <NoteContent markdown={body} imageSizes={imageSizes} />
         </div>
 
-        <footer className="mt-16 flex flex-col items-center gap-4 border-t border-white/10 pt-8 text-sm text-[#FFFFFF]/40">
-          <a
-            href={note.source}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 hover:text-[#CEA472] transition-colors"
+        <footer className="mt-16 text-center animate-section-in" style={{ animationDelay: '500ms' }}>
+          <Link
+            href="/notes"
+            className="inline-flex items-center gap-2 text-sm text-[#CEA472] hover:text-[#CEA472]/80 transition-colors"
           >
-            <ExternalLink className="w-4 h-4" />
-            查看马蜂窝原文
-          </a>
-          <Link href="/notes" className="hover:text-[#CEA472] transition-colors">
+            <ArrowLeft className="w-4 h-4" />
             返回游记集
           </Link>
         </footer>
-      </article>
+      </div>
     </main>
   );
 }

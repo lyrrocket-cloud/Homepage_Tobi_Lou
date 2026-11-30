@@ -7,10 +7,6 @@
     "w": 900,
     "h": 600
   },
-  "/api/image/notes%2Fshangri-la%2Fimg-003.webp": {
-    "w": 512,
-    "h": 288
-  },
   "/api/image/notes%2Fshangri-la%2Fimg-004.webp": {
     "w": 1200,
     "h": 800
@@ -31,10 +27,6 @@
     "w": 1280,
     "h": 853
   },
-  "/api/image/notes%2Fshangri-la%2Fimg-009.webp": {
-    "w": 512,
-    "h": 288
-  },
   "/api/image/notes%2Fshangri-la%2Fimg-010.webp": {
     "w": 1280,
     "h": 853
@@ -47,10 +39,6 @@
     "w": 900,
     "h": 600
   },
-  "/api/image/notes%2Fshangri-la%2Fimg-013.webp": {
-    "w": 512,
-    "h": 288
-  },
   "/api/image/notes%2Fshangri-la%2Fimg-014.webp": {
     "w": 1280,
     "h": 720
@@ -59,10 +47,6 @@
     "w": 1280,
     "h": 853
   },
-  "/api/image/notes%2Fshangri-la%2Fimg-016.webp": {
-    "w": 512,
-    "h": 288
-  },
   "/api/image/notes%2Fshangri-la%2Fimg-017.webp": {
     "w": 900,
     "h": 600
@@ -70,10 +54,6 @@
   "/api/image/notes%2Fshangri-la%2Fimg-018.webp": {
     "w": 1280,
     "h": 853
-  },
-  "/api/image/notes%2Fshangri-la%2Fimg-019.webp": {
-    "w": 512,
-    "h": 288
   },
   "/api/image/notes%2Fshangri-la%2Fimg-020.webp": {
     "w": 1280,
@@ -99,10 +79,6 @@
     "w": 1280,
     "h": 853
   },
-  "/api/image/notes%2Fshangri-la%2Fimg-026.webp": {
-    "w": 512,
-    "h": 288
-  },
   "/api/image/notes%2Fshangri-la%2Fimg-027.webp": {
     "w": 1280,
     "h": 853
@@ -118,10 +94,6 @@
   "/api/image/notes%2Fshangri-la%2Fimg-030.webp": {
     "w": 1280,
     "h": 853
-  },
-  "/api/image/notes%2Fshangri-la%2Fimg-031.webp": {
-    "w": 512,
-    "h": 288
   },
   "/api/image/notes%2Fshangri-la%2Fimg-032.webp": {
     "w": 1280,
@@ -191,10 +163,6 @@
     "w": 1280,
     "h": 853
   },
-  "/api/image/notes%2Fshangri-la%2Fimg-049.webp": {
-    "w": 512,
-    "h": 288
-  },
   "/api/image/notes%2Fshangri-la%2Fimg-050.webp": {
     "w": 1280,
     "h": 853
@@ -207,10 +175,6 @@
     "w": 1280,
     "h": 853
   },
-  "/api/image/notes%2Fshangri-la%2Fimg-053.webp": {
-    "w": 512,
-    "h": 288
-  },
   "/api/image/notes%2Fshangri-la%2Fimg-054.webp": {
     "w": 1280,
     "h": 853
@@ -218,14 +182,6 @@
   "/api/image/notes%2Fshangri-la%2Fimg-055.webp": {
     "w": 900,
     "h": 600
-  },
-  "/api/image/notes%2Fshangri-la%2Fimg-056.webp": {
-    "w": 512,
-    "h": 288
-  },
-  "/api/image/notes%2Fshangri-la%2Fimg-057.webp": {
-    "w": 512,
-    "h": 288
   },
   "/api/image/notes%2Fshangri-la%2Fimg-058.webp": {
     "w": 1280,
@@ -250,10 +206,6 @@
   "/api/image/notes%2Fshangri-la%2Fimg-063.webp": {
     "w": 1280,
     "h": 853
-  },
-  "/api/image/notes%2Fshangri-la%2Fimg-064.webp": {
-    "w": 512,
-    "h": 288
   },
   "/api/image/notes%2Fshangri-la%2Fimg-065.webp": {
     "w": 1280,
@@ -315,10 +267,6 @@
     "w": 900,
     "h": 601
   },
-  "/api/image/notes%2Ficeland%2Fimg-013.webp": {
-    "w": 640,
-    "h": 360
-  },
   "/api/image/notes%2Ficeland%2Fimg-014.webp": {
     "w": 900,
     "h": 601
@@ -330,10 +278,6 @@
   "/api/image/notes%2Ficeland%2Fimg-016.webp": {
     "w": 900,
     "h": 601
-  },
-  "/api/image/notes%2Ficeland%2Fimg-017.webp": {
-    "w": 640,
-    "h": 360
   },
   "/api/image/notes%2Ficeland%2Fimg-018.webp": {
     "w": 900,
@@ -354,10 +298,6 @@
   "/api/image/notes%2Ficeland%2Fimg-022.webp": {
     "w": 900,
     "h": 601
-  },
-  "/api/image/notes%2Ficeland%2Fimg-023.webp": {
-    "w": 640,
-    "h": 360
   },
   "/api/image/notes%2Ficeland%2Fimg-024.webp": {
     "w": 900,
@@ -402,10 +342,6 @@
   "/api/image/notes%2Ficeland%2Fimg-034.webp": {
     "w": 900,
     "h": 601
-  },
-  "/api/image/notes%2Ficeland%2Fimg-035.webp": {
-    "w": 640,
-    "h": 360
   },
   "/api/image/notes%2Ficeland%2Fimg-036.webp": {
     "w": 900,
@@ -471,10 +407,6 @@
     "w": 900,
     "h": 601
   },
-  "/api/image/notes%2Ficeland%2Fimg-052.webp": {
-    "w": 640,
-    "h": 360
-  },
   "/api/image/notes%2Ficeland%2Fimg-053.webp": {
     "w": 900,
     "h": 601
@@ -482,10 +414,6 @@
   "/api/image/notes%2Ficeland%2Fimg-054.webp": {
     "w": 900,
     "h": 600
-  },
-  "/api/image/notes%2Ficeland%2Fimg-055.webp": {
-    "w": 640,
-    "h": 360
   },
   "/api/image/notes%2Ficeland%2Fimg-056.webp": {
     "w": 900,
@@ -506,10 +434,6 @@
   "/api/image/notes%2Ficeland%2Fimg-060.webp": {
     "w": 900,
     "h": 601
-  },
-  "/api/image/notes%2Ficeland%2Fimg-061.webp": {
-    "w": 640,
-    "h": 360
   },
   "/api/image/notes%2Ficeland%2Fimg-062.webp": {
     "w": 900,
@@ -539,10 +463,6 @@
     "w": 900,
     "h": 601
   },
-  "/api/image/notes%2Ficeland%2Fimg-069.webp": {
-    "w": 640,
-    "h": 360
-  },
   "/api/image/notes%2Ficeland%2Fimg-070.webp": {
     "w": 900,
     "h": 600
@@ -550,10 +470,6 @@
   "/api/image/notes%2Ficeland%2Fimg-071.webp": {
     "w": 900,
     "h": 601
-  },
-  "/api/image/notes%2Ficeland%2Fimg-072.webp": {
-    "w": 640,
-    "h": 360
   },
   "/api/image/notes%2Ficeland%2Fimg-073.webp": {
     "w": 900,
@@ -579,14 +495,6 @@
     "w": 900,
     "h": 1350
   },
-  "/api/image/notes%2Ficeland%2Fimg-079.webp": {
-    "w": 640,
-    "h": 360
-  },
-  "/api/image/notes%2Ficeland%2Fimg-080.webp": {
-    "w": 640,
-    "h": 360
-  },
   "/api/image/notes%2Ficeland%2Fimg-081.webp": {
     "w": 900,
     "h": 600
@@ -603,10 +511,6 @@
     "w": 900,
     "h": 600
   },
-  "/api/image/notes%2Ficeland%2Fimg-085.webp": {
-    "w": 640,
-    "h": 360
-  },
   "/api/image/notes%2Ficeland%2Fimg-086.webp": {
     "w": 900,
     "h": 601
@@ -622,10 +526,6 @@
   "/api/image/notes%2Ficeland%2Fimg-089.webp": {
     "w": 900,
     "h": 600
-  },
-  "/api/image/notes%2Ficeland%2Fimg-090.webp": {
-    "w": 640,
-    "h": 360
   },
   "/api/image/notes%2Ficeland%2Fimg-091.webp": {
     "w": 900,
@@ -727,10 +627,6 @@
     "w": 800,
     "h": 534
   },
-  "/api/image/notes%2Fegypt%2Fimg-017.webp": {
-    "w": 480,
-    "h": 270
-  },
   "/api/image/notes%2Fegypt%2Fimg-018.webp": {
     "w": 1280,
     "h": 854
@@ -762,10 +658,6 @@
   "/api/image/notes%2Fegypt%2Fimg-026.webp": {
     "w": 800,
     "h": 533
-  },
-  "/api/image/notes%2Fegypt%2Fimg-027.webp": {
-    "w": 480,
-    "h": 270
   },
   "/api/image/notes%2Fegypt%2Fimg-028.webp": {
     "w": 800,
@@ -838,18 +730,6 @@
   "/api/image/notes%2Fegypt%2Fimg-045.webp": {
     "w": 800,
     "h": 532
-  },
-  "/api/image/notes%2Fegypt%2Fimg-046.webp": {
-    "w": 480,
-    "h": 270
-  },
-  "/api/image/notes%2Fegypt%2Fimg-047.webp": {
-    "w": 480,
-    "h": 270
-  },
-  "/api/image/notes%2Fegypt%2Fimg-048.webp": {
-    "w": 480,
-    "h": 270
   },
   "/api/image/notes%2Fegypt%2Fimg-049.webp": {
     "w": 800,
@@ -939,10 +819,6 @@
     "w": 800,
     "h": 532
   },
-  "/api/image/notes%2Fegypt%2Fimg-071.webp": {
-    "w": 480,
-    "h": 270
-  },
   "/api/image/notes%2Fegypt%2Fimg-072.webp": {
     "w": 800,
     "h": 533
@@ -958,10 +834,6 @@
   "/api/image/notes%2Fegypt%2Fimg-075.webp": {
     "w": 800,
     "h": 533
-  },
-  "/api/image/notes%2Fegypt%2Fimg-076.webp": {
-    "w": 480,
-    "h": 270
   },
   "/api/image/notes%2Fegypt%2Fimg-077.webp": {
     "w": 800,
@@ -1007,17 +879,9 @@
     "w": 800,
     "h": 534
   },
-  "/api/image/notes%2Fegypt%2Fimg-088.webp": {
-    "w": 480,
-    "h": 270
-  },
   "/api/image/notes%2Fegypt%2Fimg-089.webp": {
     "w": 800,
     "h": 534
-  },
-  "/api/image/notes%2Fegypt%2Fimg-090.webp": {
-    "w": 480,
-    "h": 270
   },
   "/api/image/notes%2Fegypt%2Fimg-091.webp": {
     "w": 800,
@@ -1135,10 +999,6 @@
     "w": 1080,
     "h": 1080
   },
-  "/api/image/notes%2Findia%2Fimg-019.webp": {
-    "w": 600,
-    "h": 338
-  },
   "/api/image/notes%2Findia%2Fimg-020.webp": {
     "w": 1080,
     "h": 1080
@@ -1179,10 +1039,6 @@
     "w": 1280,
     "h": 854
   },
-  "/api/image/notes%2Findia%2Fimg-030.webp": {
-    "w": 600,
-    "h": 338
-  },
   "/api/image/notes%2Findia%2Fimg-031.webp": {
     "w": 1280,
     "h": 854
@@ -1198,10 +1054,6 @@
   "/api/image/notes%2Findia%2Fimg-034.webp": {
     "w": 1280,
     "h": 854
-  },
-  "/api/image/notes%2Findia%2Fimg-035.webp": {
-    "w": 600,
-    "h": 338
   },
   "/api/image/notes%2Findia%2Fimg-036.webp": {
     "w": 1280,
@@ -1243,17 +1095,9 @@
     "w": 1080,
     "h": 1618
   },
-  "/api/image/notes%2Findia%2Fimg-046.webp": {
-    "w": 600,
-    "h": 338
-  },
   "/api/image/notes%2Findia%2Fimg-047.webp": {
     "w": 1280,
     "h": 854
-  },
-  "/api/image/notes%2Findia%2Fimg-048.webp": {
-    "w": 600,
-    "h": 338
   },
   "/api/image/notes%2Findia%2Fimg-049.webp": {
     "w": 1280,
@@ -1303,10 +1147,6 @@
     "w": 1280,
     "h": 854
   },
-  "/api/image/notes%2Findia%2Fimg-061.webp": {
-    "w": 600,
-    "h": 338
-  },
   "/api/image/notes%2Findia%2Fimg-062.webp": {
     "w": 1280,
     "h": 854
@@ -1334,10 +1174,6 @@
   "/api/image/notes%2Findia%2Fimg-068.webp": {
     "w": 1280,
     "h": 854
-  },
-  "/api/image/notes%2Findia%2Fimg-069.webp": {
-    "w": 600,
-    "h": 338
   },
   "/api/image/notes%2Findia%2Fimg-070.webp": {
     "w": 1080,
@@ -1370,10 +1206,6 @@
   "/api/image/notes%2Findia%2Fimg-077.webp": {
     "w": 1280,
     "h": 854
-  },
-  "/api/image/notes%2Findia%2Fimg-078.webp": {
-    "w": 600,
-    "h": 338
   },
   "/api/image/notes%2Findia%2Fimg-079.webp": {
     "w": 1080,
@@ -1467,10 +1299,6 @@
     "w": 1280,
     "h": 854
   },
-  "/api/image/notes%2Findia%2Fimg-102.webp": {
-    "w": 600,
-    "h": 338
-  },
   "/api/image/notes%2Findia%2Fimg-103.webp": {
     "w": 1280,
     "h": 853
@@ -1490,10 +1318,6 @@
   "/api/image/notes%2Findia%2Fimg-107.webp": {
     "w": 1080,
     "h": 1080
-  },
-  "/api/image/notes%2Findia%2Fimg-108.webp": {
-    "w": 600,
-    "h": 338
   },
   "/api/image/notes%2Findia%2Fimg-109.webp": {
     "w": 1080,
@@ -1515,25 +1339,13 @@
     "w": 900,
     "h": 600
   },
-  "/api/image/notes%2Fnorthwest%2Fimg-004.webp": {
-    "w": 600,
-    "h": 338
-  },
   "/api/image/notes%2Fnorthwest%2Fimg-005.webp": {
     "w": 900,
     "h": 600
   },
-  "/api/image/notes%2Fnorthwest%2Fimg-006.webp": {
-    "w": 600,
-    "h": 338
-  },
   "/api/image/notes%2Fnorthwest%2Fimg-007.webp": {
     "w": 900,
     "h": 600
-  },
-  "/api/image/notes%2Fnorthwest%2Fimg-008.webp": {
-    "w": 600,
-    "h": 338
   },
   "/api/image/notes%2Fnorthwest%2Fimg-009.webp": {
     "w": 900,
@@ -1542,10 +1354,6 @@
   "/api/image/notes%2Fnorthwest%2Fimg-010.webp": {
     "w": 900,
     "h": 600
-  },
-  "/api/image/notes%2Fnorthwest%2Fimg-011.webp": {
-    "w": 600,
-    "h": 338
   },
   "/api/image/notes%2Fnorthwest%2Fimg-012.webp": {
     "w": 603,
@@ -1607,10 +1415,6 @@
     "w": 900,
     "h": 600
   },
-  "/api/image/notes%2Fnorthwest%2Fimg-027.webp": {
-    "w": 600,
-    "h": 337
-  },
   "/api/image/notes%2Fnorthwest%2Fimg-028.webp": {
     "w": 900,
     "h": 600
@@ -1618,10 +1422,6 @@
   "/api/image/notes%2Fnorthwest%2Fimg-029.webp": {
     "w": 900,
     "h": 600
-  },
-  "/api/image/notes%2Fnorthwest%2Fimg-030.webp": {
-    "w": 600,
-    "h": 338
   },
   "/api/image/notes%2Fnorthwest%2Fimg-031.webp": {
     "w": 900,
@@ -1687,10 +1487,6 @@
     "w": 900,
     "h": 383
   },
-  "/api/image/notes%2Fnorthwest%2Fimg-047.webp": {
-    "w": 600,
-    "h": 338
-  },
   "/api/image/notes%2Fnorthwest%2Fimg-048.webp": {
     "w": 900,
     "h": 601
@@ -1698,10 +1494,6 @@
   "/api/image/notes%2Fnorthwest%2Fimg-049.webp": {
     "w": 900,
     "h": 601
-  },
-  "/api/image/notes%2Fnorthwest%2Fimg-050.webp": {
-    "w": 600,
-    "h": 338
   },
   "/api/image/notes%2Fnorthwest%2Fimg-051.webp": {
     "w": 900,
@@ -1818,14 +1610,6 @@
   "/api/image/notes%2Fnorthwest%2Fimg-079.webp": {
     "w": 900,
     "h": 300
-  },
-  "/api/image/notes%2Fnorthwest%2Fimg-080.webp": {
-    "w": 600,
-    "h": 338
-  },
-  "/api/image/notes%2Fnorthwest%2Fimg-081.webp": {
-    "w": 600,
-    "h": 338
   },
   "/api/image/notes%2Fnorthwest%2Fimg-082.webp": {
     "w": 900,
@@ -2015,14 +1799,6 @@
     "w": 900,
     "h": 601
   },
-  "/api/image/notes%2Fnorthwest%2Fimg-129.webp": {
-    "w": 600,
-    "h": 338
-  },
-  "/api/image/notes%2Fnorthwest%2Fimg-130.webp": {
-    "w": 600,
-    "h": 338
-  },
   "/api/image/notes%2Fnorthwest%2Fimg-131.webp": {
     "w": 900,
     "h": 601
@@ -2094,30 +1870,6 @@
   "/api/image/notes%2Ftibet%2Fimg-002.webp": {
     "w": 601,
     "h": 81
-  },
-  "/api/image/notes%2Ftibet%2Fimg-003.webp": {
-    "w": 512,
-    "h": 288
-  },
-  "/api/image/notes%2Ftibet%2Fimg-004.webp": {
-    "w": 512,
-    "h": 288
-  },
-  "/api/image/notes%2Ftibet%2Fimg-005.webp": {
-    "w": 512,
-    "h": 288
-  },
-  "/api/image/notes%2Ftibet%2Fimg-006.webp": {
-    "w": 512,
-    "h": 288
-  },
-  "/api/image/notes%2Ftibet%2Fimg-007.webp": {
-    "w": 512,
-    "h": 288
-  },
-  "/api/image/notes%2Ftibet%2Fimg-008.webp": {
-    "w": 512,
-    "h": 288
   },
   "/api/image/notes%2Ftibet%2Fimg-009.webp": {
     "w": 601,
@@ -2419,14 +2171,6 @@
     "w": 1280,
     "h": 427
   },
-  "/api/image/notes%2Ftibet%2Fimg-084.webp": {
-    "w": 512,
-    "h": 288
-  },
-  "/api/image/notes%2Ftibet%2Fimg-085.webp": {
-    "w": 512,
-    "h": 288
-  },
   "/api/image/notes%2Ftibet%2Fimg-086.webp": {
     "w": 900,
     "h": 600
@@ -2478,14 +2222,6 @@
   "/api/image/notes%2Ftibet%2Fimg-098.webp": {
     "w": 600,
     "h": 154
-  },
-  "/api/image/notes%2Ftibet%2Fimg-099.webp": {
-    "w": 512,
-    "h": 288
-  },
-  "/api/image/notes%2Ftibet%2Fimg-100.webp": {
-    "w": 512,
-    "h": 288
   },
   "/api/image/notes%2Ftibet%2Fimg-101.webp": {
     "w": 1280,
@@ -2603,14 +2339,6 @@
     "w": 900,
     "h": 600
   },
-  "/api/image/notes%2Ftibet%2Fimg-131.webp": {
-    "w": 512,
-    "h": 288
-  },
-  "/api/image/notes%2Ftibet%2Fimg-132.webp": {
-    "w": 512,
-    "h": 288
-  },
   "/api/image/notes%2Ftibet%2Fimg-133.webp": {
     "w": 900,
     "h": 600
@@ -2642,22 +2370,6 @@
   "/api/image/notes%2Ftibet%2Fimg-140.webp": {
     "w": 900,
     "h": 601
-  },
-  "/api/image/notes%2Ftibet%2Fimg-141.webp": {
-    "w": 512,
-    "h": 288
-  },
-  "/api/image/notes%2Ftibet%2Fimg-142.webp": {
-    "w": 512,
-    "h": 288
-  },
-  "/api/image/notes%2Ftibet%2Fimg-143.webp": {
-    "w": 512,
-    "h": 288
-  },
-  "/api/image/notes%2Ftibet%2Fimg-144.webp": {
-    "w": 512,
-    "h": 288
   },
   "/api/image/notes%2Ftibet%2Fimg-145.webp": {
     "w": 900,
@@ -4982,5 +4694,293 @@
   "/api/image/notes%2Fqingdao%2Fimg-028.webp": {
     "w": 722,
     "h": 480
+  },
+  "/api/image/notes%2Fshangri-la%2Fimg-003.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Fshangri-la%2Fimg-009.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Fshangri-la%2Fimg-013.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Fshangri-la%2Fimg-016.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Fshangri-la%2Fimg-019.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Fshangri-la%2Fimg-026.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Fshangri-la%2Fimg-031.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Fshangri-la%2Fimg-049.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Fshangri-la%2Fimg-053.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Fshangri-la%2Fimg-056.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Fshangri-la%2Fimg-057.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Fshangri-la%2Fimg-064.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Ficeland%2Fimg-013.gif": {
+    "w": 640,
+    "h": 360
+  },
+  "/api/image/notes%2Ficeland%2Fimg-017.gif": {
+    "w": 640,
+    "h": 360
+  },
+  "/api/image/notes%2Ficeland%2Fimg-023.gif": {
+    "w": 640,
+    "h": 360
+  },
+  "/api/image/notes%2Ficeland%2Fimg-035.gif": {
+    "w": 640,
+    "h": 360
+  },
+  "/api/image/notes%2Ficeland%2Fimg-052.gif": {
+    "w": 640,
+    "h": 360
+  },
+  "/api/image/notes%2Ficeland%2Fimg-055.gif": {
+    "w": 640,
+    "h": 360
+  },
+  "/api/image/notes%2Ficeland%2Fimg-061.gif": {
+    "w": 640,
+    "h": 360
+  },
+  "/api/image/notes%2Ficeland%2Fimg-069.gif": {
+    "w": 640,
+    "h": 360
+  },
+  "/api/image/notes%2Ficeland%2Fimg-072.gif": {
+    "w": 640,
+    "h": 360
+  },
+  "/api/image/notes%2Ficeland%2Fimg-079.gif": {
+    "w": 640,
+    "h": 360
+  },
+  "/api/image/notes%2Ficeland%2Fimg-080.gif": {
+    "w": 640,
+    "h": 360
+  },
+  "/api/image/notes%2Ficeland%2Fimg-085.gif": {
+    "w": 640,
+    "h": 360
+  },
+  "/api/image/notes%2Ficeland%2Fimg-090.gif": {
+    "w": 640,
+    "h": 360
+  },
+  "/api/image/notes%2Fegypt%2Fimg-017.gif": {
+    "w": 480,
+    "h": 270
+  },
+  "/api/image/notes%2Fegypt%2Fimg-027.gif": {
+    "w": 480,
+    "h": 270
+  },
+  "/api/image/notes%2Fegypt%2Fimg-046.gif": {
+    "w": 480,
+    "h": 270
+  },
+  "/api/image/notes%2Fegypt%2Fimg-047.gif": {
+    "w": 480,
+    "h": 270
+  },
+  "/api/image/notes%2Fegypt%2Fimg-048.gif": {
+    "w": 480,
+    "h": 270
+  },
+  "/api/image/notes%2Fegypt%2Fimg-071.gif": {
+    "w": 480,
+    "h": 270
+  },
+  "/api/image/notes%2Fegypt%2Fimg-076.gif": {
+    "w": 480,
+    "h": 270
+  },
+  "/api/image/notes%2Fegypt%2Fimg-088.gif": {
+    "w": 480,
+    "h": 270
+  },
+  "/api/image/notes%2Fegypt%2Fimg-090.gif": {
+    "w": 480,
+    "h": 270
+  },
+  "/api/image/notes%2Findia%2Fimg-019.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Findia%2Fimg-030.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Findia%2Fimg-035.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Findia%2Fimg-046.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Findia%2Fimg-048.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Findia%2Fimg-061.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Findia%2Fimg-069.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Findia%2Fimg-078.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Findia%2Fimg-102.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Findia%2Fimg-108.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Fnorthwest%2Fimg-004.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Fnorthwest%2Fimg-006.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Fnorthwest%2Fimg-008.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Fnorthwest%2Fimg-011.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Fnorthwest%2Fimg-027.gif": {
+    "w": 600,
+    "h": 337
+  },
+  "/api/image/notes%2Fnorthwest%2Fimg-030.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Fnorthwest%2Fimg-047.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Fnorthwest%2Fimg-050.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Fnorthwest%2Fimg-080.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Fnorthwest%2Fimg-081.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Fnorthwest%2Fimg-129.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Fnorthwest%2Fimg-130.gif": {
+    "w": 600,
+    "h": 338
+  },
+  "/api/image/notes%2Ftibet%2Fimg-003.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Ftibet%2Fimg-004.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Ftibet%2Fimg-005.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Ftibet%2Fimg-006.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Ftibet%2Fimg-007.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Ftibet%2Fimg-008.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Ftibet%2Fimg-084.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Ftibet%2Fimg-085.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Ftibet%2Fimg-099.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Ftibet%2Fimg-100.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Ftibet%2Fimg-131.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Ftibet%2Fimg-132.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Ftibet%2Fimg-141.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Ftibet%2Fimg-142.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Ftibet%2Fimg-143.gif": {
+    "w": 512,
+    "h": 288
+  },
+  "/api/image/notes%2Ftibet%2Fimg-144.gif": {
+    "w": 512,
+    "h": 288
   }
 }

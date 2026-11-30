@@ -2,7 +2,7 @@
 title: "【西藏】天路入云端，天眼瞰西藏"
 destination: "西藏"
 date: 2015-11-03
-cover: "/api/image/notes%2Ftibet%2Fcover.webp"
+cover: "/api/image/notes%2Ftibet%2Fcover.gif"
 coverWidth: 512
 coverHeight: 288
 source: "https://www.mafengwo.cn/i/5325876.html"
@@ -29,25 +29,25 @@ summary: "受阻于遥远不便的路途，或是担心可怕的高原反应，�
 
 林芝 ，鲁朗，扎西岗村：
 
-![](/api/image/notes%2Ftibet%2Fimg-003.webp)
+![](/api/image/notes%2Ftibet%2Fimg-003.gif)
 
 山南 ，羊卓雍错：
 
-![](/api/image/notes%2Ftibet%2Fimg-004.webp)
+![](/api/image/notes%2Ftibet%2Fimg-004.gif)
 
-![](/api/image/notes%2Ftibet%2Fimg-005.webp)
+![](/api/image/notes%2Ftibet%2Fimg-005.gif)
 
 山南 ，卡若拉冰川：
 
-![](/api/image/notes%2Ftibet%2Fimg-006.webp)
+![](/api/image/notes%2Ftibet%2Fimg-006.gif)
 
 拉萨 ，羊八井附近的牧场：
 
-![](/api/image/notes%2Ftibet%2Fimg-007.webp)
+![](/api/image/notes%2Ftibet%2Fimg-007.gif)
 
 拉萨 ，纳木措：
 
-![](/api/image/notes%2Ftibet%2Fimg-008.webp)
+![](/api/image/notes%2Ftibet%2Fimg-008.gif)
 
 青藏高原的广袤无边让前往 西藏 的旅程往往漫长。
 
@@ -627,15 +627,15 @@ Lofter：***
 
 那时这里便是一片世外 桃源 的模样。
 
-![](/api/image/notes%2Ftibet%2Fimg-084.webp)
+![](/api/image/notes%2Ftibet%2Fimg-084.gif)
 
 扎西岗村
 
-![](/api/image/notes%2Ftibet%2Fimg-003.webp)
+![](/api/image/notes%2Ftibet%2Fimg-003.gif)
 
 扎西岗村
 
-![](/api/image/notes%2Ftibet%2Fimg-085.webp)
+![](/api/image/notes%2Ftibet%2Fimg-085.gif)
 
 扎西岗村
 
@@ -721,9 +721,9 @@ Lofter：***
 
 在 西藏 ，随意的停车都能看到辽阔壮丽的风景。
 
-![](/api/image/notes%2Ftibet%2Fimg-099.webp)
+![](/api/image/notes%2Ftibet%2Fimg-099.gif)
 
-![](/api/image/notes%2Ftibet%2Fimg-100.webp)
+![](/api/image/notes%2Ftibet%2Fimg-100.gif)
 
 ![](/api/image/notes%2Ftibet%2Fimg-101.webp)
 
@@ -855,19 +855,19 @@ Lofter：***
 
 羊卓雍措
 
-![](/api/image/notes%2Ftibet%2Fimg-004.webp)
+![](/api/image/notes%2Ftibet%2Fimg-004.gif)
 
 羊卓雍措
 
-![](/api/image/notes%2Ftibet%2Fimg-131.webp)
+![](/api/image/notes%2Ftibet%2Fimg-131.gif)
 
 羊卓雍措
 
-![](/api/image/notes%2Ftibet%2Fimg-132.webp)
+![](/api/image/notes%2Ftibet%2Fimg-132.gif)
 
 羊卓雍措
 
-![](/api/image/notes%2Ftibet%2Fimg-005.webp)
+![](/api/image/notes%2Ftibet%2Fimg-005.gif)
 
 羊卓雍措
 
@@ -917,23 +917,23 @@ Lofter：***
 
 巨大的冰舌绵延几十公里，自然的力量值得敬畏。
 
-![](/api/image/notes%2Ftibet%2Fimg-141.webp)
+![](/api/image/notes%2Ftibet%2Fimg-141.gif)
 
 卡若拉冰川
 
-![](/api/image/notes%2Ftibet%2Fimg-142.webp)
+![](/api/image/notes%2Ftibet%2Fimg-142.gif)
 
 卡若拉冰川
 
-![](/api/image/notes%2Ftibet%2Fimg-143.webp)
+![](/api/image/notes%2Ftibet%2Fimg-143.gif)
 
 卡若拉冰川
 
-![](/api/image/notes%2Ftibet%2Fimg-006.webp)
+![](/api/image/notes%2Ftibet%2Fimg-006.gif)
 
 卡若拉冰川
 
-![](/api/image/notes%2Ftibet%2Fimg-144.webp)
+![](/api/image/notes%2Ftibet%2Fimg-144.gif)
 
 卡若拉冰川
 

@@ -85,7 +85,7 @@ export function NoteContent({ markdown, imageSizes }: NoteContentProps) {
                 width={size.w}
                 height={size.h}
                 sizes="(max-width: 768px) 100vw, 768px"
-                className="w-full h-auto rounded-xl border border-white/5"
+                className="w-full h-auto"
               />
               {block.alt ? (
                 <figcaption className="mt-2 text-center text-sm text-[#FFFFFF]/40">
