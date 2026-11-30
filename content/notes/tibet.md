@@ -2,11 +2,11 @@
 title: "【西藏】天路入云端，天眼瞰西藏"
 destination: "西藏"
 date: 2015-11-03
-cover: "/api/image/notes%2Ftibet%2Fimg-014.webp"
-coverWidth: 900
-coverHeight: 675
+cover: "/api/image/notes%2Ftibet%2Fcover.webp"
+coverWidth: 512
+coverHeight: 288
 source: "https://www.mafengwo.cn/i/5325876.html"
-order: 6
+order: 7
 summary: "受阻于遥远不便的路途，或是担心可怕的高原反应，亦或是昂贵的进藏费用，"
 ---
 受阻于遥远不便的路途，或是担心可怕的高原反应，亦或是昂贵的进藏费用，

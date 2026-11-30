@@ -2,11 +2,11 @@
 title: "【重庆】山城起伏，恰同学少年"
 destination: "重庆"
 date: 2014-09-09
-cover: "/api/image/notes%2Fchongqing%2Fimg-013.webp"
-coverWidth: 959
-coverHeight: 640
+cover: "/api/image/notes%2Fchongqing%2Fcover.webp"
+coverWidth: 1360
+coverHeight: 800
 source: "https://www.mafengwo.cn/i/3180322.html"
-order: 9
+order: 10
 summary: "好不容易约齐了自高中以来就相识相知的好友七人。"
 ---
 ## 关于此行

@@ -2,11 +2,11 @@
 title: "画里宏村 世外桃园"
 destination: "宏村"
 date: 2013-08-03
-cover: "/api/image/notes%2Fhongcun%2Fimg-001.webp"
-coverWidth: 600
-coverHeight: 399
+cover: "/api/image/notes%2Fhongcun%2Fcover.webp"
+coverWidth: 1360
+coverHeight: 904
 source: "https://www.mafengwo.cn/i/1353263.html"
-order: 12
+order: 14
 summary: "盛夏，原本计划自驾上黄山 避暑，却被登山归来，一瘸一拐的前人吓退。"
 ---
 盛夏，原本计划自驾上黄山 避暑，却被登山归来，一瘸一拐的前人吓退。

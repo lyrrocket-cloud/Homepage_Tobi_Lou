@@ -2,9 +2,9 @@
 title: "【埃及】入埃及记"
 destination: "埃及"
 date: 2018-08-27
-cover: "/api/image/notes%2Fegypt%2Fimg-018.webp"
-coverWidth: 1280
-coverHeight: 854
+cover: "/api/image/notes%2Fegypt%2Fcover.webp"
+coverWidth: 480
+coverHeight: 270
 source: "https://www.mafengwo.cn/i/10336690.html"
 order: 3
 summary: "埃及 ，"

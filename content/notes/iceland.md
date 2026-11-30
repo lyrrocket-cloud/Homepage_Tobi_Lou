@@ -2,9 +2,9 @@
 title: "【冰岛】冰与火，黑与白"
 destination: "冰岛"
 date: 2019-05-02
-cover: "/api/image/notes%2Ficeland%2Fimg-003.webp"
-coverWidth: 900
-coverHeight: 601
+cover: "/api/image/notes%2Ficeland%2Fcover.webp"
+coverWidth: 640
+coverHeight: 360
 source: "https://www.mafengwo.cn/i/12573494.html"
 order: 2
 summary: "冰岛 ，极北之地，"

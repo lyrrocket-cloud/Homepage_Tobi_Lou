@@ -2,9 +2,9 @@
 title: "【西北】西行路上"
 destination: "中国 · 西北"
 date: 2016-10-31
-cover: "/api/image/notes%2Fnorthwest%2Fimg-031.webp"
-coverWidth: 900
-coverHeight: 601
+cover: "/api/image/notes%2Fnorthwest%2Fcover.webp"
+coverWidth: 600
+coverHeight: 338
 source: "https://www.mafengwo.cn/i/6281954.html"
 order: 5
 summary: "广袤的 西北 大地正是一片神奇的土地，"

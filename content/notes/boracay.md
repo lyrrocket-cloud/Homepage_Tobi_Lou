@@ -2,11 +2,11 @@
 title: "【长滩岛】碧海白沙 菲常长滩行"
 destination: "长滩岛"
 date: 2014-08-21
-cover: "/api/image/notes%2Fboracay%2Fimg-009.webp"
-coverWidth: 1280
-coverHeight: 960
+cover: "/api/image/notes%2Fboracay%2Fcover.webp"
+coverWidth: 1360
+coverHeight: 800
 source: "https://www.mafengwo.cn/i/3162461.html"
-order: 10
+order: 11
 summary: "提到 长滩岛 ，相信许多人心中已有概念，"
 ---
 提到 长滩岛 ，相信许多人心中已有概念，

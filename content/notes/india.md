@@ -2,9 +2,9 @@
 title: "【Exotic India】 当精彩与荒诞并行 - 印度纪行"
 destination: "印度"
 date: 2017-11-18
-cover: "/api/image/notes%2Findia%2Fimg-003.webp"
-coverWidth: 1280
-coverHeight: 854
+cover: "/api/image/notes%2Findia%2Fcover.webp"
+coverWidth: 600
+coverHeight: 338
 source: "https://www.mafengwo.cn/i/7951444.html"
 order: 4
 summary: "印度 ，提起这个名字，"

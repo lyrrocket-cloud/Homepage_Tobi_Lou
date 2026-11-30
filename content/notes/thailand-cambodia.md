@@ -2,11 +2,11 @@
 title: "【泰国】【柬埔寨】花开暹罗，微笑高棉，泰柬纪行"
 destination: "泰国 · 柬埔寨"
 date: 2015-08-26
-cover: "/api/image/notes%2Fthailand-cambodia%2Fimg-011.webp"
-coverWidth: 900
-coverHeight: 600
+cover: "/api/image/notes%2Fthailand-cambodia%2Fcover.webp"
+coverWidth: 1360
+coverHeight: 907
 source: "https://www.mafengwo.cn/i/3472098.html"
-order: 7
+order: 8
 summary: "一直想要去看看，高棉的微笑，顺便看看花开四季的暹罗。"
 ---
 一直想要去看看，高棉的微笑，顺便看看花开四季的暹罗。

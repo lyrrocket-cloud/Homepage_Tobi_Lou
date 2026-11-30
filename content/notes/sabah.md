@@ -2,11 +2,11 @@
 title: "Spectacular Land 亚庇 沙巴"
 destination: "沙巴"
 date: 2013-08-28
-cover: "/api/image/notes%2Fsabah%2Fimg-023.webp"
-coverWidth: 600
-coverHeight: 448
+cover: "/api/image/notes%2Fsabah%2Fcover.webp"
+coverWidth: 1803
+coverHeight: 800
 source: "https://www.mafengwo.cn/i/2831791.html"
-order: 11
+order: 13
 summary: "早在半年前亚航开通上海 到吉隆坡 的航线时便决定了这次旅行。一则机票价格实在诱人，一则也从别人口中道听途说了许多沙巴 的美。半年的等待，终不负所望。"
 ---
 - 出发时间/2013-08-19

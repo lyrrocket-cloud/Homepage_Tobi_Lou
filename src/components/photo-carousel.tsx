@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { sizedImageUrl } from '@/lib/image-url';
 
-interface Photo {
+export interface Photo {
   id: number;
   title: string;
   location: string;
@@ -19,6 +19,8 @@ interface Photo {
 interface PhotoCarouselProps {
   photos: Photo[];
   isLoading?: boolean;
+  hrefBuilder?: (photo: Photo) => string;
+  imageSrcBuilder?: (photo: Photo) => string;
 }
 
 /**
@@ -33,15 +35,16 @@ function getSlideOffset(index: number, current: number, total: number) {
   return offset - half;
 }
 
-export function PhotoCarousel({ photos, isLoading = false }: PhotoCarouselProps) {
+export function PhotoCarousel({ photos, isLoading = false, hrefBuilder, imageSrcBuilder }: PhotoCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [decodedSources, setDecodedSources] = useState<Set<string>>(new Set());
   const decodedRef = useRef<Set<string>>(new Set());
+  const srcOf = imageSrcBuilder ?? ((photo: Photo) => sizedImageUrl(photo.image_url, 900));
   // 全部照片解码完成后才展示，避免逐张出现
   const arePhotosReady =
     photos.length > 0 &&
-    photos.every((photo) => decodedSources.has(sizedImageUrl(photo.image_url, 900)));
+    photos.every((photo) => decodedSources.has(srcOf(photo)));
 
   // 预加载全部轮播图（900px 稿）
   useEffect(() => {
@@ -49,7 +52,7 @@ export function PhotoCarousel({ photos, isLoading = false }: PhotoCarouselProps)
     let cancelled = false;
 
     photos.forEach((photo) => {
-      const src = sizedImageUrl(photo.image_url, 900);
+      const src = srcOf(photo);
       if (decodedRef.current.has(src)) return;
       decodedRef.current.add(src);
 
@@ -205,14 +208,14 @@ export function PhotoCarousel({ photos, isLoading = false }: PhotoCarouselProps)
               style={{ transform: `translateX(calc(${offset} * var(--sw)))` }}
             >
               <Link
-                href={`/photos/${photo.id}`}
+                href={hrefBuilder ? hrefBuilder(photo) : `/photos/${photo.id}`}
                 className="relative block w-full h-full"
                 onClick={() => setIsAutoPlaying(false)}
                 tabIndex={isActive ? 0 : -1}
                 aria-hidden={!isActive}
               >
                 <Image
-                  src={sizedImageUrl(photo.image_url, 900)}
+                  src={srcOf(photo)}
                   alt={photo.title}
                   fill
                   className="object-cover"

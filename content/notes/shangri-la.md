@@ -2,8 +2,8 @@
 title: "「川滇」寻找，香格里拉"
 destination: "香格里拉 · 迪庆"
 date: 2022-04-01
-cover: "/api/image/notes%2Fshangri-la%2Fimg-001.webp"
-coverWidth: 1200
+cover: "/api/image/notes%2Fshangri-la%2Fcover.webp"
+coverWidth: 1360
 coverHeight: 800
 source: "https://www.mafengwo.cn/i/23540363.html"
 order: 1

@@ -2,11 +2,11 @@
 title: "【黄山】【宏村】徽州舞墨，恰同学少年"
 destination: "黄山 · 宏村"
 date: 2015-01-10
-cover: "/api/image/notes%2Fhuangshan-hongcun%2Fimg-041.webp"
-coverWidth: 1082
+cover: "/api/image/notes%2Fhuangshan-hongcun%2Fcover.webp"
+coverWidth: 1860
 coverHeight: 800
 source: "https://www.mafengwo.cn/i/3276182.html"
-order: 8
+order: 9
 summary: "欲识金银气，多从黄白游。"
 ---
 ## 关于此行
