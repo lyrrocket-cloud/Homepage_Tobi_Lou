@@ -441,6 +441,14 @@ export default function Home() {
         <PhotoCarousel photos={carouselPhotos} isLoading={isLoading} />
       </section>
 
+      {/* 游记集 */}
+      <section
+        ref={notesReveal.ref}
+        className={`relative py-12 reveal ${notesReveal.onceVisible ? 'is-visible' : ''}`}
+      >
+        <NotesSection />
+      </section>
+
       {/* 旅行打卡区域 */}
       <section
         id="visits"
@@ -474,14 +482,6 @@ export default function Home() {
             <VisitTracker />
           </div>
         </div>
-      </section>
-
-      {/* 游记集 */}
-      <section
-        ref={notesReveal.ref}
-        className={`relative py-12 reveal ${notesReveal.onceVisible ? 'is-visible' : ''}`}
-      >
-        <NotesSection />
       </section>
 
       {/* Footer */}

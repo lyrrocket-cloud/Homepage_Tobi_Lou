@@ -1,7 +1,7 @@
 import { notesIndex, formatNoteDate } from '@/lib/notes-index';
 import { PhotoCarousel, type Photo } from '@/components/photo-carousel';
 
-const photos: Photo[] = notesIndex.map((note) => ({
+const photos: Photo[] = notesIndex.slice(0, 3).map((note) => ({
   id: note.order,
   title: note.title,
   location: note.destination,
