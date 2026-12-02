@@ -494,7 +494,7 @@ export default function Home() {
         ref={carousel.ref}
         className={`relative py-12 reveal ${carousel.onceVisible ? 'is-visible' : ''}`}
       >
-        <PhotoCarousel photos={carouselPhotos} isLoading={isLoading} />
+        <PhotoCarousel photos={carouselPhotos} isLoading={isLoading} hrefBuilder={() => '/trips/guangdong-hk'} />
       </section>
 
       {/* 游记集 */}
