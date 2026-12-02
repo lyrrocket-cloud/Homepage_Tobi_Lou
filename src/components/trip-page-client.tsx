@@ -141,14 +141,14 @@ export function TripPageClient({ trip }: TripPageClientProps) {
         </div>
       </header>
 
-      {/* 主内容：左地图 + 右 Day 列表 */}
+      {/* 主内容：左地图常驻 + 右 Day 列表滚动 */}
       <main className="max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row gap-0">
-          {/* 左：TripMap */}
-          <aside className="md:w-1/2 md:shrink-0 md:sticky md:top-[69px] md:h-[calc(100vh-69px)]">
+          {/* 左：TripMap 常驻（桌面端 sticky 整屏） */}
+          <aside className="md:w-1/2 md:flex-none md:sticky md:top-0 md:self-start md:h-screen">
             <div className="h-[420px] md:h-full w-full">
               <TripMap
-                trip={trip}
+                trip={fullTrip}
                 activeDayIndex={activeDay}
                 onDayClick={scrollToDay}
               />
@@ -158,7 +158,7 @@ export function TripPageClient({ trip }: TripPageClientProps) {
           {/* 右：Day 列表 */}
           <div
             ref={scrollContainerRef}
-            className="md:w-1/2 md:shrink-0 md:h-[calc(100vh-69px)]
+            className="md:w-1/2 md:flex-none md:h-screen
               md:overflow-y-auto
               px-6 py-10 md:py-12 space-y-8"
           >

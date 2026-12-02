@@ -57,22 +57,34 @@ export function DayCard({ day, isActive, onEnterFullscreen }: DayCardProps) {
         </div>
       </div>
 
-      {/* 图片网格（3 张） */}
+      {/* 图片网格（前 6 张 + "共 N 张" 提示） */}
       {day.photos && day.photos.length > 0 && (
-        <div className="grid grid-cols-3 gap-2 mb-5">
-          {day.photos.slice(0, 3).map((src, i) => (
-            <div
-              key={i}
-              className="relative aspect-[3/2] rounded-md overflow-hidden bg-[#CEA472]/10"
-            >
-              <img
-                src={src}
-                alt={`${day.title}-${i}`}
-                loading="lazy"
-                className="w-full h-full object-cover"
-              />
+        <div className="mb-5">
+          <div className="grid grid-cols-3 gap-2">
+            {day.photos.slice(0, 6).map((src, i) => (
+              <div
+                key={i}
+                className={`relative aspect-[3/2] rounded-md overflow-hidden bg-[#CEA472]/10`}
+              >
+                <img
+                  src={src}
+                  alt=""
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                />
+                {i === 5 && (day.photos?.length ?? 0) > 6 && (
+                  <div className="absolute inset-0 bg-black/55 flex items-center justify-center text-[#CEA472] text-sm font-medium">
+                    +{(day.photos?.length ?? 6) - 6}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          {(day.photos?.length ?? 0) > 6 && (
+            <div className="text-[#FFFFFF]/40 text-xs mt-2">
+              共 {day.photos?.length} 张照片
             </div>
-          ))}
+          )}
         </div>
       )}
 
