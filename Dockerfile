@@ -79,6 +79,9 @@ ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV NODE_OPTIONS="--max-old-space-size=768"
+# 禁用 Next 内部缓存（只读文件系统）
+ENV NEXT_PRIVATE_SKIP_CACHE_WORKSPACE=true
 
 COPY --from=builder /app/package.json ./
 COPY --from=builder /app/next.config.js ./
