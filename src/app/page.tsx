@@ -21,6 +21,8 @@ import { SplitTextTitle } from '@/components/split-text-title';
 import { sizedImageUrl } from '@/lib/image-url';
 import { MapLoading } from '@/components/map-loading';
 import { NotesSection } from '@/components/notes-section';
+import Link from 'next/link';
+import { Compass } from 'lucide-react';
 
 // 格式化日期：将 '2025.01' 转换为 '2025年01月'
 function formatDate(dateStr: string): string {
@@ -353,6 +355,60 @@ function useInView<T extends HTMLElement>(options?: IntersectionObserverInit) {
   return { ref, inView, onceVisible };
 }
 
+// 旅行展示入口卡片
+function TripEntrance() {
+  return (
+    <section className="relative py-12">
+      <div className="max-w-7xl mx-auto px-4">
+        <Link
+          href="/trips/iceland"
+          className="group block relative overflow-hidden rounded-xl
+            bg-black/40 backdrop-blur-sm border border-[#CEA472]/20
+            hover:bg-black/50 hover:border-[#CEA472]/40 transition-all duration-500
+            p-6 md:p-8"
+        >
+          {/* 装饰性光晕 */}
+          <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full
+            bg-[#CEA472]/10 blur-3xl opacity-60 group-hover:opacity-90 transition-opacity" />
+
+          <div className="relative flex items-center gap-5 md:gap-8">
+            {/* 图标 */}
+            <div className="flex-shrink-0 w-14 h-14 md:w-16 md:h-16 rounded-full
+              bg-[#CEA472]/10 border border-[#CEA472]/30
+              flex items-center justify-center
+              group-hover:bg-[#CEA472]/20 transition-colors">
+              <Compass className="w-7 h-7 md:w-8 md:h-8 text-[#CEA472]" />
+            </div>
+
+            {/* 文字 */}
+            <div className="flex-1 min-w-0">
+              <div className="text-[#CEA472]/60 text-xs tracking-wider uppercase mb-1">
+                Trip Showcase
+              </div>
+              <h3 className="text-xl md:text-2xl font-semibold text-white group-hover:text-[#CEA472] transition-colors">
+                旅行展示 · 七日冰与火
+              </h3>
+              <p className="text-[#FFFFFF]/50 text-sm mt-1 truncate">
+                综合展示照片、视频与徒步轨迹 · 地图联动滚动叙事
+              </p>
+            </div>
+
+            {/* 入口按钮 */}
+            <div className="flex-shrink-0">
+              <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg
+                bg-[#CEA472] text-[#0a0a0f] font-medium text-sm
+                group-hover:bg-[#CEA472]/90 transition-colors shadow-lg shadow-[#CEA472]/20">
+                查看行程
+                <ArrowUp className="w-4 h-4 rotate-90 group-hover:translate-x-0.5 transition-transform" />
+              </span>
+            </div>
+          </div>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
   const [carouselPhotos, setCarouselPhotos] = useState<Photo[]>([]);
@@ -448,6 +504,9 @@ export default function Home() {
       >
         <NotesSection />
       </section>
+
+      {/* 旅行展示入口 */}
+      <TripEntrance />
 
       {/* 旅行打卡区域 */}
       <section
