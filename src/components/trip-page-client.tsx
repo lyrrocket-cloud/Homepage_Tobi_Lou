@@ -33,6 +33,7 @@ export function TripPageClient({ trip }: TripPageClientProps) {
   const fullTrip = withImageUrls(trip);
   const [activeDay, setActiveDay] = useState(-1);
   const [fullscreenDay, setFullscreenDay] = useState<number | null>(null);
+  const [autoExpanded, setAutoExpanded] = useState<Set<number>>(new Set());
   const dayRefs = useRef<(HTMLDivElement | null)[]>([]);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isProgrammaticScroll = useRef(false);
@@ -79,6 +80,8 @@ export function TripPageClient({ trip }: TripPageClientProps) {
     if (!container || !el) return;
     isProgrammaticScroll.current = true;
     setActiveDay(idx);
+    // 自动展开这个 Day
+    setAutoExpanded(prev => new Set(prev).add(idx));
     container.scrollTo({ top: el.offsetTop - 40, behavior: 'smooth' });
     setTimeout(() => { isProgrammaticScroll.current = false; }, 650);
   }, []);
@@ -139,6 +142,7 @@ export function TripPageClient({ trip }: TripPageClientProps) {
                     day={day}
                     isActive={activeDay === i}
                     onEnterFullscreen={() => setFullscreenDay(i)}
+                    forceExpand={autoExpanded.has(i)}
                   />
                 </div>
               ))}

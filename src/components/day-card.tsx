@@ -1,21 +1,28 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { MapPin, Calendar, Footprints, Mountain, Image as ImageIcon, Play } from 'lucide-react';
+import { MapPin, Calendar, Footprints, Mountain, Image as ImageIcon, Play, ChevronDown, ChevronUp } from 'lucide-react';
 import type { TripDay } from '@/lib/trips';
 
 interface DayCardProps {
   day: TripDay;
   isActive: boolean;
   onEnterFullscreen: () => void;
+  forceExpand?: boolean;  // Hero 点击后强制展开
 }
 
-export function DayCard({ day, isActive, onEnterFullscreen }: DayCardProps) {
+export function DayCard({ day, isActive, onEnterFullscreen, forceExpand }: DayCardProps) {
   const dateStr = day.date.slice(0, 10);
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
-  // 入场动画：滚动进入视口时触发一次
+  // forceExpand 从外部（Hero 点击）触发时自动展开
+  useEffect(() => {
+    if (forceExpand) setExpanded(true);
+  }, [forceExpand]);
+
+  // 入场动画
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -80,36 +87,62 @@ export function DayCard({ day, isActive, onEnterFullscreen }: DayCardProps) {
         </div>
       </div>
 
-      {/* 图片网格（前 6 张 + "共 N 张" 提示） */}
-      {day.photos && day.photos.length > 0 && (
-        <div className="mb-5">
-          <div className="grid grid-cols-3 gap-2">
-            {day.photos.slice(0, 6).map((src, i) => (
-              <div
-                key={i}
-                className={`relative aspect-[3/2] rounded-md overflow-hidden bg-[#CEA472]/10`}
-              >
-                <img
-                  src={src}
-                  alt=""
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
-                {i === 5 && (day.photos?.length ?? 0) > 6 && (
-                  <div className="absolute inset-0 bg-black/55 flex items-center justify-center text-[#CEA472] text-sm font-medium">
-                    +{(day.photos?.length ?? 6) - 6}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-          {(day.photos?.length ?? 0) > 6 && (
-            <div className="text-[#FFFFFF]/40 text-xs mt-2">
-              共 {day.photos?.length} 张照片
+      {/* 图片网格 */}
+      {(() => {
+        const photos = day.photos;
+        if (!photos || photos.length === 0) return null;
+        const shown = expanded ? photos : photos.slice(0, 6);
+        return (
+          <div className="mb-5">
+            <div className="grid grid-cols-3 gap-2">
+              {shown.map((src, i) => (
+                <div
+                  key={i}
+                  className="relative aspect-[3/2] rounded-md overflow-hidden bg-[#CEA472]/10 group"
+                >
+                  <img
+                    src={src}
+                    alt=""
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  {!expanded && i === 5 && photos.length > 6 && (
+                    <button
+                      onClick={() => setExpanded(true)}
+                      className="absolute inset-0 bg-black/55 hover:bg-black/65 flex flex-col items-center justify-center text-[#CEA472] transition-colors"
+                    >
+                      <ChevronDown className="w-5 h-5" />
+                      <span className="text-sm font-medium mt-0.5">
+                        +{photos.length - 6}
+                      </span>
+                    </button>
+                  )}
+                  {expanded && (
+                    <button
+                      onClick={onEnterFullscreen}
+                      className="absolute inset-0 bg-black/0 hover:bg-black/30 transition-colors flex items-center justify-center opacity-0 hover:opacity-100"
+                    >
+                      <Play className="w-6 h-6 text-[#CEA472] fill-current" />
+                    </button>
+                  )}
+                </div>
+              ))}
             </div>
-          )}
-        </div>
-      )}
+            {photos.length > 6 && (
+              <button
+                onClick={() => setExpanded(e => !e)}
+                className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#CEA472]/70 hover:text-[#CEA472] transition-colors"
+              >
+                {expanded ? (
+                  <><ChevronUp className="w-3.5 h-3.5" /> 收起</>
+                ) : (
+                  <><ChevronDown className="w-3.5 h-3.5" /> 查看全部 {photos.length} 张</>
+                )}
+              </button>
+            )}
+          </div>
+        );
+      })()}
 
       {/* 统计行 */}
       {day.stats && (
