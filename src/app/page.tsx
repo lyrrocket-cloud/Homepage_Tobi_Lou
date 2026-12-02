@@ -361,7 +361,7 @@ function TripEntrance() {
     <section className="relative py-12">
       <div className="max-w-7xl mx-auto px-4">
         <Link
-          href="/trips/iceland"
+          href="/trips/guangdong-hk"
           className="group block relative overflow-hidden rounded-xl
             bg-black/40 backdrop-blur-sm border border-[#CEA472]/20
             hover:bg-black/50 hover:border-[#CEA472]/40 transition-all duration-500
@@ -383,13 +383,13 @@ function TripEntrance() {
             {/* 文字 */}
             <div className="flex-1 min-w-0">
               <div className="text-[#CEA472]/60 text-xs tracking-wider uppercase mb-1">
-                Trip Showcase
+                Trip Showcase · 2026-10
               </div>
               <h3 className="text-xl md:text-2xl font-semibold text-white group-hover:text-[#CEA472] transition-colors">
-                旅行展示 · 七日冰与火
+                旅行展示 · 广东香港两日漫游
               </h3>
               <p className="text-[#FFFFFF]/50 text-sm mt-1 truncate">
-                综合展示照片、视频与徒步轨迹 · 地图联动滚动叙事
+                36 张照片 · 地图滚动联动 · 按天全屏浏览
               </p>
             </div>
 
