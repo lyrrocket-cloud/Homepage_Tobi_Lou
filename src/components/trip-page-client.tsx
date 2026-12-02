@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, MapPin, Footprints, Mountain, ChevronLeft, ChevronRight, Play, SkipForward } from 'lucide-react';
+import { ArrowLeft, MapPin, Footprints, Mountain, Play } from 'lucide-react';
 import { TripMap } from '@/components/trip-map';
 import { DayCard } from '@/components/day-card';
 import { DayFullscreen } from '@/components/day-fullscreen';
@@ -79,9 +79,6 @@ function TripHeroCarousel({
   const total = trip.days.length;
   const currentDay = trip.days[heroIdx];
 
-  const prev = () => setHeroIdx(i => (i - 1 + total) % total);
-  const next = () => setHeroIdx(i => (i + 1) % total);
-
   // Hero 大图：当前 Day 的 cover（取第一张图，或用 trip.cover）
   const heroImg =
     (currentDay?.photos && currentDay.photos[0]) ||
@@ -142,12 +139,6 @@ function TripHeroCarousel({
         <div className="flex flex-col md:flex-row md:items-end md:gap-12">
           {/* 左侧文字区 */}
           <div className="md:w-[45%] flex-shrink-0 mb-8 md:mb-0">
-            {/* 小标签 */}
-            <div className="mb-4 flex items-center gap-3 text-[#CEA472]/80 text-xs tracking-[0.25em] uppercase">
-              <span className="inline-block w-10 h-[1px] bg-[#CEA472]/50" />
-              {trip.destination || trip.date || trip.title}
-            </div>
-
             {/* 主标题：巨大衬线字 */}
             <h1
               key={heroIdx + '-title'}
@@ -172,17 +163,8 @@ function TripHeroCarousel({
               {currentDay?.title} {currentDay?.subtitle && ` · ${currentDay.subtitle}`}
             </div>
 
-            {/* 描述文字（自动生成的极简描述，不是脑补） */}
-            <p
-              className="text-white/60 text-sm leading-relaxed max-w-md mb-7"
-              style={{ animation: 'heroSlideUp 0.8s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both' }}
-            >
-              {trip.stats?.days} days · {trip.days.length} days · {trip.destination}
-            </p>
-
-            {/* 两个按钮 */}
+            {/* 主按钮 */}
             <div
-              className="flex items-center gap-4"
               style={{ animation: 'heroSlideUp 0.8s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both' }}
             >
               <button
@@ -191,13 +173,6 @@ function TripHeroCarousel({
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 开始 Day {currentDay?.index}
-              </button>
-              <button
-                onClick={next}
-                className="inline-flex items-center gap-2 border border-white/30 text-white/80 px-5 py-2.5 text-sm rounded-full hover:border-white/60 hover:text-white transition-colors"
-              >
-                <SkipForward className="w-3.5 h-3.5" />
-                下一站
               </button>
             </div>
           </div>
@@ -250,50 +225,19 @@ function TripHeroCarousel({
           </div>
         </div>
 
-        {/* 底栏分页器 */}
-        <div className="mt-10 flex items-center justify-between border-t border-white/10 pt-5">
-          <div className="flex items-center gap-3">
+        {/* 底栏：圆点指示器（首页同款） */}
+        <div className="mt-10 flex justify-center gap-2">
+          {trip.days.map((_, i) => (
             <button
-              onClick={prev}
-              className="w-9 h-9 rounded-full border border-white/25 flex items-center justify-center text-white/70 hover:border-white/50 hover:text-white transition-colors"
-              aria-label="上一站"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              onClick={next}
-              className="w-9 h-9 rounded-full border border-white/25 flex items-center justify-center text-white/70 hover:border-white/50 hover:text-white transition-colors"
-              aria-label="下一站"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* 进度条 */}
-          <div className="flex-1 mx-6 max-w-md h-[2px] bg-white/10 relative overflow-hidden">
-            <div
-              className="absolute top-0 left-0 h-full bg-[#CEA472] transition-all duration-700 ease-out"
-              style={{ width: `${((heroIdx + 1) / total) * 100}%` }}
+              key={i}
+              onClick={() => { setHeroIdx(i); onJump(i); }}
+              className={`transition-all duration-300 rounded-full
+                ${i === heroIdx
+                  ? 'bg-[#CEA472] w-6 h-2'
+                  : 'bg-[#CEA472]/30 w-2 h-2 hover:bg-[#CEA472]/50'}`}
+              aria-label={`跳 Day ${i + 1}`}
             />
-            {/* 节点 */}
-            <div className="absolute inset-0 flex items-center justify-between">
-              {trip.days.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => { setHeroIdx(i); onJump(i); }}
-                  className={`w-1.5 h-1.5 rounded-full transition-all
-                    ${i <= heroIdx ? 'bg-[#CEA472] scale-100' : 'bg-white/30'}`}
-                  aria-label={`跳 Day ${i + 1}`}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* 页码 */}
-          <div className="text-white/70 text-sm tracking-wider font-mono">
-            <span className="text-[#CEA472] text-lg font-bold">{String(heroIdx + 1).padStart(2, '0')}</span>
-            <span className="text-white/30"> / {String(total).padStart(2, '0')}</span>
-          </div>
+          ))}
         </div>
       </div>
 

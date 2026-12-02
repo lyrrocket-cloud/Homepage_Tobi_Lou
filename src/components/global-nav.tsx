@@ -102,7 +102,6 @@ export function GlobalNav() {
     { href: '/', label: '首页', external: false },
     { href: '/photos', label: '照片集', external: false },
     { href: '/notes', label: '游记集', external: false },
-    { href: 'https://lyrrocket.quickconnect.cn/mo/sharing/7xLwl056X', label: '视频集', external: true },
   ];
 
   return (
