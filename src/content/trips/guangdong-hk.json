@@ -1,93 +1,209 @@
 {
   "slug": "guangdong-hk",
   "title": "广东香港 · 2026-10",
-  "subtitle": "36 photos · 4 days",
+  "subtitle": "114 photos · 5 days",
   "date": "2026-10",
   "destination": "Shenzhen · Hong Kong",
-  "cover": "trips/guangdong-hk/IMG_7667.webp",
+  "cover": "trips/guangdong-hk/001.webp",
   "stats": {
-    "days": 4,
-    "photos": 36
+    "days": 5,
+    "photos": 114
   },
   "projection": {
-    "center": [113.8, 22.75],
+    "center": [
+      114.1,
+      22.45
+    ],
     "scale": 1600
   },
   "days": [
     {
       "index": 1,
       "title": "Day 01",
-      "subtitle": "10月3日 周五",
-      "date": "2026-10-03",
-      "coords": [114.08, 22.55],
-      "stats": { "photos": 2 },
+      "subtitle": "2026-10-02",
+      "date": "2026-10-02",
+      "coords": [
+        114.05,
+        22.55
+      ],
+      "stats": {
+        "photos": 17
+      },
       "photos": [
-        "trips/guangdong-hk/752.webp",
-        "trips/guangdong-hk/754.webp"
+        "trips/guangdong-hk/001.webp",
+        "trips/guangdong-hk/002.webp",
+        "trips/guangdong-hk/003.webp",
+        "trips/guangdong-hk/004.webp",
+        "trips/guangdong-hk/005.webp",
+        "trips/guangdong-hk/006.webp",
+        "trips/guangdong-hk/007.webp",
+        "trips/guangdong-hk/008.webp",
+        "trips/guangdong-hk/009.webp",
+        "trips/guangdong-hk/010.webp",
+        "trips/guangdong-hk/011.webp",
+        "trips/guangdong-hk/012.webp",
+        "trips/guangdong-hk/013.webp",
+        "trips/guangdong-hk/014.webp",
+        "trips/guangdong-hk/015.webp",
+        "trips/guangdong-hk/016.webp",
+        "trips/guangdong-hk/017.webp"
       ]
     },
     {
       "index": 2,
       "title": "Day 02",
-      "subtitle": "10月5日 周日",
-      "date": "2026-10-05",
-      "coords": [114.048592, 22.540078],
-      "stats": { "photos": 2 },
+      "subtitle": "2026-10-03",
+      "date": "2026-10-03",
+      "coords": [
+        114.05,
+        22.55
+      ],
+      "stats": {
+        "photos": 32
+      },
       "photos": [
-        "trips/guangdong-hk/IMG_7609.webp",
-        "trips/guangdong-hk/DJI_20261005142423_0394_D.webp"
+        "trips/guangdong-hk/018.webp",
+        "trips/guangdong-hk/019.webp",
+        "trips/guangdong-hk/020.webp",
+        "trips/guangdong-hk/021.webp",
+        "trips/guangdong-hk/022.webp",
+        "trips/guangdong-hk/023.webp",
+        "trips/guangdong-hk/024.webp",
+        "trips/guangdong-hk/025.webp",
+        "trips/guangdong-hk/026.webp",
+        "trips/guangdong-hk/027.webp",
+        "trips/guangdong-hk/028.webp",
+        "trips/guangdong-hk/029.webp",
+        "trips/guangdong-hk/030.webp",
+        "trips/guangdong-hk/031.webp",
+        "trips/guangdong-hk/032.webp",
+        "trips/guangdong-hk/033.webp",
+        "trips/guangdong-hk/034.webp",
+        "trips/guangdong-hk/035.webp",
+        "trips/guangdong-hk/036.webp",
+        "trips/guangdong-hk/037.webp",
+        "trips/guangdong-hk/038.webp",
+        "trips/guangdong-hk/039.webp",
+        "trips/guangdong-hk/040.webp",
+        "trips/guangdong-hk/041.webp",
+        "trips/guangdong-hk/042.webp",
+        "trips/guangdong-hk/043.webp",
+        "trips/guangdong-hk/044.webp",
+        "trips/guangdong-hk/045.webp",
+        "trips/guangdong-hk/046.webp",
+        "trips/guangdong-hk/047.webp",
+        "trips/guangdong-hk/048.webp",
+        "trips/guangdong-hk/049.webp"
       ]
     },
     {
       "index": 3,
       "title": "Day 03",
-      "subtitle": "10月6日 周一",
-      "date": "2026-10-06",
-      "coords": [114.374564, 22.368192],
-      "stats": { "photos": 1 },
+      "subtitle": "2026-10-04",
+      "date": "2026-10-04",
+      "coords": [
+        114.0486,
+        22.5401
+      ],
+      "stats": {
+        "photos": 16
+      },
       "photos": [
-        "trips/guangdong-hk/IMG_7667.webp"
+        "trips/guangdong-hk/050.webp",
+        "trips/guangdong-hk/051.webp",
+        "trips/guangdong-hk/052.webp",
+        "trips/guangdong-hk/053.webp",
+        "trips/guangdong-hk/054.webp",
+        "trips/guangdong-hk/055.webp",
+        "trips/guangdong-hk/056.webp",
+        "trips/guangdong-hk/057.webp",
+        "trips/guangdong-hk/058.webp",
+        "trips/guangdong-hk/059.webp",
+        "trips/guangdong-hk/060.webp",
+        "trips/guangdong-hk/061.webp",
+        "trips/guangdong-hk/062.webp",
+        "trips/guangdong-hk/063.webp",
+        "trips/guangdong-hk/064.webp",
+        "trips/guangdong-hk/065.webp"
       ]
     },
     {
       "index": 4,
       "title": "Day 04",
-      "subtitle": "10月7日 周二",
-      "date": "2026-10-07",
-      "coords": [113.26, 23.13],
-      "stats": { "photos": 31 },
+      "subtitle": "2026-10-05",
+      "date": "2026-10-05",
+      "coords": [
+        113.9,
+        22.48
+      ],
+      "stats": {
+        "photos": 33
+      },
       "photos": [
-        "trips/guangdong-hk/817.webp",
-        "trips/guangdong-hk/816.webp",
-        "trips/guangdong-hk/815.webp",
-        "trips/guangdong-hk/814.webp",
-        "trips/guangdong-hk/813.webp",
-        "trips/guangdong-hk/812.webp",
-        "trips/guangdong-hk/811.webp",
-        "trips/guangdong-hk/810.webp",
-        "trips/guangdong-hk/809.webp",
-        "trips/guangdong-hk/808.webp",
-        "trips/guangdong-hk/807.webp",
-        "trips/guangdong-hk/806.webp",
-        "trips/guangdong-hk/805.webp",
-        "trips/guangdong-hk/804.webp",
-        "trips/guangdong-hk/803.webp",
-        "trips/guangdong-hk/802.webp",
-        "trips/guangdong-hk/799.webp",
-        "trips/guangdong-hk/798.webp",
-        "trips/guangdong-hk/797.webp",
-        "trips/guangdong-hk/796.webp",
-        "trips/guangdong-hk/795.webp",
-        "trips/guangdong-hk/794.webp",
-        "trips/guangdong-hk/793.webp",
-        "trips/guangdong-hk/791.webp",
-        "trips/guangdong-hk/3e0beff9b5cb2cdd3c92a178947dd583.webp",
-        "trips/guangdong-hk/789.webp",
-        "trips/guangdong-hk/788.webp",
-        "trips/guangdong-hk/787.webp",
-        "trips/guangdong-hk/786.webp",
-        "trips/guangdong-hk/785.webp",
-        "trips/guangdong-hk/784.webp"
+        "trips/guangdong-hk/066.webp",
+        "trips/guangdong-hk/067.webp",
+        "trips/guangdong-hk/068.webp",
+        "trips/guangdong-hk/069.webp",
+        "trips/guangdong-hk/070.webp",
+        "trips/guangdong-hk/071.webp",
+        "trips/guangdong-hk/072.webp",
+        "trips/guangdong-hk/073.webp",
+        "trips/guangdong-hk/074.webp",
+        "trips/guangdong-hk/075.webp",
+        "trips/guangdong-hk/076.webp",
+        "trips/guangdong-hk/077.webp",
+        "trips/guangdong-hk/078.webp",
+        "trips/guangdong-hk/079.webp",
+        "trips/guangdong-hk/080.webp",
+        "trips/guangdong-hk/081.webp",
+        "trips/guangdong-hk/082.webp",
+        "trips/guangdong-hk/083.webp",
+        "trips/guangdong-hk/084.webp",
+        "trips/guangdong-hk/085.webp",
+        "trips/guangdong-hk/086.webp",
+        "trips/guangdong-hk/087.webp",
+        "trips/guangdong-hk/088.webp",
+        "trips/guangdong-hk/089.webp",
+        "trips/guangdong-hk/090.webp",
+        "trips/guangdong-hk/091.webp",
+        "trips/guangdong-hk/092.webp",
+        "trips/guangdong-hk/093.webp",
+        "trips/guangdong-hk/094.webp",
+        "trips/guangdong-hk/095.webp",
+        "trips/guangdong-hk/096.webp",
+        "trips/guangdong-hk/097.webp",
+        "trips/guangdong-hk/098.webp"
+      ]
+    },
+    {
+      "index": 5,
+      "title": "Day 05",
+      "subtitle": "2026-10-06",
+      "date": "2026-10-06",
+      "coords": [
+        114.3746,
+        22.3682
+      ],
+      "stats": {
+        "photos": 16
+      },
+      "photos": [
+        "trips/guangdong-hk/099.webp",
+        "trips/guangdong-hk/100.webp",
+        "trips/guangdong-hk/101.webp",
+        "trips/guangdong-hk/102.webp",
+        "trips/guangdong-hk/103.webp",
+        "trips/guangdong-hk/104.webp",
+        "trips/guangdong-hk/105.webp",
+        "trips/guangdong-hk/106.webp",
+        "trips/guangdong-hk/107.webp",
+        "trips/guangdong-hk/108.webp",
+        "trips/guangdong-hk/109.webp",
+        "trips/guangdong-hk/110.webp",
+        "trips/guangdong-hk/111.webp",
+        "trips/guangdong-hk/112.webp",
+        "trips/guangdong-hk/113.webp",
+        "trips/guangdong-hk/114.webp"
       ]
     }
   ]
