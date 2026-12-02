@@ -115,21 +115,25 @@ export function TripMap({ trip, activeDayIndex = -1, onDayClick, className = '' 
           }
         </Geographies>
 
-        {/* Day 之间的轨迹线（折线） */}
+        {/* Day 之间的轨迹线（折线）— scroll-driven 逐步绘制 */}
         {days.slice(0, -1).map((day, i) => {
           const next = days[i + 1];
+          const drawUpTo = activeDayIndex >= i;
           const isActiveSegment = activeDayIndex === i || activeDayIndex === i + 1;
+          const segLength = 200;
           return (
             <Line
               key={`seg-${i}`}
               from={day.coords}
               to={next.coords}
-              stroke={isActiveSegment ? '#CEA472' : 'rgba(206, 164, 114, 0.35)'}
+              stroke={drawUpTo ? (isActiveSegment ? '#CEA472' : 'rgba(206, 164, 114, 0.6)') : 'rgba(206, 164, 114, 0.12)'}
               strokeWidth={isActiveSegment ? 2.5 : 1.4}
               strokeLinecap="round"
               style={{
-                transition: 'all 0.5s ease',
-                filter: isActiveSegment ? 'drop-shadow(0 0 4px rgba(206, 164, 114, 0.6))' : 'none',
+                strokeDasharray: `${segLength}`,
+                strokeDashoffset: drawUpTo ? 0 : segLength,
+                transition: 'stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease',
+                filter: isActiveSegment ? 'drop-shadow(0 0 6px rgba(206, 164, 114, 0.7))' : 'none',
               }}
             />
           );
@@ -156,9 +160,10 @@ export function TripMap({ trip, activeDayIndex = -1, onDayClick, className = '' 
             : null
         )}
 
-        {/* Day 标记点 */}
+        {/* Day 标记点 — 带入场弹出 + active 脉冲 */}
         {days.map((day, i) => {
           const isActive = activeDayIndex === i;
+          const isSeen = activeDayIndex >= i; // 滚动经过后保持 "已访问" 视觉
           return (
             <Marker
               key={`day-${i}`}
@@ -170,51 +175,62 @@ export function TripMap({ trip, activeDayIndex = -1, onDayClick, className = '' 
                 pressed: { cursor: 'pointer' },
               }}
             >
-              {/* 外圈脉冲（active 时） */}
-              {isActive && (
-                <>
-                  <circle
-                    r={14}
-                    fill="#CEA472"
-                    opacity={0.15}
-                    style={{
-                      animation: 'tripMapPulse 2s ease-out infinite',
-                      transformOrigin: 'center',
-                    }}
-                  />
-                  <circle r={9} fill="none" stroke="#CEA472" strokeWidth={1.5} opacity={0.5} />
-                </>
-              )}
-              {/* 主点 */}
-              <circle
-                r={isActive ? 6 : 4.5}
-                fill={isActive ? '#CEA472' : '#0a0a0f'}
-                stroke="#CEA472"
-                strokeWidth={1.8}
-                style={{ transition: 'all 0.3s ease' }}
-              />
-              {/* Day 编号 */}
-              <text
-                textAnchor="middle"
-                y={-9}
-                fill="#CEA472"
-                fontSize={isActive ? 10 : 8}
-                fontWeight={isActive ? 700 : 500}
-                fontFamily="inherit"
-                style={{ transition: 'all 0.3s ease', pointerEvents: 'none' }}
-              >
-                {day.index}
-              </text>
+              {/* 弹出入场 */}
+              <g style={{
+                animation: isSeen ? 'tripMarkerPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both' : 'none',
+                transformOrigin: 'center',
+              }}>
+                {/* 外圈脉冲（active 时） */}
+                {isActive && (
+                  <>
+                    <circle
+                      r={14}
+                      fill="#CEA472"
+                      opacity={0.15}
+                      style={{
+                        animation: 'tripMapPulse 2s ease-out infinite',
+                        transformOrigin: 'center',
+                      }}
+                    />
+                    <circle r={9} fill="none" stroke="#CEA472" strokeWidth={1.5} opacity={0.5} />
+                  </>
+                )}
+                {/* 主点 — 已访问/激活/未访问 三态 */}
+                <circle
+                  r={isActive ? 6 : 4.5}
+                  fill={isActive ? '#CEA472' : isSeen ? '#0a0a0f' : 'rgba(10,10,15,0.35)'}
+                  stroke={isActive ? '#CEA472' : isSeen ? '#CEA472' : 'rgba(206,164,114,0.35)'}
+                  strokeWidth={1.8}
+                  style={{ transition: 'all 0.3s ease' }}
+                />
+                {/* Day 编号 */}
+                <text
+                  textAnchor="middle"
+                  y={-9}
+                  fill={isActive ? '#CEA472' : isSeen ? '#CEA472' : 'rgba(206,164,114,0.4)'}
+                  fontSize={isActive ? 10 : 8}
+                  fontWeight={isActive ? 700 : 500}
+                  fontFamily="inherit"
+                  style={{ transition: 'all 0.3s ease', pointerEvents: 'none' }}
+                >
+                  {day.index}
+                </text>
+              </g>
             </Marker>
           );
         })}
       </ComposableMap>
 
-      {/* 脉冲动画 keyframes（注入内联样式） */}
+      {/* 动画 keyframes */}
       <style jsx global>{`
         @keyframes tripMapPulse {
-          0% { transform: scale(1); opacity: 0.35; }
-          100% { transform: scale(2.2); opacity: 0; }
+          0% { transform: scale(1); opacity: 0.4; }
+          100% { transform: scale(2.4); opacity: 0; }
+        }
+        @keyframes tripMarkerPop {
+          0% { transform: scale(0); opacity: 0; }
+          60% { transform: scale(1.25); opacity: 1; }
+          100% { transform: scale(1); opacity: 1; }
         }
       `}</style>
     </div>

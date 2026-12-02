@@ -155,28 +155,40 @@ export function TripPageClient({ trip }: TripPageClientProps) {
             </div>
           </aside>
 
-          {/* 右：Day 列表 */}
+          {/* 右：Day 列表 + Day 导航 sticky bar */}
           <div
-            ref={scrollContainerRef}
-            className="md:w-1/2 md:flex-none md:h-screen
-              md:overflow-y-auto
-              px-6 py-10 md:py-12 space-y-8"
+            className="md:w-1/2 md:flex-none md:h-screen flex flex-col"
           >
-            {fullTrip.days.map((day, i) => (
-              <div
-                key={day.index}
-                ref={(el) => { dayRefs.current[i] = el; }}
-                data-day-idx={i}
-              >
-                <DayCard
-                  day={day}
-                  isActive={activeDay === i}
-                  onEnterFullscreen={() => setFullscreenDay(i)}
-                />
+            {/* Day 导航点 sticky bar */}
+            <div className="md:sticky md:top-0 z-20 bg-[#0a0a0f]/85 backdrop-blur-md border-b border-[#CEA472]/15 px-6 md:px-8 py-3">
+              <DayNavBar
+                days={fullTrip.days}
+                activeDay={activeDay}
+                onJump={scrollToDay}
+              />
+            </div>
+
+            {/* 滚动容器 */}
+            <div
+              ref={scrollContainerRef}
+              className="flex-1 md:overflow-y-auto px-6 py-6 md:py-8 space-y-6"
+            >
+              {fullTrip.days.map((day, i) => (
+                <div
+                  key={day.index}
+                  ref={(el) => { dayRefs.current[i] = el; }}
+                  data-day-idx={i}
+                >
+                  <DayCard
+                    day={day}
+                    isActive={activeDay === i}
+                    onEnterFullscreen={() => setFullscreenDay(i)}
+                  />
+                </div>
+              ))}
+              <div className="h-32 flex items-center justify-center text-[#CEA472]/40 text-sm">
+                — 行程结束 —
               </div>
-            ))}
-            <div className="h-32 flex items-center justify-center text-[#CEA472]/40 text-sm">
-              — 行程结束 —
             </div>
           </div>
         </div>
@@ -200,6 +212,80 @@ function StatChip({ icon, label, value }: { icon: React.ReactNode; label: string
       <span className="text-[#CEA472]/70">{icon}</span>
       <span className="text-[#FFFFFF]/50 text-xs">{label}</span>
       <span className="text-[#CEA472] font-medium">{value}</span>
+    </div>
+  );
+}
+
+// Day 导航 sticky bar — 进度条 + Day 点 + 当前日期
+function DayNavBar({
+  days,
+  activeDay,
+  onJump,
+}: {
+  days: { index: number; date: string }[];
+  activeDay: number;
+  onJump: (idx: number) => void;
+}) {
+  const total = days.length;
+  const progress = activeDay >= 0 ? (activeDay + 1) / total : 0;
+  const current = activeDay >= 0 ? days[activeDay] : null;
+
+  return (
+    <div className="flex items-center gap-4">
+      {/* 当前 Day 标签 */}
+      <div className="flex-shrink-0">
+        <div className="text-[10px] tracking-wider uppercase text-[#CEA472]/50">
+          {activeDay >= 0 ? `Day ${String(activeDay + 1).padStart(2, '0')} / ${total}` : '规划你的行程'}
+        </div>
+        {current && (
+          <div className="text-xs text-[#CEA472]/80 mt-0.5">
+            {current.date.slice(0, 10)}
+          </div>
+        )}
+      </div>
+
+      {/* Day 点 + 进度条 */}
+      <div className="flex-1 relative">
+        {/* 背景线 */}
+        <div className="absolute top-1/2 left-0 right-0 h-[2px] bg-[#CEA472]/15 -translate-y-1/2" />
+        {/* 前景进度线 */}
+        <div
+          className="absolute top-1/2 left-0 h-[2px] bg-[#CEA472] -translate-y-1/2 transition-all duration-700 ease-out"
+          style={{ width: `${progress * 100}%`, maxWidth: activeDay >= 0 ? '100%' : '0%' }}
+        />
+        {/* Day 点 */}
+        <div className="relative flex justify-between">
+          {days.map((day, i) => {
+            const isActive = i === activeDay;
+            const isPast = i < activeDay;
+            return (
+              <button
+                key={day.index}
+                onClick={() => onJump(i)}
+                className="group relative flex items-center justify-center"
+                aria-label={`Day ${day.index}`}
+              >
+                <span
+                  className={`w-3 h-3 rounded-full border-2 transition-all duration-400
+                    ${isActive
+                      ? 'bg-[#CEA472] border-[#CEA472] scale-125 shadow-[0_0_10px_rgba(206,164,114,0.6)]'
+                      : isPast
+                        ? 'bg-[#0a0a0f] border-[#CEA472]'
+                        : 'bg-[#0a0a0f] border-[#CEA472]/30 group-hover:border-[#CEA472]/70'
+                    }`}
+                />
+                {/* 悬浮 Tooltip */}
+                <span className="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap
+                  text-[10px] text-[#CEA472]/80 bg-[#0a0a0f]/90 px-2 py-0.5 rounded
+                  opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none
+                  border border-[#CEA472]/20">
+                  {day.date.slice(5, 10)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

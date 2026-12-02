@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { MapPin, Calendar, Footprints, Mountain, Image as ImageIcon, Play } from 'lucide-react';
 import type { TripDay } from '@/lib/trips';
 
@@ -11,16 +12,38 @@ interface DayCardProps {
 
 export function DayCard({ day, isActive, onEnterFullscreen }: DayCardProps) {
   const dateStr = day.date.slice(0, 10);
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  // 入场动画：滚动进入视口时触发一次
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <div
+      ref={ref}
       className={`relative transition-all duration-500 ease-out
+        ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}
         ${isActive
           ? 'bg-black/50 border-[#CEA472]/50 shadow-[0_0_30px_-5px_rgba(206,164,114,0.35)]'
           : 'bg-black/30 border-[#CEA472]/15 hover:bg-black/40 hover:border-[#CEA472]/25'
         }
         border rounded-lg p-6 md:p-8 backdrop-blur-sm
         group`}
+      style={{ transitionDelay: visible ? `${Math.min(day.index - 1, 3) * 80}ms` : '0ms' }}
     >
       {/* Active 指示条 */}
       <div
