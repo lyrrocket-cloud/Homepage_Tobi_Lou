@@ -15,12 +15,13 @@ interface TripMapProps {
   activeDayIndex?: number;
   onDayClick?: (index: number) => void;
   className?: string;
+  compact?: boolean;
 }
 
 // 世界地图数据路径（项目已有）
 const WORLD_MAP_URL = '/data/world-110m.json';
 
-export function TripMap({ trip, activeDayIndex = -1, onDayClick, className = '' }: TripMapProps) {
+export function TripMap({ trip, activeDayIndex = -1, onDayClick, className = '', compact = false }: TripMapProps) {
   const [mapData, setMapData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [islandGeoId, setIslandGeoId] = useState<string | null>(null);
@@ -184,7 +185,7 @@ export function TripMap({ trip, activeDayIndex = -1, onDayClick, className = '' 
                 {isActive && (
                   <>
                     <circle
-                      r={14}
+                      r={compact ? 10 : 14}
                       fill="#CEA472"
                       opacity={0.15}
                       style={{
@@ -192,12 +193,12 @@ export function TripMap({ trip, activeDayIndex = -1, onDayClick, className = '' 
                         transformOrigin: 'center',
                       }}
                     />
-                    <circle r={9} fill="none" stroke="#CEA472" strokeWidth={1.5} opacity={0.5} />
+                    <circle r={compact ? 6 : 9} fill="none" stroke="#CEA472" strokeWidth={1.5} opacity={0.5} />
                   </>
                 )}
                 {/* 主点 — 已访问/激活/未访问 三态 */}
                 <circle
-                  r={isActive ? 6 : 4.5}
+                  r={compact ? (isActive ? 4 : 3) : (isActive ? 6 : 4.5)}
                   fill={isActive ? '#CEA472' : isSeen ? '#0a0a0f' : 'rgba(10,10,15,0.35)'}
                   stroke={isActive ? '#CEA472' : isSeen ? '#CEA472' : 'rgba(206,164,114,0.35)'}
                   strokeWidth={1.8}
@@ -206,9 +207,9 @@ export function TripMap({ trip, activeDayIndex = -1, onDayClick, className = '' 
                 {/* Day 编号 */}
                 <text
                   textAnchor="middle"
-                  y={-9}
+                  y={compact ? -7 : -9}
                   fill={isActive ? '#CEA472' : isSeen ? '#CEA472' : 'rgba(206,164,114,0.4)'}
-                  fontSize={isActive ? 10 : 8}
+                  fontSize={compact ? (isActive ? 7 : 6) : (isActive ? 10 : 8)}
                   fontWeight={isActive ? 700 : 500}
                   fontFamily="inherit"
                   style={{ transition: 'all 0.3s ease', pointerEvents: 'none' }}

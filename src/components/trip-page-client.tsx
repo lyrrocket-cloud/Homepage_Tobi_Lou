@@ -46,29 +46,7 @@ export function TripPageClient({ trip }: TripPageClientProps) {
 
   return (
     <div className="min-h-screen bg-transparent text-white relative z-10">
-      {/* 返回导航（轻量） */}
-      <div className="sticky top-0 z-40 bg-[#0a0a0f]/70 backdrop-blur-md border-b border-[#CEA472]/10">
-        <div className="max-w-7xl mx-auto px-6 py-3">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-white/70 hover:text-white transition-colors text-sm"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            返回首页
-          </Link>
-        </div>
-      </div>
-
-      {/* 地图（在 Hero 上方） */}
-      <section className="relative">
-        <TripMap
-          trip={fullTrip}
-          activeDayIndex={activeDay}
-          onDayClick={scrollToDay}
-        />
-      </section>
-
-      {/* Hero：翻页轮播 / 总览 二选一 */}
+      {/* Hero Carousel + 地图悬浮在图上 */}
       <TripHeroCarousel
         trip={fullTrip}
         activeDay={activeDay}
@@ -97,60 +75,71 @@ function TripHeroCarousel({
   activeDay: number;
   onJump: (idx: number) => void;
 }) {
-  const [mode, setMode] = useState<'overview' | 'slideshow'>('overview');
-  const [heroIdx, setHeroIdx] = useState(activeDay >= 0 ? activeDay : 0);
+  const [heroIdx, setHeroIdx] = useState(0);
   const total = trip.days.length;
   const currentDay = trip.days[heroIdx];
 
   const prev = () => setHeroIdx(i => (i - 1 + total) % total);
   const next = () => setHeroIdx(i => (i + 1) % total);
 
-  // Hero 大图：当前 Day 的 cover
+  // Hero 大图：当前 Day 的 cover（取第一张图，或用 trip.cover）
   const heroImg =
     (currentDay?.photos && currentDay.photos[0]) ||
     (trip.cover ? imageUrl(trip.cover) : '');
 
-  // Overview 统计
-  const totalPhotos = trip.days.reduce((s, d) => s + (d.photos?.length || 0), 0);
-  const dateRange = trip.days.length >= 2
-    ? `${trip.days[0].date.slice(5, 10)} → ${trip.days[total - 1].date.slice(5, 10)}`
-    : trip.date || '';
+  // 右下精选卡片区域 — 显示 4 张（当前、下、下下、下下下）
+  const cardDays = Array.from({ length: 4 }, (_, i) => (heroIdx + i) % total);
 
   return (
-    <header className="relative h-[70vh] md:h-[80vh] w-full overflow-hidden">
-      {/* 全屏背景图 — slideshow 模式显示当前 Day 图，overview 模式显示 trip cover */}
-      {heroImg && mode === 'slideshow' && (
+    <header className="relative h-[70vh] md:h-[85vh] w-full overflow-hidden">
+      {/* 全屏背景图 */}
+      {heroImg && (
         <img
-          key={'s' + heroIdx}
+          key={heroIdx}
           src={heroImg}
           alt=""
           className="absolute inset-0 w-full h-full object-cover"
           style={{ animation: 'heroFade 0.9s ease-out' }}
         />
       )}
-      {/* overview 模式用第一个 Day 图做静态背景 */}
-      {mode === 'overview' && heroImg && (
-        <img
-          key="ov-bg"
-          src={heroImg}
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover brightness-75"
-        />
-      )}
       {/* 蒙版 */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/85" />
-      <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/20 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/80" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/10 to-transparent" />
 
-      {/* ========== 内容区 ========== */}
-      <div className="relative z-10 h-full max-w-7xl mx-auto px-6 flex flex-col justify-end pb-20 md:pb-14">
+      {/* 悬浮地图 — 缩小在右上角 */}
+      <div className="absolute top-4 right-4 md:top-6 md:right-6 z-30 w-[45vw] md:w-[380px] lg:w-[440px] h-[22vh] md:h-[220px] lg:h-[260px] rounded-xl overflow-hidden border border-[#CEA472]/25 bg-black/50 backdrop-blur-sm shadow-[0_8px_40px_rgba(0,0,0,0.6)]">
+        <TripMap
+          trip={trip}
+          activeDayIndex={heroIdx}
+          onDayClick={(i) => { setHeroIdx(i); onJump(i); }}
+          compact
+        />
+      </div>
 
-        {/* ----- Slideshow 模式 ----- */}
-        {mode === 'slideshow' && (
-          <div
-            className="md:max-w-[55%]"
-            key={'sl-' + heroIdx}
-            style={{ animation: 'heroSlideUp 0.8s cubic-bezier(0.22, 1, 0.36, 1)' }}
+      {/* 顶部导航条 */}
+      <div className="absolute top-0 left-0 right-0 z-20">
+        <div className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-white/80 hover:text-white transition-colors text-sm"
           >
+            <ArrowLeft className="w-4 h-4" />
+            返回首页
+          </Link>
+          <div className="flex items-center gap-6 text-white/70 text-xs tracking-wider uppercase">
+            <span className="hidden md:inline">Overview</span>
+            <span className="hidden md:inline">Itinerary</span>
+            <span className="hidden md:inline">Gallery</span>
+            <span className="hidden md:inline">Map</span>
+          </div>
+        </div>
+      </div>
+
+      {/* 主内容：左侧大标题 + 右侧卡片 */}
+      <div className="relative z-10 h-full max-w-7xl mx-auto px-6 flex flex-col justify-end pb-20 md:pb-16">
+        <div className="flex flex-col md:flex-row md:items-end md:gap-12">
+          {/* 左侧文字区 */}
+          <div className="md:w-[45%] flex-shrink-0 mb-8 md:mb-0">
             {/* 小标签 */}
             <div className="mb-4 flex items-center gap-3 text-[#CEA472]/80 text-xs tracking-[0.25em] uppercase">
               <span className="inline-block w-10 h-[1px] bg-[#CEA472]/50" />
@@ -159,172 +148,154 @@ function TripHeroCarousel({
 
             {/* 主标题：巨大衬线字 */}
             <h1
-              className="text-5xl md:text-7xl font-black leading-[0.95] tracking-tight text-white mb-4"
-              style={{ fontFamily: "'Playfair Display', 'Times New Roman', serif" }}
+              key={heroIdx + '-title'}
+              className="text-6xl md:text-8xl font-black leading-[0.95] tracking-tight text-white mb-4"
+              style={{
+                fontFamily: "'Playfair Display', 'Times New Roman', serif",
+                animation: 'heroSlideUp 0.8s cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
             >
-              {trip.title.replace('广东香港 · ', '').replace('2026-10', '').trim() || trip.title}
+              {trip.title
+                .replace('广东香港 · ', '')
+                .replace('2026-10', '')
+                .trim() || trip.title}
             </h1>
 
             {/* Day 副标题 */}
-            <div className="text-[#CEA472]/90 text-sm md:text-base tracking-wide">
-              Day {String(currentDay?.index).padStart(2, '0')}
-              {currentDay?.subtitle && ` · ${currentDay.subtitle}`}
-              {currentDay && !currentDay.subtitle && currentDay.title.replace(/Day \d+/, '').trim() &&
-                ` · ${currentDay.title.replace(/Day \d+/, '').trim()}`}
+            <div
+              key={heroIdx + '-sub'}
+              className="text-[#CEA472]/90 text-sm md:text-base mb-5 tracking-wide"
+              style={{ animation: 'heroSlideUp 0.8s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both' }}
+            >
+              {currentDay?.title} {currentDay?.subtitle && ` · ${currentDay.subtitle}`}
+            </div>
+
+            {/* 描述文字（自动生成的极简描述，不是脑补） */}
+            <p
+              className="text-white/60 text-sm leading-relaxed max-w-md mb-7"
+              style={{ animation: 'heroSlideUp 0.8s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both' }}
+            >
+              {trip.stats?.days} days · {trip.days.length} days · {trip.destination}
+            </p>
+
+            {/* 两个按钮 */}
+            <div
+              className="flex items-center gap-4"
+              style={{ animation: 'heroSlideUp 0.8s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both' }}
+            >
+              <button
+                onClick={() => { onJump(heroIdx); /* 触发 Day 列表滚动 */ }}
+                className="inline-flex items-center gap-2 bg-[#CEA472] text-[#0a0a0f] px-5 py-2.5 text-sm font-semibold rounded-full hover:bg-[#CEA472]/90 transition-colors"
+              >
+                <Play className="w-3.5 h-3.5 fill-current" />
+                开始 Day {currentDay?.index}
+              </button>
+              <button
+                onClick={next}
+                className="inline-flex items-center gap-2 border border-white/30 text-white/80 px-5 py-2.5 text-sm rounded-full hover:border-white/60 hover:text-white transition-colors"
+              >
+                <SkipForward className="w-3.5 h-3.5" />
+                下一站
+              </button>
             </div>
           </div>
-        )}
 
-        {/* ----- Overview 模式 ----- */}
-        {mode === 'overview' && (
-          <div className="w-full" style={{ animation: 'heroSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1)' }}>
-            {/* 标题 + stats */}
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-8 gap-4">
-              <div>
-                <div className="mb-3 flex items-center gap-3 text-[#CEA472]/80 text-xs tracking-[0.25em] uppercase">
-                  <span className="inline-block w-10 h-[1px] bg-[#CEA472]/50" />
-                  Trip Overview · {dateRange}
-                </div>
-                <h1
-                  className="text-5xl md:text-7xl font-black leading-[0.95] tracking-tight text-white"
-                  style={{ fontFamily: "'Playfair Display', 'Times New Roman', serif" }}
-                >
-                  {trip.title.replace('广东香港 · ', '').replace('2026-10', '').trim() || trip.title}
-                </h1>
-              </div>
-              <div className="flex items-center gap-6 text-white/70 text-sm">
-                <div><span className="text-[#CEA472] font-bold text-lg">{total}</span> days</div>
-                <div className="w-px h-5 bg-white/20" />
-                <div><span className="text-[#CEA472] font-bold text-lg">{totalPhotos}</span> photos</div>
-                {trip.stats?.distance != null && (
-                  <>
-                    <div className="w-px h-5 bg-white/20" />
-                    <div><span className="text-[#CEA472] font-bold text-lg">{trip.stats.distance}</span> km</div>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* Day 缩略图网格 */}
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4">
-              {trip.days.map((day, i) => {
-                const dayImg = day.photos?.[0] || heroImg;
-                const photoCount = day.photos?.length || 0;
+          {/* 右侧精选卡片横滑 */}
+          <div className="md:w-[55%] flex-shrink-0 relative">
+            <div className="flex items-end gap-3 md:gap-4 justify-end overflow-hidden">
+              {cardDays.map((di, pos) => {
+                const day = trip.days[di];
+                const cardImg = (day.photos && day.photos[Math.min(2, day.photos.length - 1)]) || heroImg;
+                const isActive = pos === 0;
                 return (
                   <button
-                    key={i}
-                    onClick={() => { setHeroIdx(i); setMode('slideshow'); onJump(i); }}
-                    className="group relative aspect-[4/5] rounded-lg overflow-hidden transition-transform duration-500 hover:-translate-y-1"
+                    key={di}
+                    onClick={() => {
+                      setHeroIdx(di);
+                      onJump(di);
+                    }}
+                    className={`relative flex-shrink-0 rounded-lg overflow-hidden cursor-pointer
+                      transition-all duration-500 ease-out
+                      ${isActive ? 'w-36 md:w-48 h-56 md:h-72 opacity-100' : 'w-24 md:w-28 h-40 md:h-48 opacity-55 hover:opacity-80'}`}
+                    style={{ animation: `heroCardIn 0.6s ${pos * 0.08}s cubic-bezier(0.22, 1, 0.36, 1) both` }}
                   >
-                    {dayImg && (
-                      <img
-                        src={dayImg}
-                        alt=""
-                        loading="lazy"
-                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                      />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
-                    <div className="absolute inset-0 flex flex-col justify-between p-3 md:p-4">
-                      <div className="flex items-start justify-between">
-                        <span className="text-[10px] md:text-xs text-[#CEA472] font-bold tracking-wider">
-                          DAY {String(day.index).padStart(2, '0')}
-                        </span>
-                        <span className="text-[10px] md:text-xs text-white/60">
-                          {day.date.slice(5, 10)}
-                        </span>
+                    <img
+                      src={cardImg}
+                      alt=""
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+                    <div className="absolute bottom-0 left-0 right-0 p-2 md:p-3">
+                      <div className="text-[#CEA472] text-[9px] md:text-[10px] tracking-wider uppercase mb-0.5">
+                        Day {String(day.index).padStart(2, '0')}
                       </div>
-                      <div>
-                        <div className="text-white text-xs md:text-sm font-semibold leading-tight line-clamp-2">
-                          {day.title.replace(/Day \d+/, '').trim() || day.title}
-                        </div>
-                        <div className="text-white/50 text-[10px] md:text-xs mt-1">
-                          {photoCount} photos
-                        </div>
+                      <div className="text-white text-[11px] md:text-xs font-semibold leading-tight">
+                        {day.title.replace(/Day \d+/, '').trim() || day.title}
+                      </div>
+                      <div className="text-white/50 text-[9px] md:text-[10px] mt-0.5">
+                        {day.date.slice(5, 10)}
                       </div>
                     </div>
+                    {/* 激活卡片标记 */}
+                    {isActive && (
+                      <div className="absolute top-2 left-2 w-2 h-2 rounded-full bg-[#CEA472] shadow-[0_0_8px_rgba(206,164,114,0.8)]" />
+                    )}
                   </button>
                 );
               })}
             </div>
           </div>
-        )}
+        </div>
 
-        {/* ========== 底栏（统一） ========== */}
-        <div className="mt-8 md:mt-10 flex items-center justify-between border-t border-white/10 pt-5">
-          {/* 模式切换 */}
-          <div className="flex items-center gap-1 bg-white/5 rounded-full p-1 border border-white/10">
+        {/* 底栏分页器 */}
+        <div className="mt-10 flex items-center justify-between border-t border-white/10 pt-5">
+          <div className="flex items-center gap-3">
             <button
-              onClick={() => setMode('overview')}
-              className={`px-3 py-1 text-xs tracking-wider rounded-full transition-colors
-                ${mode === 'overview' ? 'bg-[#CEA472] text-[#0a0a0f] font-semibold' : 'text-white/50 hover:text-white/80'}`}
+              onClick={prev}
+              className="w-9 h-9 rounded-full border border-white/25 flex items-center justify-center text-white/70 hover:border-white/50 hover:text-white transition-colors"
+              aria-label="上一站"
             >
-              OVERVIEW
+              <ChevronLeft className="w-4 h-4" />
             </button>
             <button
-              onClick={() => { setMode('slideshow'); onJump(heroIdx); }}
-              className={`px-3 py-1 text-xs tracking-wider rounded-full transition-colors
-                ${mode === 'slideshow' ? 'bg-[#CEA472] text-[#0a0a0f] font-semibold' : 'text-white/50 hover:text-white/80'}`}
+              onClick={next}
+              className="w-9 h-9 rounded-full border border-white/25 flex items-center justify-center text-white/70 hover:border-white/50 hover:text-white transition-colors"
+              aria-label="下一站"
             >
-              SLIDESHOW
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Slideshow 的 < > + 进度条 */}
-          {mode === 'slideshow' && (
-            <>
-              <div className="flex items-center gap-3">
+          {/* 进度条 */}
+          <div className="flex-1 mx-6 max-w-md h-[2px] bg-white/10 relative overflow-hidden">
+            <div
+              className="absolute top-0 left-0 h-full bg-[#CEA472] transition-all duration-700 ease-out"
+              style={{ width: `${((heroIdx + 1) / total) * 100}%` }}
+            />
+            {/* 节点 */}
+            <div className="absolute inset-0 flex items-center justify-between">
+              {trip.days.map((_, i) => (
                 <button
-                  onClick={prev}
-                  className="w-9 h-9 rounded-full border border-white/25 flex items-center justify-center text-white/70 hover:border-white/50 hover:text-white transition-colors"
-                  aria-label="上一站"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={next}
-                  className="w-9 h-9 rounded-full border border-white/25 flex items-center justify-center text-white/70 hover:border-white/50 hover:text-white transition-colors"
-                  aria-label="下一站"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* 进度条 */}
-              <div className="flex-1 mx-6 max-w-md h-[2px] bg-white/10 relative overflow-hidden hidden md:block">
-                <div
-                  className="absolute top-0 left-0 h-full bg-[#CEA472] transition-all duration-700 ease-out"
-                  style={{ width: `${((heroIdx + 1) / total) * 100}%` }}
+                  key={i}
+                  onClick={() => { setHeroIdx(i); onJump(i); }}
+                  className={`w-1.5 h-1.5 rounded-full transition-all
+                    ${i <= heroIdx ? 'bg-[#CEA472] scale-100' : 'bg-white/30'}`}
+                  aria-label={`跳 Day ${i + 1}`}
                 />
-                <div className="absolute inset-0 flex items-center justify-between">
-                  {trip.days.map((_, i) => (
-                    <button
-                      key={i}
-                      onClick={() => { setHeroIdx(i); onJump(i); }}
-                      className={`w-1.5 h-1.5 rounded-full transition-all
-                        ${i <= heroIdx ? 'bg-[#CEA472] scale-100' : 'bg-white/30'}`}
-                      aria-label={`跳 Day ${i + 1}`}
-                    />
-                  ))}
-                </div>
-              </div>
+              ))}
+            </div>
+          </div>
 
-              {/* 页码 */}
-              <div className="text-white/70 text-sm tracking-wider font-mono">
-                <span className="text-[#CEA472] text-lg font-bold">{String(heroIdx + 1).padStart(2, '0')}</span>
-                <span className="text-white/30"> / {String(total).padStart(2, '0')}</span>
-              </div>
-            </>
-          )}
-
-          {/* Overview 模式的间隔占位 */}
-          {mode === 'overview' && (
-            <div className="hidden md:flex flex-1 mx-6 max-w-md h-[2px]" />
-          )}
+          {/* 页码 */}
+          <div className="text-white/70 text-sm tracking-wider font-mono">
+            <span className="text-[#CEA472] text-lg font-bold">{String(heroIdx + 1).padStart(2, '0')}</span>
+            <span className="text-white/30"> / {String(total).padStart(2, '0')}</span>
+          </div>
         </div>
       </div>
 
-      {/* 动画 keyframes */}
+      {/* 背景淡入动画 */}
       <style jsx global>{`
         @keyframes heroFade {
           0% { opacity: 0; transform: scale(1.06); }
@@ -333,6 +304,10 @@ function TripHeroCarousel({
         @keyframes heroSlideUp {
           0% { opacity: 0; transform: translateY(24px); }
           100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes heroCardIn {
+          0% { opacity: 0; transform: translateY(16px) scale(0.92); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
         }
       `}</style>
     </header>
