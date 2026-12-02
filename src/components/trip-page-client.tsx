@@ -12,7 +12,25 @@ interface TripPageClientProps {
   trip: TripData;
 }
 
+// 把 storage key 转成 image proxy URL
+function imageUrl(key: string): string {
+  if (key.startsWith('/api/image/')) return key;
+  return `/api/image/${encodeURIComponent(key)}`;
+}
+
+// 给每个 Day 的 photos 加 image proxy 前缀
+function withImageUrls(trip: TripData): TripData {
+  return {
+    ...trip,
+    days: trip.days.map(d => ({
+      ...d,
+      photos: d.photos?.map(imageUrl),
+    })),
+  };
+}
+
 export function TripPageClient({ trip }: TripPageClientProps) {
+  const fullTrip = withImageUrls(trip);
   const [activeDay, setActiveDay] = useState(-1);
   const [fullscreenDay, setFullscreenDay] = useState<number | null>(null);
   const dayRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -53,7 +71,7 @@ export function TripPageClient({ trip }: TripPageClientProps) {
 
     dayRefs.current.forEach((r) => r && observer.observe(r));
     return () => observer.disconnect();
-  }, [trip.days.length]);
+  }, [fullTrip.days.length]);
 
   const scrollToDay = useCallback((idx: number) => {
     const container = scrollContainerRef.current;
@@ -144,7 +162,7 @@ export function TripPageClient({ trip }: TripPageClientProps) {
               md:overflow-y-auto
               px-6 py-10 md:py-12 space-y-8"
           >
-            {trip.days.map((day, i) => (
+            {fullTrip.days.map((day, i) => (
               <div
                 key={day.index}
                 ref={(el) => { dayRefs.current[i] = el; }}
@@ -167,7 +185,7 @@ export function TripPageClient({ trip }: TripPageClientProps) {
       {/* 方案 C：全屏 Slide */}
       {fullscreenDay != null && (
         <DayFullscreen
-          trip={trip}
+          trip={fullTrip}
           startDayIndex={fullscreenDay}
           onClose={handleFullscreenClose}
         />
