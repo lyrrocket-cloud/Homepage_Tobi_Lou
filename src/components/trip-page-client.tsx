@@ -106,14 +106,16 @@ function TripHeroCarousel({
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/80" />
       <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/10 to-transparent" />
 
-      {/* 悬浮地图 — 缩小在右上角 */}
-      <div className="absolute top-4 right-4 md:top-6 md:right-6 z-30 w-[45vw] md:w-[380px] lg:w-[440px] h-[22vh] md:h-[220px] lg:h-[260px] rounded-xl overflow-hidden border border-[#CEA472]/25 bg-black/50 backdrop-blur-sm shadow-[0_8px_40px_rgba(0,0,0,0.6)]">
+      {/* 悬浮地图 — 透明背景，直接叠在 Hero 图上 */}
+      <div className="absolute top-4 right-4 md:top-6 md:right-6 z-30 w-[45vw] md:w-[400px] lg:w-[460px] h-[24vh] md:h-[260px] lg:h-[300px] rounded-xl overflow-hidden border border-[#CEA472]/30 bg-transparent shadow-[0_8px_40px_rgba(0,0,0,0.45)]">
         <TripMap
           trip={trip}
           activeDayIndex={heroIdx}
           onDayClick={(i) => { setHeroIdx(i); onJump(i); }}
           compact
         />
+        {/* 地图上方的细微渐变边，让边框更清晰 */}
+        <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-white/5" />
       </div>
 
       {/* 顶部导航条 */}
