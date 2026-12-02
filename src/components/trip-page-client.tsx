@@ -31,59 +31,12 @@ function withImageUrls(trip: TripData): TripData {
 
 export function TripPageClient({ trip }: TripPageClientProps) {
   const fullTrip = withImageUrls(trip);
-  const [activeDay, setActiveDay] = useState(-1);
+  const [activeDay, setActiveDay] = useState(0);
   const [fullscreenDay, setFullscreenDay] = useState<number | null>(null);
-  const [autoExpanded, setAutoExpanded] = useState<Set<number>>(new Set());
-  const dayRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const isProgrammaticScroll = useRef(false);
 
-  // IntersectionObserver 跟踪最靠近视口中心的 Day
-  useEffect(() => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (isProgrammaticScroll.current) return;
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => {
-            const center = window.innerHeight / 2;
-            const rectA = a.boundingClientRect;
-            const rectB = b.boundingClientRect;
-            return (
-              Math.abs(rectA.top + rectA.height / 2 - center) -
-              Math.abs(rectB.top + rectB.height / 2 - center)
-            );
-          });
-        if (visible[0]) {
-          const el = visible[0].target as HTMLElement;
-          const idx = Number(el.dataset.dayIdx);
-          if (!Number.isNaN(idx)) setActiveDay(idx);
-        }
-      },
-      {
-        root: container,
-        threshold: [0.3, 0.5, 0.7],
-        rootMargin: '-20% 0px -30% 0px',
-      }
-    );
-
-    dayRefs.current.forEach((r) => r && observer.observe(r));
-    return () => observer.disconnect();
-  }, [fullTrip.days.length]);
-
+  // Hero 点击 Day 卡片 / 地图 marker / DayNavBar 节点 → 同步地图高亮
   const scrollToDay = useCallback((idx: number) => {
-    const container = scrollContainerRef.current;
-    const el = dayRefs.current[idx];
-    if (!container || !el) return;
-    isProgrammaticScroll.current = true;
     setActiveDay(idx);
-    // 自动展开这个 Day
-    setAutoExpanded(prev => new Set(prev).add(idx));
-    container.scrollTo({ top: el.offsetTop - 40, behavior: 'smooth' });
-    setTimeout(() => { isProgrammaticScroll.current = false; }, 650);
   }, []);
 
   const handleFullscreenClose = () => {
@@ -93,68 +46,23 @@ export function TripPageClient({ trip }: TripPageClientProps) {
 
   return (
     <div className="min-h-screen bg-transparent text-white relative z-10">
-      {/* Hero Carousel — 参考图风格 */}
+      {/* Hero Carousel — 参考图风格（翻页轮播） */}
       <TripHeroCarousel
         trip={fullTrip}
         activeDay={activeDay}
         onJump={scrollToDay}
       />
 
-      {/* 主内容：左地图常驻 + 右 Day 列表滚动 */}
-      <main className="max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row gap-0">
-          {/* 左：TripMap 常驻（桌面端 sticky 整屏） */}
-          <aside className="md:w-1/2 md:flex-none md:sticky md:top-0 md:self-start md:h-screen">
-            <div className="h-[420px] md:h-full w-full">
-              <TripMap
-                trip={fullTrip}
-                activeDayIndex={activeDay}
-                onDayClick={scrollToDay}
-              />
-            </div>
-          </aside>
+      {/* 地图（常驻整屏） */}
+      <section className="relative">
+        <TripMap
+          trip={fullTrip}
+          activeDayIndex={activeDay}
+          onDayClick={scrollToDay}
+        />
+      </section>
 
-          {/* 右：Day 列表 + Day 导航 sticky bar */}
-          <div
-            className="md:w-1/2 md:flex-none md:h-screen flex flex-col"
-          >
-            {/* Day 导航点 sticky bar */}
-            <div className="md:sticky md:top-0 z-20 bg-[#0a0a0f]/85 backdrop-blur-md border-b border-[#CEA472]/15 px-6 md:px-8 py-3">
-              <DayNavBar
-                days={fullTrip.days}
-                activeDay={activeDay}
-                onJump={scrollToDay}
-              />
-            </div>
-
-            {/* 滚动容器 */}
-            <div
-              ref={scrollContainerRef}
-              className="flex-1 md:overflow-y-auto px-6 py-6 md:py-8 space-y-6"
-            >
-              {fullTrip.days.map((day, i) => (
-                <div
-                  key={day.index}
-                  ref={(el) => { dayRefs.current[i] = el; }}
-                  data-day-idx={i}
-                >
-                  <DayCard
-                    day={day}
-                    isActive={activeDay === i}
-                    onEnterFullscreen={() => setFullscreenDay(i)}
-                    forceExpand={autoExpanded.has(i)}
-                  />
-                </div>
-              ))}
-              <div className="h-32 flex items-center justify-center text-[#CEA472]/40 text-sm">
-                — 行程结束 —
-              </div>
-            </div>
-          </div>
-        </div>
-      </main>
-
-      {/* 方案 C：全屏 Slide */}
+      {/* 全屏浏览 */}
       {fullscreenDay != null && (
         <DayFullscreen
           trip={fullTrip}
