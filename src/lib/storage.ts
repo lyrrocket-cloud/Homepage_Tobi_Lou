@@ -58,9 +58,17 @@ class LocalFileStorage implements StorageClient {
   }
 
   async generatePresignedUrl({ key }: { key: string; expireTime: number }): Promise<string> {
-    // 文件不存在时抛错，让调用方走既有的本地资源回退逻辑
-    await fs.access(resolveKey(key));
-    return `/api/image/${encodeURIComponent(key)}`;
+    // dev 环境：文件不存在时直接代理到生产 NAS 的图片 API
+    const proxyBase = process.env.IMAGE_PROXY_BASE;
+    try {
+      await fs.access(resolveKey(key));
+      return `/api/image/${encodeURIComponent(key)}`;
+    } catch {
+      if (proxyBase) {
+        return `${proxyBase.replace(/\/$/, '')}/api/image/${encodeURIComponent(key)}`;
+      }
+      throw new Error(`Invalid storage key: ${key}`);
+    }
   }
 
   async deleteFile({ fileKey }: { fileKey: string }): Promise<void> {
