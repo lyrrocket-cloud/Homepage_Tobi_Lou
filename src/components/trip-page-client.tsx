@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, MapPin, Footprints, Mountain, Play } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { DayCard } from '@/components/day-card';
 import { DayFullscreen } from '@/components/day-fullscreen';
 import type { TripData } from '@/lib/trips';
@@ -98,9 +98,9 @@ function TripHeroCarousel({
           style={{ animation: 'heroFade 0.9s ease-out' }}
         />
       )}
-      {/* 蒙版 */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/80" />
-      <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/10 to-transparent" />
+      {/* 蒙版（减淡两层，让背景图露出来） */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/0 to-black/55" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/35 via-black/5 to-transparent" />
 
       {/* 顶部导航条 */}
       <div className="absolute top-0 left-0 right-0 z-20">
@@ -126,41 +126,21 @@ function TripHeroCarousel({
         <div className="flex flex-col md:flex-row md:items-end md:gap-12">
           {/* 左侧文字区 */}
           <div className="md:w-[45%] flex-shrink-0 mb-8 md:mb-0">
-            {/* 主标题：巨大衬线字 */}
+            {/* 主标题：巨大衬线字（固定，不随 Day 切换刷新） */}
             <h1
-              key={heroIdx + '-title'}
               className="text-6xl md:text-8xl font-black leading-[0.95] tracking-tight text-white mb-4"
               style={{
                 fontFamily: "'Playfair Display', 'Times New Roman', serif",
-                animation: 'heroSlideUp 0.8s cubic-bezier(0.22, 1, 0.36, 1)',
               }}
             >
-              {trip.title
-                .replace('广东香港 · ', '')
-                .replace('2026-10', '')
-                .trim() || trip.title}
+              {trip.title}
             </h1>
 
-            {/* Day 副标题 */}
-            <div
-              key={heroIdx + '-sub'}
-              className="text-[#CEA472]/90 text-sm md:text-base mb-5 tracking-wide"
-              style={{ animation: 'heroSlideUp 0.8s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both' }}
-            >
-              {currentDay?.title} {currentDay?.subtitle && ` · ${currentDay.subtitle}`}
-            </div>
-
-            {/* 主按钮 */}
-            <div
-              style={{ animation: 'heroSlideUp 0.8s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both' }}
-            >
-              <button
-                onClick={() => { onJump(heroIdx); /* 触发 Day 列表滚动 */ }}
-                className="inline-flex items-center gap-2 bg-[#CEA472] text-[#0a0a0f] px-5 py-2.5 text-sm font-semibold rounded-full hover:bg-[#CEA472]/90 transition-colors"
-              >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                开始 Day {currentDay?.index}
-              </button>
+            {/* 起止日期（固定，不随 Day 切换刷新） */}
+            <div className="text-[#CEA472]/90 text-sm md:text-base tracking-wide">
+              {trip.days[0]?.date?.replace(/-/g, '.')}
+              {' — '}
+              {trip.days[trip.days.length - 1]?.date?.replace(/-/g, '.')}
             </div>
           </div>
 
@@ -194,9 +174,15 @@ function TripHeroCarousel({
                       <div className="text-[#CEA472] text-[9px] md:text-[10px] tracking-wider uppercase mb-0.5">
                         Day {String(day.index).padStart(2, '0')}
                       </div>
-                      <div className="text-white text-[11px] md:text-xs font-semibold leading-tight">
-                        {day.title.replace(/Day \d+/, '').trim() || day.title}
-                      </div>
+                      {(() => {
+                        const cleanTitle = day.title.replace(/Day\s*\d+/i, '').trim();
+                        if (!cleanTitle) return null;
+                        return (
+                          <div className="text-white text-[11px] md:text-xs font-semibold leading-tight">
+                            {cleanTitle}
+                          </div>
+                        );
+                      })()}
                       <div className="text-white/50 text-[9px] md:text-[10px] mt-0.5">
                         {day.date.slice(5, 10)}
                       </div>
@@ -209,22 +195,21 @@ function TripHeroCarousel({
                 );
               })}
             </div>
+            {/* 圆点指示器：在右侧图片下方居中 */}
+            <div className="mt-4 flex justify-center gap-2">
+              {trip.days.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => { setHeroIdx(i); onJump(i); }}
+                  className={`transition-all duration-300 rounded-full
+                    ${i === heroIdx
+                      ? 'bg-[#CEA472] w-6 h-2'
+                      : 'bg-[#CEA472]/30 w-2 h-2 hover:bg-[#CEA472]/50'}`}
+                  aria-label={`跳 Day ${i + 1}`}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-
-        {/* 底栏：圆点指示器（首页同款） */}
-        <div className="mt-10 flex justify-center gap-2">
-          {trip.days.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => { setHeroIdx(i); onJump(i); }}
-              className={`transition-all duration-300 rounded-full
-                ${i === heroIdx
-                  ? 'bg-[#CEA472] w-6 h-2'
-                  : 'bg-[#CEA472]/30 w-2 h-2 hover:bg-[#CEA472]/50'}`}
-              aria-label={`跳 Day ${i + 1}`}
-            />
-          ))}
         </div>
       </div>
 
@@ -233,10 +218,6 @@ function TripHeroCarousel({
         @keyframes heroFade {
           0% { opacity: 0; transform: scale(1.06); }
           100% { opacity: 1; transform: scale(1); }
-        }
-        @keyframes heroSlideUp {
-          0% { opacity: 0; transform: translateY(24px); }
-          100% { opacity: 1; transform: translateY(0); }
         }
         @keyframes heroCardIn {
           0% { opacity: 0; transform: translateY(16px) scale(0.92); }

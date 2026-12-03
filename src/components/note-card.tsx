@@ -41,9 +41,6 @@ export function NoteCard({ note, priority = false, index = 0 }: NoteCardProps) {
             {formatNoteDate(note.date)}
           </span>
         </div>
-        {note.summary ? (
-          <p className="mt-3 text-sm leading-6 text-white/45 line-clamp-2">{note.summary}</p>
-        ) : null}
       </div>
     </Link>
   );

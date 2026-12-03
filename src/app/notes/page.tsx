@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Metadata } from 'next';
-import { Settings, MapPin, Calendar } from 'lucide-react';
+import { MapPin, Calendar } from 'lucide-react';
 import { notes } from '@/lib/notes';
 import { NoteCard } from '@/components/note-card';
 
@@ -14,17 +14,6 @@ export default function NotesPage() {
   return (
     <main className="relative z-10 min-h-screen pt-28 pb-24 px-4">
       <div className="max-w-5xl mx-auto">
-        {/* 管理按钮 */}
-        <div className="flex justify-end mb-4">
-          <Link
-            href="/admin/trips/guangdong-hk"
-            className="inline-flex items-center gap-2 border border-[#CEA472]/30 text-[#CEA472] hover:bg-[#CEA472]/10 hover:text-[#CEA472] transition-colors rounded-md p-2"
-            aria-label="管理 Trip"
-          >
-            <Settings className="w-4 h-4" />
-          </Link>
-        </div>
-
         <div className="space-y-4 sm:space-y-6 photo-grid-fade">
           {/* Trip Gallery 在游记列表里作为第一项，和 NoteCard 间距一致 */}
           <Link
