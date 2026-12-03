@@ -7,6 +7,9 @@ import { useEffect, useRef } from 'react';
  * 全局背景组件
  * 雪山背景图 + 渐变遮罩 + 光斑漂移 + 鼠标聚光，
  * 在 layout 中全局渲染，路由切换时不会重新渲染。
+ *
+ * CPU 优化：rAF 循环在鼠标静止 1.5s 后自动暂停，移动时恢复。
+ * 避免无意义的 60fps 空转占用 CPU。
  */
 export function GlobalBackground() {
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -21,20 +24,25 @@ export function GlobalBackground() {
     let targetY = window.innerHeight / 2;
     let currentX = targetX;
     let currentY = targetY;
+    let isRunning = false;
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
 
-    const onMove = (e: MouseEvent) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
+    const startRaf = () => {
+      if (isRunning) return;
+      isRunning = true;
+      tick();
     };
 
-    const onLeave = () => {
-      el.style.opacity = '0';
-    };
-    const onEnter = () => {
-      el.style.opacity = '1';
+    const stopRaf = () => {
+      isRunning = false;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
     };
 
     const tick = () => {
+      if (!isRunning) return;
       // 缓动，避免光点抖动
       currentX += (targetX - currentX) * 0.12;
       currentY += (targetY - currentY) * 0.12;
@@ -43,16 +51,42 @@ export function GlobalBackground() {
       rafId = requestAnimationFrame(tick);
     };
 
+    const onMove = (e: MouseEvent) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+      // 任何移动都恢复 rAF
+      if (!isRunning) startRaf();
+      // 重置静止计时器
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(stopRaf, 1500);
+    };
+
+    const onLeave = () => {
+      el.style.opacity = '0';
+      if (idleTimer) clearTimeout(idleTimer);
+      stopRaf();
+    };
+
+    const onEnter = () => {
+      el.style.opacity = '1';
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(stopRaf, 1500);
+    };
+
+    // 初始化：鼠标已经在屏幕上，短暂运行 rAF 让光点平滑到中心
+    startRaf();
+    idleTimer = setTimeout(stopRaf, 1500);
+
     window.addEventListener('mousemove', onMove, { passive: true });
     document.addEventListener('mouseleave', onLeave);
     document.addEventListener('mouseenter', onEnter);
-    rafId = requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseleave', onLeave);
       document.removeEventListener('mouseenter', onEnter);
-      cancelAnimationFrame(rafId);
+      if (idleTimer) clearTimeout(idleTimer);
+      stopRaf();
     };
   }, []);
 

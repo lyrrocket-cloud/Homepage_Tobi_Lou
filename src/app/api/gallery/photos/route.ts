@@ -5,6 +5,20 @@ import { getStorage } from '@/lib/storage';
 // 获取存储实例
 const storage = getStorage();
 
+// ===== 内存缓存 =====
+// 整个 GET 结果缓存，避免每次都查 Supabase + 逐张生成签名 URL
+// TTL 60 秒，在部署的单进程实例中足够（编辑/删除后手动失效）
+interface CacheEntry {
+  photos: GalleryPhoto[];
+  timestamp: number;
+}
+let cache: CacheEntry | null = null;
+const CACHE_TTL_MS = 60_000;
+
+function invalidateCache() {
+  cache = null;
+}
+
 // 照片类型定义
 export interface GalleryPhoto {
   id: number;
@@ -111,6 +125,11 @@ const FALLBACK_PHOTOS: GalleryPhoto[] = [
 
 // 获取所有照片
 export async function GET() {
+  // ===== 缓存命中 → 直接返回 =====
+  if (cache && Date.now() - cache.timestamp < CACHE_TTL_MS) {
+    return NextResponse.json({ photos: cache.photos, cached: true });
+  }
+
   try {
     const client = getSupabaseClient();
     
@@ -147,6 +166,9 @@ export async function GET() {
         }
       })
     );
+
+    // ===== 写入缓存 =====
+    cache = { photos: photosWithUrls, timestamp: Date.now() };
 
     return NextResponse.json({ photos: photosWithUrls });
   } catch (error) {
@@ -190,6 +212,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: '添加照片失败', details: error.message, code: error.code }, { status: 500 });
     }
 
+    invalidateCache();
     return NextResponse.json({ photo: data });
   } catch (error) {
     console.error('添加照片失败:', error);
@@ -241,6 +264,7 @@ export async function DELETE(request: NextRequest) {
       }
     }
 
+    invalidateCache();
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('删除照片失败:', error);
@@ -305,6 +329,7 @@ export async function PUT(request: NextRequest) {
       }
     }
 
+    invalidateCache();
     return NextResponse.json({ photo: data });
   } catch (error) {
     console.error('更新照片失败:', error);

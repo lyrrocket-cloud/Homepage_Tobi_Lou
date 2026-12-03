@@ -23,6 +23,7 @@ import { MapLoading } from '@/components/map-loading';
 import { NotesSection } from '@/components/notes-section';
 import Link from 'next/link';
 import { Compass } from 'lucide-react';
+import { cachedFetch } from '@/lib/request-cache';
 
 // 格式化日期：将 '2025.01' 转换为 '2025年01月'
 function formatDate(dateStr: string): string {
@@ -65,12 +66,30 @@ const VisitList = dynamic(() => import('@/components/visit-list').then(mod => ({
 function WorldTracker() {
   const [selectedRegion, setSelectedRegion] = useState<{ id: number; name: string } | null>(null);
   const [visitedRegions, setVisitedRegions] = useState<Set<number>>(new Set());
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isReady, setIsReady] = useState(false);
+
+  // 滚动到视口后才初始化（延迟 fetch + 地图渲染）
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsReady(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.05 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   // 获取已访问的国家（从 gallery_photos 获取，type='world' 的记录）
   const fetchVisitedRegions = async () => {
     try {
-      const response = await fetch('/api/gallery/photos');
-      const result = await response.json();
+      const result = await cachedFetch<{ photos: any[] }>('/api/gallery/photos');
       if (result.photos) {
         // 只获取世界地图类型的 region_id
         const visitedIds = new Set<number>(
@@ -86,8 +105,8 @@ function WorldTracker() {
   };
 
   useEffect(() => {
-    fetchVisitedRegions();
-  }, []);
+    if (isReady) fetchVisitedRegions();
+  }, [isReady]);
 
   const handleRegionClick = (regionId: number, regionName: string) => {
     // 如果点击已选中的地区，则取消选中（显示全部记录）
@@ -99,23 +118,29 @@ function WorldTracker() {
   };
 
   return (
-    <div className="flex flex-col md:flex-row gap-6 items-start">
+    <div ref={containerRef} className="flex flex-col md:flex-row gap-6 items-start">
       {/* 左侧：世界地图 */}
       <div className="flex-1 w-full h-[480px]">
-        <WorldMap
-          selectedRegion={selectedRegion}
-          visitedRegions={visitedRegions}
-          onRegionClick={handleRegionClick}
-        />
+        {isReady ? (
+          <WorldMap
+            selectedRegion={selectedRegion}
+            visitedRegions={visitedRegions}
+            onRegionClick={handleRegionClick}
+          />
+        ) : (
+          <MapLoading label="等待世界地图加载..." />
+        )}
       </div>
 
       {/* 右侧：打卡记录列表 - 固定宽度，手机端最大高度限制 */}
       <div className="w-full md:w-[320px] flex-shrink-0">
-        <WorldVisitList
-          regionId={selectedRegion?.id || null}
-          regionName={selectedRegion?.name || ''}
-          onRefresh={fetchVisitedRegions}
-        />
+        {isReady && (
+          <WorldVisitList
+            regionId={selectedRegion?.id || null}
+            regionName={selectedRegion?.name || ''}
+            onRefresh={fetchVisitedRegions}
+          />
+        )}
       </div>
     </div>
   );
@@ -152,8 +177,7 @@ function WorldVisitList({ regionId, regionName, onRefresh }: { regionId: number 
   const fetchVisits = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/gallery/photos');
-      const result = await response.json();
+      const result = await cachedFetch<{ photos: any[] }>('/api/gallery/photos');
 
       if (result.photos) {
         // 只获取世界地图类型的照片，且排除年度相册
@@ -275,12 +299,30 @@ function WorldVisitList({ regionId, regionName, onRefresh }: { regionId: number 
 function VisitTracker() {
   const [selectedRegion, setSelectedRegion] = useState<{ id: number; name: string } | null>(null);
   const [visitedRegions, setVisitedRegions] = useState<Set<number>>(new Set());
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isReady, setIsReady] = useState(false);
+
+  // 滚动到视口后才初始化（延迟 fetch + 地图渲染）
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsReady(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.05 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   // 获取已访问的地区（从 gallery_photos 获取）
   const fetchVisitedRegions = async () => {
     try {
-      const response = await fetch('/api/gallery/photos');
-      const result = await response.json();
+      const result = await cachedFetch<{ photos: any[] }>('/api/gallery/photos');
       if (result.photos) {
         const visitedIds = new Set<number>(
           result.photos.map((photo: { region_id: number }) => photo.region_id)
@@ -293,8 +335,8 @@ function VisitTracker() {
   };
 
   useEffect(() => {
-    fetchVisitedRegions();
-  }, []);
+    if (isReady) fetchVisitedRegions();
+  }, [isReady]);
 
   const handleRegionClick = (regionId: number, regionName: string) => {
     // 如果点击已选中的地区，则取消选中（显示全部记录）
@@ -306,23 +348,29 @@ function VisitTracker() {
   };
 
   return (
-    <div className="flex flex-col md:flex-row gap-6 items-start">
+    <div ref={containerRef} className="flex flex-col md:flex-row gap-6 items-start">
       {/* 左侧：中国地图 */}
       <div className="flex-1 w-full h-[480px]">
-        <ChinaMap
-          selectedRegion={selectedRegion}
-          visitedRegions={visitedRegions}
-          onRegionClick={handleRegionClick}
-        />
+        {isReady ? (
+          <ChinaMap
+            selectedRegion={selectedRegion}
+            visitedRegions={visitedRegions}
+            onRegionClick={handleRegionClick}
+          />
+        ) : (
+          <MapLoading label="等待中国地图加载..." />
+        )}
       </div>
 
       {/* 右侧：打卡记录列表 - 固定宽度，手机端最大高度限制 */}
       <div className="w-full md:w-[320px] flex-shrink-0">
-        <VisitList
-          regionId={selectedRegion?.id || null}
-          regionName={selectedRegion?.name || ''}
-          onRefresh={fetchVisitedRegions}
-        />
+        {isReady && (
+          <VisitList
+            regionId={selectedRegion?.id || null}
+            regionName={selectedRegion?.name || ''}
+            onRefresh={fetchVisitedRegions}
+          />
+        )}
       </div>
     </div>
   );
@@ -373,8 +421,7 @@ export default function Home() {
   useEffect(() => {
     const fetchCarouselPhotos = async () => {
       try {
-        const response = await fetch('/api/gallery/photos');
-        const result = await response.json();
+        const result = await cachedFetch<{ photos: Photo[] }>('/api/gallery/photos');
         if (result.photos) {
           // 按日期降序排列，取最新的9张
           const latestPhotos = result.photos
