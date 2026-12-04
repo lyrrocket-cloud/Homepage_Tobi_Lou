@@ -60,6 +60,17 @@ const nextConfig: NextConfig = {
     },
   },
 
+  // 旧路径重定向：行程 slug 改为「日期 + 标题拼音缩写」
+  async redirects() {
+    return [
+      {
+        source: '/trips/guangdong-hk',
+        destination: '/trips/202610CSHK',
+        permanent: true,
+      },
+    ];
+  },
+
   // HTTP 头设置（按类型分级缓存；同一路径只保留一个 Cache-Control）
   // Next 对命中多条规则的同名 header 取最后一条，因此从宽到窄排列
   async headers() {

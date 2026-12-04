@@ -1,11 +1,11 @@
 import { TripPageClient } from '@/components/trip-page-client';
 import type { TripData } from '@/lib/trips';
 import icelandData from '@/content/trips/iceland.json';
-import guangdongHkData from '@/content/trips/guangdong-hk.json';
+import csHkData from '@/content/trips/202610CSHK.json';
 
 const trips: Record<string, TripData> = {
   iceland: icelandData as unknown as TripData,
-  'guangdong-hk': guangdongHkData as unknown as TripData,
+  '202610CSHK': csHkData as unknown as TripData,
 };
 
 export function generateStaticParams() {

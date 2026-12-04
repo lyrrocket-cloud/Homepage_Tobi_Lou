@@ -114,11 +114,14 @@ export function GlobalNav() {
           {/* 中间导航链接 */}
           <div className="flex items-center gap-5 md:gap-8">
             {links.map((link) => {
+              // 旅行集包含 /notes 以及所有 /trips/* 行程页（如 /trips/202610CSHK）
               const isActive =
                 !link.external &&
                 (link.href === '/'
                   ? pathname === '/'
-                  : pathname.startsWith(link.href));
+                  : link.href === '/notes'
+                    ? pathname.startsWith('/notes') || pathname.startsWith('/trips')
+                    : pathname.startsWith(link.href));
 
               const className = isActive
                 ? 'text-[#CEA472] text-sm font-medium transition-colors'

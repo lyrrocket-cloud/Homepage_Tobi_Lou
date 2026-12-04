@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import type { TripData } from '@/lib/trips';
 
 interface TripPageClientProps {
@@ -12,6 +12,59 @@ interface TripPageClientProps {
 // 两个视图共用同一套轮播行为
 const CAROUSEL_INTERVAL = 3600;
 const MAX_VISIBLE_SLOTS = 5;
+
+// 内容切换：照片 / 视频 / 活动
+type TripTab = 'photos' | 'videos' | 'activities';
+
+const TRIP_TABS: { id: TripTab; label: string }[] = [
+  { id: 'photos', label: '照片' },
+  { id: 'videos', label: '视频' },
+  { id: 'activities', label: '活动' },
+];
+
+// 视频轮播（封面来自 B 站官方 view 接口，跨域 iframe 无法直接截帧）
+const TRIP_VIDEOS = [
+  {
+    bvid: 'BV1zaypzREPp',
+    title: '麦理浩径｜最拥挤的城，却把一半留给山海',
+    short: '麦理浩径',
+    cover:
+      'https://i2.hdslb.com/bfs/archive/41ad94b1f4822d2721b5ba1d4f6fcc383f295486.jpg@480w_270h_1c.webp',
+  },
+  {
+    bvid: 'BV1ZT1xzYEfF',
+    title: '香港一日｜从旺角走到太平山顶看夜景',
+    short: '香港一日',
+    cover:
+      'https://i2.hdslb.com/bfs/archive/8709ce9e9e03ed69957b697d48612891046c4ea1.jpg@480w_270h_1c.webp',
+  },
+  {
+    bvid: 'BV1oHn86wEHe',
+    title: '一封侨批过南洋，千年潮汕在眼前',
+    short: '千年潮汕',
+    cover:
+      'https://i2.hdslb.com/bfs/archive/d8f2b96f4375a1743c2d19092e3b7e2727902584.jpg@480w_270h_1c.webp',
+  },
+  {
+    bvid: 'BV17Jx76CEJe',
+    title: '去一趟潮汕，记得多带一个胃',
+    short: '潮汕美食',
+    cover:
+      'https://i1.hdslb.com/bfs/archive/18bceafbd170285064170824278e6fe65773fc74.jpg@480w_270h_1c.webp',
+  },
+  {
+    bvid: 'BV1d4456NENk',
+    title: '环游南澳岛，追着灯塔和海风',
+    short: '南澳岛',
+    cover:
+      'https://i1.hdslb.com/bfs/archive/3d77121a483d0508f83a5dac2793a91c3957e284.jpg@480w_270h_1c.webp',
+  },
+];
+
+// 背景播放：走服务端代理的原生 video，muted 可直接控制且不触发重载
+function bilibiliStreamUrl(bvid: string): string {
+  return `/api/bilibili-stream?bvid=${bvid}`;
+}
 
 // 把 storage key 转成 image proxy URL
 function imageUrl(key: string): string {
@@ -35,6 +88,10 @@ function withImageUrls(trip: TripData): TripData {
 export function TripPageClient({ trip }: TripPageClientProps) {
   const fullTrip = withImageUrls(trip);
 
+  // 内容切换：照片 / 视频 / 活动
+  const [tab, setTab] = useState<TripTab>('photos');
+  // 视频层首次进入后再挂载，避免首屏就开始拉取视频流
+  const [videoMounted, setVideoMounted] = useState(false);
   // 总览当前高亮/轮播到的 Day
   const [activeDay, setActiveDay] = useState(0);
   // 当前打开的日期视图（null = 总览）
@@ -42,12 +99,19 @@ export function TripPageClient({ trip }: TripPageClientProps) {
   // 日期视图里保留当前（或最后一次）展示的 Day，保证退场动画期间内容不消失
   const [shownDay, setShownDay] = useState<number | null>(null);
 
-  // 页面锁定为单屏：禁用纵向滚动
+  // 页面锁定为单屏：禁用纵向滚动，并临时取消 scrollbar-gutter，
+  // 避免预留的滚动条宽度让全屏视频左右各差一点（右侧黑边）
   useEffect(() => {
-    const previous = document.body.style.overflow;
+    const previousBody = document.body.style.overflow;
+    const previousHtml = document.documentElement.style.overflow;
+    const previousGutter = document.documentElement.style.scrollbarGutter;
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    document.documentElement.style.scrollbarGutter = 'auto';
     return () => {
-      document.body.style.overflow = previous;
+      document.body.style.overflow = previousBody;
+      document.documentElement.style.overflow = previousHtml;
+      document.documentElement.style.scrollbarGutter = previousGutter;
     };
   }, []);
 
@@ -58,41 +122,119 @@ export function TripPageClient({ trip }: TripPageClientProps) {
 
   const closeDay = useCallback(() => setViewDay(null), []);
 
+  // 切换内容：离开照片时收起日期详情，首次进入视频时挂载视频层
+  const changeTab = useCallback((next: TripTab) => {
+    if (next === 'videos') setVideoMounted(true);
+    if (next !== 'photos') setViewDay(null);
+    setTab(next);
+  }, []);
+
   return (
     <div className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden text-white">
-      {/* 总览全屏背景（跟随当前 Day 切换） */}
-      <OverviewBackground trip={fullTrip} activeDay={activeDay} hidden={viewDay !== null} />
-
-      {/* 总览层 */}
+      {/* 照片层（当前页面内容） */}
       <div
         className={`absolute inset-0 transition-all duration-700 ease-out ${
-          viewDay === null ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-6 pointer-events-none'
+          tab === 'photos' ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
         }`}
       >
-        <OverviewContent
-          trip={fullTrip}
-          onActiveDayChange={setActiveDay}
-          onOpenDay={openDay}
-          enabled={viewDay === null}
-        />
-      </div>
+        {/* 总览全屏背景（跟随当前 Day 切换） */}
+        <OverviewBackground trip={fullTrip} activeDay={activeDay} hidden={viewDay !== null} />
 
-      {/* 日期详情层 */}
-      <div
-        className={`absolute inset-0 transition-all duration-700 ease-out ${
-          viewDay !== null ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'
-        }`}
-      >
-        {shownDay !== null && (
-          <TripDayView
-            key={shownDay}
+        {/* 总览层 */}
+        <div
+          className={`absolute inset-0 transition-all duration-700 ease-out ${
+            viewDay === null ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-6 pointer-events-none'
+          }`}
+        >
+          <OverviewContent
             trip={fullTrip}
-            dayIndex={shownDay}
-            active={viewDay !== null}
-            onBack={closeDay}
+            onActiveDayChange={setActiveDay}
+            onOpenDay={openDay}
+            enabled={viewDay === null}
           />
-        )}
+        </div>
+
+        {/* 日期详情层 */}
+        <div
+          className={`absolute inset-0 transition-all duration-700 ease-out ${
+            viewDay !== null ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'
+          }`}
+        >
+          {shownDay !== null && (
+            <TripDayView
+              key={shownDay}
+              trip={fullTrip}
+              dayIndex={shownDay}
+              active={viewDay !== null}
+              onBack={closeDay}
+            />
+          )}
+        </div>
       </div>
+
+      {/* 视频层：离开时卸载 video，避免后台继续播放 */}
+      {videoMounted && (
+        <div
+          className={`absolute inset-0 transition-all duration-700 ease-out ${
+            tab === 'videos' ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
+          }`}
+        >
+          {tab === 'videos' && <TripVideoView />}
+        </div>
+      )}
+
+      {/* 活动层：先留白 */}
+      <div
+        className={`absolute inset-0 transition-all duration-700 ease-out ${
+          tab === 'activities' ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
+        }`}
+      >
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
+      </div>
+
+      {/* 固定顶部返回：与标题一样跨标签保持同一个 DOM */}
+      <div
+        className={`pointer-events-none absolute inset-x-0 top-16 z-30 transition-opacity duration-700 ease-out ${
+          tab !== 'activities' && viewDay === null ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        <div className="mx-auto flex max-w-7xl items-center px-5 md:px-6">
+          <Link
+            href="/notes"
+            aria-label="返回旅行集"
+            className="pointer-events-auto inline-flex items-center gap-2 text-sm text-white/80 transition-colors hover:text-white"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            返回旅行集
+          </Link>
+        </div>
+      </div>
+
+      {/* 固定左下标题：照片/视频共用同一个 DOM，切换时不会重挂载 */}
+      <div
+        className={`pointer-events-none absolute inset-x-0 bottom-0 z-30 transition-opacity duration-700 ease-out ${
+          tab !== 'activities' && viewDay === null ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        <div className="mx-auto flex max-w-7xl items-end px-5 pb-10 md:px-6 md:pb-14">
+          <div className="w-full md:w-[34%] md:flex-shrink-0">
+            <h1
+              className="mb-4 whitespace-nowrap text-4xl font-black leading-[0.95] tracking-tight text-white md:text-5xl lg:text-6xl xl:text-7xl"
+              style={{ fontFamily: "'Playfair Display', 'Times New Roman', serif" }}
+            >
+              {fullTrip.title}
+            </h1>
+            <div className="text-sm tracking-wide text-[#CEA472]/90 md:text-base">
+              {fullTrip.days[0]?.date?.replace(/-/g, '.')}
+              {' — '}
+              {fullTrip.days[fullTrip.days.length - 1]?.date?.replace(/-/g, '.')}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 顶部右侧：内容切换 */}
+      <TripTabs tab={tab} onChange={changeTab} />
     </div>
   );
 }
@@ -117,15 +259,19 @@ function TripCarousel({
   enabled?: boolean;
 }) {
   const total = items.length;
-  // positionIndex：决定卡片在轨道中的位置，仅由自动播放 / 圆点 / PREV/NEXT 改变
-  const [positionIndex, setPositionIndex] = useState(0);
-  // hovered：仅切换高亮 / 背景 / 圆点，不改变卡片位置
-  const [hovered, setHovered] = useState<number | null>(null);
+  // origin：可见组最左侧卡片在数据中的位置；自动播放时 +1，整组向左滑一格
+  const [origin, setOrigin] = useState(0);
+  // hovered：鼠标悬停的可见卡片（只切换高亮/背景/圆点，不改变卡片排布）
+  const [hovered, setHovered] = useState<{ slot: number; itemIndex: number } | null>(null);
   const [paused, setPaused] = useState(false);
   const [transitions, setTransitions] = useState(true);
   // 可见槽位：桌面 5 张，移动端 3 张
   const [visibleCount, setVisibleCount] = useState(MAX_VISIBLE_SLOTS);
-  const activeIndex = hovered ?? positionIndex;
+  // 默认高亮最左侧，悬停时临时切到悬停项
+  const activeIndex = hovered ? hovered.itemIndex : ((origin % total) + total) % total;
+  // 实际展示数量（数据不足时按实际数量居中）
+  const shownCount = Math.min(visibleCount, total);
+  const centerSlot = (shownCount - 1) / 2;
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 768px)');
@@ -135,12 +281,12 @@ function TripCarousel({
     return () => mq.removeEventListener('change', update);
   }, []);
 
-  // 把当前高亮项同步给父级（全屏背景跟随）
+  // 最左侧卡片同步给父级（全屏背景跟随）
   useEffect(() => {
     onActiveChange?.(activeIndex);
   }, [activeIndex, onActiveChange]);
 
-  // 轮播停用（切换到另一视图）时清空悬停状态，避免返回后高亮/暂停残留
+  // 轮播停用（切换到另一视图）时清空悬停/暂停状态
   useEffect(() => {
     if (!enabled) {
       setHovered(null);
@@ -148,45 +294,31 @@ function TripCarousel({
     }
   }, [enabled]);
 
-  // 首尾循环时瞬时归位，避免整条轨道反向飞回
+  // 圆点跳转：瞬时切换，避免整组快速滑动
   const jumpTo = useCallback((index: number) => {
     setHovered(null);
     setTransitions(false);
-    setPositionIndex(index);
+    setOrigin(index);
     requestAnimationFrame(() => {
       requestAnimationFrame(() => setTransitions(true));
     });
   }, []);
 
-  // 自动播放：悬停轮播区域时暂停
+  // 自动播放：悬停时暂停，每次整组向左滑动一格，高亮始终停在最左侧
   useEffect(() => {
     if (!enabled || paused || total <= 1) return;
-    const timer = window.setTimeout(() => {
-      if (positionIndex >= total - 1) {
-        jumpTo(0);
-      } else {
-        setPositionIndex(positionIndex + 1);
-      }
-    }, CAROUSEL_INTERVAL);
+    const timer = window.setTimeout(() => setOrigin(o => o + 1), CAROUSEL_INTERVAL);
     return () => window.clearTimeout(timer);
-  }, [enabled, paused, total, positionIndex, jumpTo]);
+  }, [enabled, paused, total, origin]);
 
-  const goTo = (index: number) => {
-    setHovered(null);
-    setPositionIndex(index);
-  };
-
+  // PREV / NEXT：整组滑动一格，可无限前进/后退
   const step = (direction: number) => {
-    const next = (positionIndex + direction + total) % total;
-    if (Math.abs(next - positionIndex) > 1) {
-      jumpTo(next);
-    } else {
-      goTo(next);
-    }
+    setHovered(null);
+    setOrigin(o => o + direction);
   };
 
-  // 左对齐窗口：当前项贴最左侧，窗口随当前项前进
-  const windowStart = Math.min(positionIndex, Math.max(0, total - visibleCount));
+  // 左右各多渲染一张，保证下一张从边缘平滑滑入
+  const slots = Array.from({ length: shownCount + 2 }, (_, idx) => idx - 1);
 
   return (
     <div
@@ -207,32 +339,30 @@ function TripCarousel({
           } as CSSProperties
         }
       >
-        {items.map((item, i) => {
-          const slot = i - windowStart;
-          const visible = slot >= 0 && slot < visibleCount;
-          const isActive = i === activeIndex;
-          const isHovered = hovered === i;
+        {slots.map(slot => {
+          const virtualIndex = origin + slot;
+          const itemIndex = ((virtualIndex % total) + total) % total;
+          const item = items[itemIndex];
+          const visible = slot >= 0 && slot < shownCount;
+          // 悬停时高亮临时跟随该卡片；默认高亮最左侧（slot 0）
+          const isHighlighted = hovered ? hovered.slot === slot : slot === 0;
           return (
             <button
-              key={i}
+              key={virtualIndex}
               type="button"
-              onClick={() => onActivate?.(i)}
-              onMouseEnter={() => setHovered(i)}
-              onMouseLeave={() => setHovered(prev => (prev === i ? null : prev))}
+              onClick={() => onActivate?.(itemIndex)}
+              onMouseEnter={() => setHovered({ slot, itemIndex })}
+              onMouseLeave={() => setHovered(prev => (prev?.slot === slot ? null : prev))}
               aria-label={item.ariaLabel}
-              className={`absolute bottom-0 left-0 origin-bottom overflow-hidden rounded-lg border ${
+              className={`absolute bottom-0 left-1/2 origin-bottom overflow-hidden ${
                 transitions ? 'transition-all duration-500 ease-out' : 'transition-none'
-              } ${
-                isActive
-                  ? 'border-[#CEA472]/70 shadow-[0_18px_45px_-12px_rgba(206,164,114,0.55)]'
-                  : 'border-white/10'
               }`}
               style={{
                 width: 'var(--card-w)',
                 height: 'calc(var(--card-w) * 1.5)',
-                transform: `translateX(calc(${slot} * var(--slot-gap))) scale(${isHovered ? 1.15 : 1})`,
-                opacity: visible ? (isActive ? 1 : 0.6) : 0,
-                zIndex: isHovered ? 40 : isActive ? 30 : 20,
+                transform: `translateX(calc(-50% + ${slot - centerSlot} * var(--slot-gap)))`,
+                opacity: visible ? (isHighlighted ? 1 : 0.6) : 0,
+                zIndex: visible ? 30 : 20,
                 pointerEvents: visible ? 'auto' : 'none',
                 willChange: 'transform, opacity',
               }}
@@ -243,16 +373,24 @@ function TripCarousel({
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent" />
               <div
                 className={`absolute inset-0 bg-black/40 transition-opacity duration-500 ${
-                  isActive ? 'opacity-0' : 'opacity-100'
+                  isHighlighted ? 'opacity-0' : 'opacity-100'
                 }`}
               />
               <div className="absolute inset-x-0 bottom-0 p-1.5 text-left md:p-2.5">{item.label}</div>
-              {isActive && (
-                <div className="absolute left-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#CEA472] shadow-[0_0_8px_rgba(206,164,114,0.9)]" />
-              )}
             </button>
           );
         })}
+
+        {/* 选中指示：金色下划线，默认在可见组最左侧，悬停时移到悬停卡片 */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 z-[35] h-[2px] bg-[#CEA472] shadow-[0_0_12px_rgba(206,164,114,0.8)] transition-transform duration-300 ease-out"
+          style={{
+            width: 'var(--card-w)',
+            left: '50%',
+            transform: `translateX(calc(-50% + ${(hovered ? hovered.slot : 0) - centerSlot} * var(--slot-gap)))`,
+          }}
+        />
 
         {/* 超过 5 项时显示两侧 PREV / NEXT */}
         {total > MAX_VISIBLE_SLOTS && (
@@ -287,7 +425,7 @@ function TripCarousel({
           <button
             key={i}
             type="button"
-            onClick={() => goTo(i)}
+            onClick={() => jumpTo(i)}
             aria-label={item.dotLabel}
             className={`rounded-full transition-all duration-300 ${
               i === activeIndex ? 'h-2 w-6 bg-[#CEA472]' : 'h-2 w-2 bg-[#CEA472]/30 hover:bg-[#CEA472]/50'
@@ -370,38 +508,12 @@ function OverviewContent({
 
   return (
     <>
-      {/* 顶部返回 */}
-      <div className="absolute top-16 left-0 right-0 z-20">
-        <div className="mx-auto flex max-w-7xl items-center px-5 md:px-6">
-          <Link
-            href="/notes"
-            aria-label="返回旅行集"
-            className="inline-flex items-center gap-2 text-sm text-white/80 transition-colors hover:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            返回旅行集
-          </Link>
-        </div>
-      </div>
-
-      {/* 底部：左侧标题 + 右侧 Day 轮播 */}
+      {/* 底部：左侧留给固定标题 + 右侧 Day 轮播 */}
       <div className="absolute inset-x-0 bottom-0 z-10">
-        <div className="mx-auto max-w-7xl px-5 pb-10 md:px-6 md:pb-14">
+        <div className="mx-auto max-w-7xl px-5 pb-32 md:px-6 md:pb-14">
           <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-            {/* 左下角文字 */}
-            <div className="md:w-[34%] md:flex-shrink-0">
-              <h1
-                className="mb-4 whitespace-nowrap text-4xl font-black leading-[0.95] tracking-tight text-white md:text-5xl lg:text-6xl xl:text-7xl"
-                style={{ fontFamily: "'Playfair Display', 'Times New Roman', serif" }}
-              >
-                {trip.title}
-              </h1>
-              <div className="text-sm tracking-wide text-[#CEA472]/90 md:text-base">
-                {trip.days[0]?.date?.replace(/-/g, '.')}
-                {' — '}
-                {trip.days[trip.days.length - 1]?.date?.replace(/-/g, '.')}
-              </div>
-            </div>
+            {/* 左下角标题由页面固定层渲染，这里只占位 */}
+            <div className="hidden md:block md:w-[34%] md:flex-shrink-0" aria-hidden="true" />
 
             {/* 右侧：Day 轮播（与 DayN 视图共用同一组件） */}
             <div className="w-full md:w-[62%] md:flex-shrink-0">
@@ -522,6 +634,192 @@ function TripDayView({
                 onActiveChange={setActivePhoto}
                 enabled={active}
               />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===================== 内容切换 =====================
+// 与顶部 GlobalNav 保持同一套文字导航样式
+function TripTabs({ tab, onChange }: { tab: TripTab; onChange: (tab: TripTab) => void }) {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-16 z-40">
+      <div className="mx-auto flex max-w-7xl justify-end px-5 md:px-6">
+        <div className="pointer-events-auto flex items-center gap-5 md:gap-8">
+          {TRIP_TABS.map(item => {
+            const isActive = item.id === tab;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onChange(item.id)}
+                aria-pressed={isActive}
+                className={`text-sm font-medium transition-colors ${
+                  isActive ? 'text-[#CEA472]' : 'text-[#FFFFFF]/80 hover:text-[#CEA472]'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===================== 视频详情 =====================
+function TripVideoView() {
+  const [index, setIndex] = useState(0);
+  // 声音状态：false = 静音；true = 当前背景视频取消静音
+  const [soundOn, setSoundOn] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const total = TRIP_VIDEOS.length;
+  const current = TRIP_VIDEOS[index];
+
+  const step = (direction: number) => setIndex(i => (i + direction + total) % total);
+
+  // 只改 muted 属性，不换 src，因此取消/恢复静音不会重播
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = !soundOn;
+    // 已在播放时不要重复 play()，避免浏览器把它当成新的自动播放请求
+    if (!video.paused) return;
+    void video.play().catch(() => {
+      // 浏览器拒绝带声自动播放时退回静音，避免黑屏
+      if (!video.muted) {
+        video.muted = true;
+        setSoundOn(false);
+        void video.play().catch(() => {});
+      }
+    });
+  }, [soundOn, index]);
+
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      {/* 背景：原生 video 播放代理流，铺满整屏 */}
+      <video
+        key={current.bvid}
+        ref={videoRef}
+        src={bilibiliStreamUrl(current.bvid)}
+        poster={current.cover}
+        aria-label={current.title}
+        autoPlay
+        loop
+        playsInline
+        muted={!soundOn}
+        preload="auto"
+        className="pointer-events-none absolute inset-x-0 -top-[10px] h-[calc(100%+10px)] w-full object-cover"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/20" />
+      {/* 压暗顶部/底部，遮住播放器自带控件，保证标题与卡片可读 */}
+      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0a0a0f] via-[#0a0a0f]/80 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/70 to-transparent" />
+
+      {/* 底部：左侧留给固定标题 + 右侧视频帧轮播 */}
+      <div className="absolute inset-x-0 bottom-0 z-20">
+        <div className="mx-auto max-w-7xl px-5 pb-32 md:px-6 md:pb-14">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            {/* 左下角标题由页面固定层渲染，这里只占位 */}
+            <div className="hidden md:block md:w-[34%] md:flex-shrink-0" aria-hidden="true" />
+
+            <div className="w-full md:w-[62%] md:flex-shrink-0">
+              {/* 声音开关（仅图标，无背景/边框） */}
+              <div className="mb-3 flex items-center justify-end">
+                <button
+                  type="button"
+                  onClick={() => setSoundOn(v => !v)}
+                  aria-pressed={soundOn}
+                  aria-label={soundOn ? '静音背景视频' : '取消静音，播放视频声音'}
+                  className="inline-flex h-8 w-8 items-center justify-center text-[#CEA472] transition-colors hover:text-[#CEA472]/70"
+                >
+                  {soundOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                </button>
+              </div>
+
+              {/* 视频帧卡片 */}
+              <div className="flex items-end gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:gap-4 md:overflow-visible">
+                {TRIP_VIDEOS.map((item, i) => (
+                  <button
+                    key={item.bvid}
+                    type="button"
+                    onClick={() => setIndex(i)}
+                    aria-label={`播放 ${item.title}`}
+                    aria-pressed={i === index}
+                    className={`group relative w-[46%] max-w-[280px] shrink-0 overflow-hidden transition-all duration-500 ease-out md:w-auto md:flex-1 ${
+                      i === index
+                        ? 'opacity-100 shadow-[0_18px_45px_-12px_rgba(206,164,114,0.55)]'
+                        : 'opacity-60 hover:opacity-90'
+                    }`}
+                  >
+                    <div className="relative aspect-video w-full">
+                      <img
+                        src={item.cover}
+                        alt={item.title}
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 p-2 text-left md:p-2.5">
+                        <div className="text-[8px] uppercase tracking-wider text-[#CEA472] md:text-[10px]">
+                          VIDEO {String(i + 1).padStart(2, '0')}
+                        </div>
+                        <div className="truncate text-[8px] text-white/80 md:text-[10px]">
+                          {item.short}
+                        </div>
+                      </div>
+                    </div>
+                    {/* 选中指示：与照片卡片同款的金色下划线 */}
+                    <div
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[2px] bg-[#CEA472] shadow-[0_0_12px_rgba(206,164,114,0.8)] transition-opacity duration-300 ${
+                        i === index ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+
+              {/* PREV / 圆点 / NEXT */}
+              <div className="mt-3 flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => step(-1)}
+                  aria-label="上一个视频"
+                  className="text-xs font-medium tracking-wider text-white/40 transition-colors hover:text-[#CEA472]"
+                >
+                  ← PREV
+                </button>
+                <div className="flex items-center gap-1.5">
+                  {TRIP_VIDEOS.map((item, i) => (
+                    <button
+                      key={item.bvid}
+                      type="button"
+                      onClick={() => setIndex(i)}
+                      aria-label={`切换到 ${item.title}`}
+                      className={`rounded-full transition-all duration-300 ${
+                        i === index
+                          ? 'h-2 w-6 bg-[#CEA472]'
+                          : 'h-2 w-2 bg-[#CEA472]/30 hover:bg-[#CEA472]/50'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => step(1)}
+                  aria-label="下一个视频"
+                  className="text-xs font-medium tracking-wider text-white/40 transition-colors hover:text-[#CEA472]"
+                >
+                  NEXT →
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -15,7 +15,7 @@ const trip: CarouselEntry = {
     location: 'Shenzhen · Hong Kong',
     date: '2026年10月',
     image_url: '/api/image/trips%2Fguangdong-hk%2F001.webp',
-    url: '/trips/guangdong-hk',
+    url: '/trips/202610CSHK',
   },
 };
 
