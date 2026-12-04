@@ -7,13 +7,15 @@ import { ALLOWED_WIDTHS, getThumbnail } from '@/lib/thumbnails';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ key: string }> },
+  { params }: { params: Promise<{ key: string[] }> },
 ) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 15000);
 
   try {
-    const { key } = await params;
+    const keyParts = (await params).key;
+    // catch-all [...key] 返回 string[]，重新拼成路径
+    const key = Array.isArray(keyParts) ? keyParts.join('/') : keyParts;
 
     if (!key || typeof key !== 'string') {
       clearTimeout(timeoutId);

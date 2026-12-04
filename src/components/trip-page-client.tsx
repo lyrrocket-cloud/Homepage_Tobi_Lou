@@ -379,8 +379,8 @@ function TripDayView({
           className="relative h-full w-full"
           style={
             {
-              '--card-w': 'clamp(110px, 17vw, 220px)',
-              '--slot-gap': 'calc(var(--card-w) * 0.66)',
+              '--card-w': 'clamp(75px, 8vw, 115px)',
+              '--slot-gap': 'calc(var(--card-w) * 1.12)',
             } as CSSProperties
           }
         >

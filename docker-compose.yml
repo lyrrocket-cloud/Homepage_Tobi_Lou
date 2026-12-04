@@ -16,6 +16,8 @@ services:
       - DATA_STORAGE_PATH=/app/data
       # 敏感配置（COZE_ADMIN_PASSWORD / Supabase / FRP_TOKEN）全部由 env_file 注入，
       # 这里不再重复列出，避免 shell 空值覆盖 env_file 的真实值
+    volumes:
+      - ./data:/app/data
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
       interval: 30s
