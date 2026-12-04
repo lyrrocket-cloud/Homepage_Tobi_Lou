@@ -56,7 +56,7 @@ async function main() {
 
   // 生产环境域名
   const PRODUCTION_URL = 'https://727sr6g8sv.coze.site';
-  const PASSWORD = 'tobi7758258';
+  const PASSWORD = process.env.COZE_ADMIN_PASSWORD || (() => { console.error('COZE_ADMIN_PASSWORD not set'); process.exit(1); })();
 
   // 初始化预览环境的对象存储
   const storage = new S3Storage({

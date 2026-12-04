@@ -155,6 +155,7 @@ export function WorldPhotoManager({ onPhotoAdded }: WorldPhotoManagerProps) {
   const [isAddPhotoOpen, setIsAddPhotoOpen] = useState(false);
   const [isEditPhotoOpen, setIsEditPhotoOpen] = useState(false);
   const [password, setPassword] = useState('');
+  const [activePassword, setActivePassword] = useState('');
   const [passwordError, setPasswordError] = useState(false);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -205,17 +206,18 @@ export function WorldPhotoManager({ onPhotoAdded }: WorldPhotoManagerProps) {
     setPasswordError(false);
   };
 
-  // 验证密码
+  // 验证密码 —— 前端只做会话入口，真实鉴权在后端完成
   const handlePasswordSubmit = () => {
-    if (password === 'tobi7758258') {
-      setIsPasswordOpen(false);
-      setIsManageOpen(true);
-      setPassword('');
-      setPasswordError(false);
-      fetchPhotos();
-    } else {
+    if (!password || password.length < 3) {
       setPasswordError(true);
+      return;
     }
+    setActivePassword(password);
+    setIsPasswordOpen(false);
+    setIsManageOpen(true);
+    setPassword('');
+    setPasswordError(false);
+    fetchPhotos();
   };
 
   // 上传图片
@@ -228,7 +230,7 @@ export function WorldPhotoManager({ onPhotoAdded }: WorldPhotoManagerProps) {
     try {
       const formData = new FormData();
       formData.append('file', file);
-      formData.append('password', 'tobi7758258');
+      formData.append('password', activePassword);
 
       const response = await fetch('/api/upload', {
         method: 'POST',

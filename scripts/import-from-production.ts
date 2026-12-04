@@ -57,7 +57,7 @@ async function main() {
 
   // 生产环境配置
   const PRODUCTION_URL = 'https://727sr6g8sv.coze.site';
-  const PASSWORD = 'tobi7758258';
+  const PASSWORD = process.env.COZE_ADMIN_PASSWORD || (() => { console.error('COZE_ADMIN_PASSWORD not set'); process.exit(1); })();
 
   // 当前环境（预览环境）的 Supabase 配置
   const previewSupabaseUrl = process.env.COZE_SUPABASE_URL;

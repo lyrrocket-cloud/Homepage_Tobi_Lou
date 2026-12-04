@@ -52,7 +52,7 @@ async function main() {
   loadEnv();
 
   const PRODUCTION_URL = 'https://727sr6g8sv.coze.site';
-  const PASSWORD = 'tobi7758258';
+  const PASSWORD = process.env.COZE_ADMIN_PASSWORD || (() => { console.error('COZE_ADMIN_PASSWORD not set'); process.exit(1); })();
 
   console.log('=== 更新生产环境照片记录 ===\n');
 

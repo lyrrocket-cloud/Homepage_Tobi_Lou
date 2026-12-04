@@ -51,6 +51,7 @@ export function ToolManager({ tools: initialTools, onToolsUpdate }: ToolManagerP
   const [isOpen, setIsOpen] = useState(false);
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [password, setPassword] = useState('');
+  const [activePassword, setActivePassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [tools, setTools] = useState<Tool[]>(initialTools);
   const [originalTools, setOriginalTools] = useState<Tool[]>(initialTools);
@@ -75,21 +76,23 @@ export function ToolManager({ tools: initialTools, onToolsUpdate }: ToolManagerP
     setPasswordError('');
   };
 
-  // 验证密码
+  // 验证密码 —— 前端只做会话入口，真实鉴权在后端完成
   const handleVerifyPassword = () => {
-    if (password === 'tobi7758258') {
-      setIsPasswordDialogOpen(false);
-      setIsOpen(true);
-      setPassword('');
-      setPasswordError('');
-    } else {
-      setPasswordError('密码错误，请重试');
+    if (!password || password.length < 3) {
+      setPasswordError('密码不能为空');
+      return;
     }
+    setActivePassword(password);
+    setIsPasswordDialogOpen(false);
+    setIsOpen(true);
+    setPassword('');
+    setPasswordError('');
   };
 
   // 关闭管理界面
   const handleCloseManager = () => {
     setIsOpen(false);
+    setActivePassword('');
     setEditingTool(null);
   };
 
@@ -107,7 +110,7 @@ export function ToolManager({ tools: initialTools, onToolsUpdate }: ToolManagerP
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           tools,
-          password: 'tobi7758258',
+          password: activePassword,
         }),
       });
 

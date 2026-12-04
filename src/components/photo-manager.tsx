@@ -31,7 +31,8 @@ interface PhotoManagerProps {
 export function PhotoManager({ photos: initialPhotos, onPhotosUpdate }: PhotoManagerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState('');       // 密码对话框输入
+  const [activePassword, setActivePassword] = useState(''); // 进入管理界面后保存本次会话密码
   const [passwordError, setPasswordError] = useState('');
   const [photos, setPhotos] = useState<Photo[]>(initialPhotos);
   const [originalPhotos, setOriginalPhotos] = useState<Photo[]>(initialPhotos);
@@ -66,21 +67,24 @@ export function PhotoManager({ photos: initialPhotos, onPhotosUpdate }: PhotoMan
     setPasswordError('');
   };
 
-  // 验证密码
+  // 验证密码 —— 前端只做会话入口，真实鉴权完全在后端完成
+  // （源码不允许硬编码任何密码；任何"前端直接比对正确密码"的实现都等于把密码公开）
   const handleVerifyPassword = () => {
-    if (password === 'tobi7758258') {
-      setIsPasswordDialogOpen(false);
-      setIsOpen(true);
-      setPassword('');
-      setPasswordError('');
-    } else {
-      setPasswordError('密码错误，请重试');
+    if (!password || password.length < 3) {
+      setPasswordError('密码不能为空');
+      return;
     }
+    setActivePassword(password);
+    setIsPasswordDialogOpen(false);
+    setIsOpen(true);
+    setPassword('');
+    setPasswordError('');
   };
 
-  // 关闭管理界面
+  // 退出管理界面时清空会话密码
   const handleCloseManager = () => {
     setIsOpen(false);
+    setActivePassword('');
     setEditingPhoto(null);
   };
 
@@ -90,7 +94,7 @@ export function PhotoManager({ photos: initialPhotos, onPhotosUpdate }: PhotoMan
     try {
       const formData = new FormData();
       formData.append('file', file);
-      formData.append('password', 'tobi7758258');
+      formData.append('password', activePassword);
 
       const response = await fetch('/api/upload', {
         method: 'POST',
@@ -161,7 +165,7 @@ export function PhotoManager({ photos: initialPhotos, onPhotosUpdate }: PhotoMan
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           photos: photosToSave,
-          password: 'tobi7758258',
+          password: activePassword,
         }),
       });
 

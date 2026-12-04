@@ -33,6 +33,7 @@ export function VideoManager({ videos: initialVideos, onVideosUpdate }: VideoMan
   const [isOpen, setIsOpen] = useState(false);
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [password, setPassword] = useState('');
+  const [activePassword, setActivePassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [videos, setVideos] = useState<Video[]>(initialVideos);
   const [originalVideos, setOriginalVideos] = useState<Video[]>(initialVideos);
@@ -65,21 +66,23 @@ export function VideoManager({ videos: initialVideos, onVideosUpdate }: VideoMan
     setPasswordError('');
   };
 
-  // 验证密码
+  // 验证密码 —— 前端只做会话入口，真实鉴权在后端完成
   const handleVerifyPassword = () => {
-    if (password === 'tobi7758258') {
-      setIsPasswordDialogOpen(false);
-      setIsOpen(true);
-      setPassword('');
-      setPasswordError('');
-    } else {
-      setPasswordError('密码错误，请重试');
+    if (!password || password.length < 3) {
+      setPasswordError('密码不能为空');
+      return;
     }
+    setActivePassword(password);
+    setIsPasswordDialogOpen(false);
+    setIsOpen(true);
+    setPassword('');
+    setPasswordError('');
   };
 
   // 关闭管理界面
   const handleCloseManager = () => {
     setIsOpen(false);
+    setActivePassword('');
     setEditingVideo(null);
   };
 
@@ -113,7 +116,7 @@ export function VideoManager({ videos: initialVideos, onVideosUpdate }: VideoMan
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           videos: videosToSave,
-          password: 'tobi7758258',
+          password: activePassword,
         }),
       });
 

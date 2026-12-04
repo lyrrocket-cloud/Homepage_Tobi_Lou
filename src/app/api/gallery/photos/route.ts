@@ -1,13 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseClient } from '@/storage/database/supabase-client';
 import { getStorage } from '@/lib/storage';
+import { checkAdminPassword } from '@/lib/auth';
 
-// 获取存储实例
 const storage = getStorage();
 
-// ===== 内存缓存 =====
-// 整个 GET 结果缓存，避免每次都查 Supabase + 逐张生成签名 URL
-// TTL 60 秒，在部署的单进程实例中足够（编辑/删除后手动失效）
 interface CacheEntry {
   photos: GalleryPhoto[];
   timestamp: number;
@@ -19,7 +16,6 @@ function invalidateCache() {
   cache = null;
 }
 
-// 照片类型定义
 export interface GalleryPhoto {
   id: number;
   title: string;
@@ -33,15 +29,9 @@ export interface GalleryPhoto {
   is_yearly?: boolean;
   created_at: string;
   updated_at?: string;
-  region?: {
-    id: number;
-    name: string;
-    type: string;
-  };
+  region?: { id: number; name: string; type: string };
 }
 
-// ===== 默认本地照片（Supabase 不可用时的兜底数据） =====
-// 使用 public/assets 下已有的本地图片，保证本地预览完整可用
 const FALLBACK_PHOTOS: GalleryPhoto[] = [
   {
     id: 1,
@@ -123,93 +113,94 @@ const FALLBACK_PHOTOS: GalleryPhoto[] = [
   },
 ];
 
-// 获取所有照片
+// ===== 只读 GET（公开，无鉴权） =====
 export async function GET() {
-  // ===== 缓存命中 → 直接返回 =====
   if (cache && Date.now() - cache.timestamp < CACHE_TTL_MS) {
     return NextResponse.json({ photos: cache.photos, cached: true });
   }
 
   try {
     const client = getSupabaseClient();
-    
     const { data, error } = await client
       .from('gallery_photos')
       .select('*, region:regions(id, name, type)')
       .order('date', { ascending: false });
 
-    if (error) {
-      console.warn('[Gallery API] Supabase error, using fallback photos:', error.message);
+    if (error || !data || data.length === 0) {
+      console.warn('[Gallery API] Supabase unavailable or empty, using fallback');
       return NextResponse.json({ photos: FALLBACK_PHOTOS, fallback: true });
     }
 
-    // 没有数据也返回兜底（避免空 gallery）
-    if (!data || data.length === 0) {
-      console.warn('[Gallery API] No data in Supabase, using fallback photos');
-      return NextResponse.json({ photos: FALLBACK_PHOTOS, fallback: true });
-    }
-
-    // 为每张照片刷新签名 URL
     const photosWithUrls = await Promise.all(
-      (data || []).map(async (photo: GalleryPhoto) => {
+      data.map(async (photo: GalleryPhoto) => {
         try {
           const imageUrl = await storage.generatePresignedUrl({
             key: photo.image_key,
-            expireTime: 2592000, // 30 天
+            expireTime: 2592000,
           });
-          return {
-            ...photo,
-            image_url: imageUrl,
-          };
+          return { ...photo, image_url: imageUrl };
         } catch {
           return photo;
         }
-      })
+      }),
     );
 
-    // ===== 写入缓存 =====
     cache = { photos: photosWithUrls, timestamp: Date.now() };
-
     return NextResponse.json({ photos: photosWithUrls });
   } catch (error) {
-    // Supabase 未配置或连接失败 → 返回本地兜底数据，不 500
-    console.warn('[Gallery API] Supabase unavailable, using fallback photos:', (error as Error).message);
+    console.warn('[Gallery API] Error:', (error as Error).message);
     return NextResponse.json({ photos: FALLBACK_PHOTOS, fallback: true });
   }
 }
 
-// 添加照片
+// ===== 写操作一律要求管理员密码 =====
+async function requireAdmin(request: NextRequest): Promise<void | NextResponse> {
+  // 兼容两种提交方式：JSON body 里的 password，或 querystring password
+  const { searchParams } = new URL(request.url);
+  let password = searchParams.get('password');
+
+  if (!password && request.headers.get('content-type')?.includes('application/json')) {
+    try {
+      // 克隆 request 以免消耗 body 后原 handler 读不到
+      const clone = request.clone();
+      const body = await clone.json().catch(() => null);
+      password = body?.password ?? null;
+    } catch {
+      // ignore
+    }
+  }
+
+  const auth = checkAdminPassword(password);
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.message }, { status: auth.status });
+  }
+}
+
 export async function POST(request: NextRequest) {
+  const authErr = await requireAdmin(request);
+  if (authErr) return authErr;
+
   try {
     const body = await request.json();
     const { title, regionId, date, year, imageKey, imageUrl, url, category, isYearly } = body;
-
     if (!title || !regionId || !date || !year || !imageKey || !imageUrl || !category) {
       return NextResponse.json({ error: '缺少必要字段' }, { status: 400 });
     }
 
     const client = getSupabaseClient();
-
-    // 不指定 ID，让数据库自动生成
     const { data, error } = await client
       .from('gallery_photos')
       .insert({
-        title,
-        region_id: regionId,
-        date,
-        year,
-        image_key: imageKey,
-        image_url: imageUrl,
-        url: url || null,
-        category,
-        is_yearly: isYearly || false,
+        title, region_id: regionId, date, year,
+        image_key: imageKey, image_url: imageUrl,
+        url: url || null, category, is_yearly: isYearly || false,
       })
       .select('*, region:regions(id, name, type)')
       .single();
 
     if (error) {
       console.error('添加照片失败:', error);
-      return NextResponse.json({ error: '添加照片失败', details: error.message, code: error.code }, { status: 500 });
+      return NextResponse.json({ error: '添加照片失败' }, { status: 500 });
     }
 
     invalidateCache();
@@ -220,94 +211,25 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// 删除照片
-export async function DELETE(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
-
-    if (!id) {
-      return NextResponse.json({ error: '缺少照片 ID' }, { status: 400 });
-    }
-
-    const client = getSupabaseClient();
-
-    // 先获取照片信息，以便删除对象存储中的文件
-    const { data: photo, error: fetchError } = await client
-      .from('gallery_photos')
-      .select('image_key')
-      .eq('id', id)
-      .single();
-
-    if (fetchError) {
-      console.error('获取照片失败:', fetchError);
-      return NextResponse.json({ error: '获取照片失败' }, { status: 500 });
-    }
-
-    // 删除数据库记录
-    const { error: deleteError } = await client
-      .from('gallery_photos')
-      .delete()
-      .eq('id', id);
-
-    if (deleteError) {
-      console.error('删除照片失败:', deleteError);
-      return NextResponse.json({ error: '删除照片失败' }, { status: 500 });
-    }
-
-    // 删除对象存储中的文件
-    if (photo?.image_key) {
-      try {
-        await storage.deleteFile({ fileKey: photo.image_key });
-      } catch (e) {
-        console.error('删除存储文件失败:', e);
-      }
-    }
-
-    invalidateCache();
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error('删除照片失败:', error);
-    return NextResponse.json({ error: '删除照片失败' }, { status: 500 });
-  }
-}
-
-// 更新照片
 export async function PUT(request: NextRequest) {
+  const authErr = await requireAdmin(request);
+  if (authErr) return authErr;
+
   try {
     const body = await request.json();
     const { id, title, regionId, date, year, imageKey, imageUrl, url, category, isYearly } = body;
-
     if (!id || !title || !regionId || !date || !year || !imageKey || !imageUrl || !category) {
       return NextResponse.json({ error: '缺少必要字段' }, { status: 400 });
     }
 
     const client = getSupabaseClient();
-
-    // 先获取旧照片信息
-    const { data: oldPhoto, error: fetchError } = await client
-      .from('gallery_photos')
-      .select('image_key')
-      .eq('id', id)
-      .single();
-
-    if (fetchError) {
-      console.error('获取照片失败:', fetchError);
-      return NextResponse.json({ error: '获取照片失败' }, { status: 500 });
-    }
-
-    // 更新数据库记录
+    const { data: oldPhoto } = await client.from('gallery_photos').select('image_key').eq('id', id).single();
     const { data, error } = await client
       .from('gallery_photos')
       .update({
-        title,
-        region_id: regionId,
-        date,
-        year,
-        image_key: imageKey,
-        image_url: imageUrl,
-        url: url || null,
-        category,
+        title, region_id: regionId, date, year,
+        image_key: imageKey, image_url: imageUrl,
+        url: url || null, category,
         is_yearly: isYearly || false,
         updated_at: new Date().toISOString(),
       })
@@ -320,13 +242,8 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: '更新照片失败' }, { status: 500 });
     }
 
-    // 如果图片更换了，删除旧的存储文件
     if (oldPhoto?.image_key && oldPhoto.image_key !== imageKey) {
-      try {
-        await storage.deleteFile({ fileKey: oldPhoto.image_key });
-      } catch (e) {
-        console.error('删除旧存储文件失败:', e);
-      }
+      try { await storage.deleteFile({ fileKey: oldPhoto.image_key }); } catch { /* ignore */ }
     }
 
     invalidateCache();
@@ -334,5 +251,34 @@ export async function PUT(request: NextRequest) {
   } catch (error) {
     console.error('更新照片失败:', error);
     return NextResponse.json({ error: '更新照片失败' }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  const authErr = await requireAdmin(request);
+  if (authErr) return authErr;
+
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get('id');
+    if (!id) return NextResponse.json({ error: '缺少照片 ID' }, { status: 400 });
+
+    const client = getSupabaseClient();
+    const { data: photo } = await client.from('gallery_photos').select('image_key').eq('id', id).single();
+    const { error } = await client.from('gallery_photos').delete().eq('id', id);
+    if (error) {
+      console.error('删除照片失败:', error);
+      return NextResponse.json({ error: '删除照片失败' }, { status: 500 });
+    }
+
+    if (photo?.image_key) {
+      try { await storage.deleteFile({ fileKey: photo.image_key }); } catch { /* ignore */ }
+    }
+
+    invalidateCache();
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('删除照片失败:', error);
+    return NextResponse.json({ error: '删除照片失败' }, { status: 500 });
   }
 }

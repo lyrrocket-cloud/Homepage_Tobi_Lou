@@ -1,10 +1,8 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { DayCard } from '@/components/day-card';
-import { DayFullscreen } from '@/components/day-fullscreen';
 import type { TripData } from '@/lib/trips';
 
 interface TripPageClientProps {
@@ -13,6 +11,7 @@ interface TripPageClientProps {
 
 // 把 storage key 转成 image proxy URL
 function imageUrl(key: string): string {
+  if (!key) return '';
   if (key.startsWith('/api/image/')) return key;
   return `/api/image/${encodeURIComponent(key)}`;
 }
@@ -21,6 +20,7 @@ function imageUrl(key: string): string {
 function withImageUrls(trip: TripData): TripData {
   return {
     ...trip,
+    cover: trip.cover ? imageUrl(trip.cover) : trip.cover,
     days: trip.days.map(d => ({
       ...d,
       photos: d.photos?.map(imageUrl),
@@ -28,284 +28,416 @@ function withImageUrls(trip: TripData): TripData {
   };
 }
 
+/**
+ * 计算某张图相对当前索引的位置：0 = 居中，+1 = 右侧一张，-1 = 左侧一张…
+ * 采用居中取模，首尾可以无缝循环。
+ */
+function getSlideOffset(index: number, current: number, total: number) {
+  if (total === 0) return 0;
+  const half = Math.floor(total / 2);
+  let offset = (index - current + half) % total;
+  if (offset < 0) offset += total;
+  return offset - half;
+}
+
+const OVERVIEW_INTERVAL = 4200;
+const DAY_PHOTO_INTERVAL = 3200;
+
 export function TripPageClient({ trip }: TripPageClientProps) {
   const fullTrip = withImageUrls(trip);
-  const [activeDay, setActiveDay] = useState(0);
-  const [fullscreenDay, setFullscreenDay] = useState<number | null>(null);
+  const total = fullTrip.days.length;
 
-  // Hero 点击 Day 卡片 / 地图 marker / DayNavBar 节点 → 同步地图高亮
-  const scrollToDay = useCallback((idx: number) => {
-    setActiveDay(idx);
+  // 总览当前高亮/轮播到的 Day
+  const [activeDay, setActiveDay] = useState(0);
+  // 当前打开的日期视图（null = 总览）
+  const [viewDay, setViewDay] = useState<number | null>(null);
+  // 日期视图里保留当前（或最后一次）展示的 Day，保证退场动画期间内容不消失
+  const [shownDay, setShownDay] = useState<number | null>(null);
+  // 鼠标悬停在轮播区域时暂停自动轮播
+  const [overviewPaused, setOverviewPaused] = useState(false);
+
+  // 页面锁定为单屏：禁用纵向滚动
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
   }, []);
 
-  const handleFullscreenClose = () => {
-    if (fullscreenDay != null) scrollToDay(fullscreenDay);
-    setFullscreenDay(null);
-  };
+  // 总览自动轮播：仅在总览且未悬停时运行
+  useEffect(() => {
+    if (overviewPaused || viewDay !== null || total <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveDay(prev => (prev + 1) % total);
+    }, OVERVIEW_INTERVAL);
+    return () => window.clearInterval(timer);
+  }, [overviewPaused, viewDay, total]);
+
+  const openDay = useCallback((index: number) => {
+    setShownDay(index);
+    setViewDay(index);
+  }, []);
+
+  const closeDay = useCallback(() => setViewDay(null), []);
 
   return (
-    <div className="min-h-screen bg-transparent text-white relative z-10">
-      {/* Hero Carousel + 地图悬浮在图上 */}
-      <TripHeroCarousel
-        trip={fullTrip}
-        activeDay={activeDay}
-        onJump={scrollToDay}
-      />
+    <div className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden text-white">
+      {/* 总览全屏背景 */}
+      <OverviewBackground trip={fullTrip} activeDay={activeDay} hidden={viewDay !== null} />
 
-      {/* 全屏浏览 */}
-      {fullscreenDay != null && (
-        <DayFullscreen
+      {/* 总览层 */}
+      <div
+        className={`absolute inset-0 transition-all duration-700 ease-out ${
+          viewDay === null ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-6 pointer-events-none'
+        }`}
+      >
+        <OverviewContent
           trip={fullTrip}
-          startDayIndex={fullscreenDay}
-          onClose={handleFullscreenClose}
+          activeDay={activeDay}
+          onHoverChange={setOverviewPaused}
+          onSelectDay={openDay}
         />
-      )}
+      </div>
+
+      {/* 日期详情层 */}
+      <div
+        className={`absolute inset-0 transition-all duration-700 ease-out ${
+          viewDay !== null ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'
+        }`}
+      >
+        {shownDay !== null && (
+          <TripDayView
+            key={shownDay}
+            trip={fullTrip}
+            dayIndex={shownDay}
+            active={viewDay !== null}
+            onBack={closeDay}
+          />
+        )}
+      </div>
     </div>
   );
 }
 
-// ===================== Hero Carousel =====================
-function TripHeroCarousel({
+// ===================== 总览背景 =====================
+function OverviewBackground({
   trip,
   activeDay,
-  onJump,
+  hidden,
 }: {
   trip: TripData;
   activeDay: number;
-  onJump: (idx: number) => void;
+  hidden: boolean;
 }) {
-  const [heroIdx, setHeroIdx] = useState(0);
-  const total = trip.days.length;
-  const currentDay = trip.days[heroIdx];
-
-  // Hero 大图：当前 Day 的 cover（取第一张图，或用 trip.cover）
-  const heroImg =
-    (currentDay?.photos && currentDay.photos[0]) ||
-    (trip.cover ? imageUrl(trip.cover) : '');
-
-  // 右下精选卡片区域 — 显示 4 张（当前、下、下下、下下下）
-  const cardDays = Array.from({ length: 4 }, (_, i) => (heroIdx + i) % total);
+  const fallback = trip.cover ? imageUrl(trip.cover) : '';
 
   return (
-    <header className="relative h-[70vh] md:h-[85vh] w-full overflow-hidden">
-      {/* 全屏背景图 */}
-      {heroImg && (
-        <img
-          key={heroIdx}
-          src={heroImg}
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover"
-          style={{ animation: 'heroFade 0.9s ease-out' }}
-        />
-      )}
-      {/* 蒙版（减淡两层，让背景图露出来） */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/0 to-black/55" />
-      <div className="absolute inset-0 bg-gradient-to-r from-black/35 via-black/5 to-transparent" />
-
-      {/* 顶部导航条 */}
-      <div className="absolute top-0 left-0 right-0 z-20">
-        <div className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-white/80 hover:text-white transition-colors text-sm"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            返回首页
-          </Link>
-          <div className="flex items-center gap-6 text-white/70 text-xs tracking-wider uppercase">
-            <span className="hidden md:inline">Overview</span>
-            <span className="hidden md:inline">Itinerary</span>
-            <span className="hidden md:inline">Gallery</span>
-            <span className="hidden md:inline">Map</span>
-          </div>
-        </div>
-      </div>
-
-      {/* 主内容：左侧大标题 + 右侧卡片 */}
-      <div className="relative z-10 h-full max-w-7xl mx-auto px-6 flex flex-col justify-end pb-20 md:pb-16">
-        <div className="flex flex-col md:flex-row md:items-end md:gap-12">
-          {/* 左侧文字区 */}
-          <div className="md:w-[45%] flex-shrink-0 mb-8 md:mb-0">
-            {/* 主标题：巨大衬线字（固定，不随 Day 切换刷新） */}
-            <h1
-              className="text-6xl md:text-8xl font-black leading-[0.95] tracking-tight text-white mb-4"
-              style={{
-                fontFamily: "'Playfair Display', 'Times New Roman', serif",
-              }}
-            >
-              {trip.title}
-            </h1>
-
-            {/* 起止日期（固定，不随 Day 切换刷新） */}
-            <div className="text-[#CEA472]/90 text-sm md:text-base tracking-wide">
-              {trip.days[0]?.date?.replace(/-/g, '.')}
-              {' — '}
-              {trip.days[trip.days.length - 1]?.date?.replace(/-/g, '.')}
-            </div>
-          </div>
-
-          {/* 右侧精选卡片横滑 */}
-          <div className="md:w-[55%] flex-shrink-0 relative">
-            <div className="flex items-end gap-3 md:gap-4 justify-end overflow-hidden">
-              {cardDays.map((di, pos) => {
-                const day = trip.days[di];
-                const cardImg = (day.photos && day.photos[Math.min(2, day.photos.length - 1)]) || heroImg;
-                const isActive = pos === 0;
-                return (
-                  <button
-                    key={di}
-                    onClick={() => {
-                      setHeroIdx(di);
-                      onJump(di);
-                    }}
-                    className={`relative flex-shrink-0 rounded-lg overflow-hidden cursor-pointer
-                      transition-all duration-500 ease-out
-                      ${isActive ? 'w-36 md:w-48 h-56 md:h-72 opacity-100' : 'w-24 md:w-28 h-40 md:h-48 opacity-55 hover:opacity-80'}`}
-                    style={{ animation: `heroCardIn 0.6s ${pos * 0.08}s cubic-bezier(0.22, 1, 0.36, 1) both` }}
-                  >
-                    <img
-                      src={cardImg}
-                      alt=""
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 p-2 md:p-3">
-                      <div className="text-[#CEA472] text-[9px] md:text-[10px] tracking-wider uppercase mb-0.5">
-                        Day {String(day.index).padStart(2, '0')}
-                      </div>
-                      {(() => {
-                        const cleanTitle = day.title.replace(/Day\s*\d+/i, '').trim();
-                        if (!cleanTitle) return null;
-                        return (
-                          <div className="text-white text-[11px] md:text-xs font-semibold leading-tight">
-                            {cleanTitle}
-                          </div>
-                        );
-                      })()}
-                      <div className="text-white/50 text-[9px] md:text-[10px] mt-0.5">
-                        {day.date.slice(5, 10)}
-                      </div>
-                    </div>
-                    {/* 激活卡片标记 */}
-                    {isActive && (
-                      <div className="absolute top-2 left-2 w-2 h-2 rounded-full bg-[#CEA472] shadow-[0_0_8px_rgba(206,164,114,0.8)]" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            {/* 圆点指示器：在右侧图片下方居中 */}
-            <div className="mt-4 flex justify-center gap-2">
-              {trip.days.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => { setHeroIdx(i); onJump(i); }}
-                  className={`transition-all duration-300 rounded-full
-                    ${i === heroIdx
-                      ? 'bg-[#CEA472] w-6 h-2'
-                      : 'bg-[#CEA472]/30 w-2 h-2 hover:bg-[#CEA472]/50'}`}
-                  aria-label={`跳 Day ${i + 1}`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 背景淡入动画 */}
-      <style jsx global>{`
-        @keyframes heroFade {
-          0% { opacity: 0; transform: scale(1.06); }
-          100% { opacity: 1; transform: scale(1); }
-        }
-        @keyframes heroCardIn {
-          0% { opacity: 0; transform: translateY(16px) scale(0.92); }
-          100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-      `}</style>
-    </header>
-  );
-}
-
-function StatChip({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return (
-    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#CEA472]/5 border border-[#CEA472]/20 text-sm">
-      <span className="text-[#CEA472]/70">{icon}</span>
-      <span className="text-[#FFFFFF]/50 text-xs">{label}</span>
-      <span className="text-[#CEA472] font-medium">{value}</span>
+    <div
+      className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+        hidden ? 'opacity-0' : 'opacity-100'
+      }`}
+    >
+      {trip.days.map((day, i) => {
+        const src = (day.photos && day.photos[0]) || fallback;
+        if (!src) return null;
+        return (
+          <img
+            key={day.index}
+            src={src}
+            alt=""
+            aria-hidden="true"
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out ${
+              i === activeDay ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        );
+      })}
+      {/* 蒙版：顶部压暗让导航清晰，底部压暗让文字可读 */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/20" />
     </div>
   );
 }
 
-// Day 导航 sticky bar — 进度条 + Day 点 + 当前日期
-function DayNavBar({
-  days,
+// ===================== 总览内容 =====================
+function OverviewContent({
+  trip,
   activeDay,
-  onJump,
+  onHoverChange,
+  onSelectDay,
 }: {
-  days: { index: number; date: string }[];
+  trip: TripData;
   activeDay: number;
-  onJump: (idx: number) => void;
+  onHoverChange: (paused: boolean) => void;
+  onSelectDay: (index: number) => void;
 }) {
-  const total = days.length;
-  const progress = activeDay >= 0 ? (activeDay + 1) / total : 0;
-  const current = activeDay >= 0 ? days[activeDay] : null;
-
   return (
-    <div className="flex items-center gap-4">
-      {/* 当前 Day 标签 */}
-      <div className="flex-shrink-0">
-        <div className="text-[10px] tracking-wider uppercase text-[#CEA472]/50">
-          {activeDay >= 0 ? `Day ${String(activeDay + 1).padStart(2, '0')} / ${total}` : '规划你的行程'}
+    <>
+      {/* 顶部返回 */}
+      <div className="absolute top-16 left-0 right-0 z-20">
+        <div className="mx-auto flex max-w-7xl items-center px-5 md:px-6">
+          <Link
+            href="/notes"
+            aria-label="返回游记集"
+            title="返回游记集"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#CEA472]/30 bg-black/30 text-white/80 backdrop-blur-sm transition-colors hover:border-[#CEA472]/50 hover:bg-[#CEA472]/15 hover:text-[#CEA472]"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
         </div>
-        {current && (
-          <div className="text-xs text-[#CEA472]/80 mt-0.5">
-            {current.date.slice(0, 10)}
-          </div>
-        )}
       </div>
 
-      {/* Day 点 + 进度条 */}
-      <div className="flex-1 relative">
-        {/* 背景线 */}
-        <div className="absolute top-1/2 left-0 right-0 h-[2px] bg-[#CEA472]/15 -translate-y-1/2" />
-        {/* 前景进度线 */}
-        <div
-          className="absolute top-1/2 left-0 h-[2px] bg-[#CEA472] -translate-y-1/2 transition-all duration-700 ease-out"
-          style={{ width: `${progress * 100}%`, maxWidth: activeDay >= 0 ? '100%' : '0%' }}
+      {/* 底部：左侧标题 + 右侧 Day 槽位 */}
+      <div className="absolute inset-x-0 bottom-0 z-10">
+        <div className="mx-auto max-w-7xl px-5 pb-10 md:px-6 md:pb-14">
+          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+            {/* 左下角文字 */}
+            <div className="md:w-[34%] md:flex-shrink-0">
+              <h1
+                className="mb-4 whitespace-nowrap text-4xl font-black leading-[0.95] tracking-tight text-white md:text-5xl lg:text-6xl xl:text-7xl"
+                style={{ fontFamily: "'Playfair Display', 'Times New Roman', serif" }}
+              >
+                {trip.title}
+              </h1>
+              <div className="text-sm tracking-wide text-[#CEA472]/90 md:text-base">
+                {trip.days[0]?.date?.replace(/-/g, '.')}
+                {' — '}
+                {trip.days[trip.days.length - 1]?.date?.replace(/-/g, '.')}
+              </div>
+            </div>
+
+            {/* 右侧：按旅行天数生成的槽位 */}
+            <div
+              className="w-full md:w-[62%] md:flex-shrink-0"
+              onMouseEnter={() => onHoverChange(true)}
+              onMouseLeave={() => onHoverChange(false)}
+            >
+              <DaySlots trip={trip} activeDay={activeDay} onSelect={onSelectDay} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ===================== Day 槽位（不横向滚动，按天数分行槽） =====================
+function DaySlots({
+  trip,
+  activeDay,
+  onSelect,
+}: {
+  trip: TripData;
+  activeDay: number;
+  onSelect: (index: number) => void;
+}) {
+  const total = trip.days.length;
+  const fallback = trip.cover ? imageUrl(trip.cover) : '';
+
+  return (
+    <div
+      className="grid w-full items-end gap-1.5 md:gap-3"
+      style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}
+    >
+      {trip.days.map((day, i) => {
+        const isActive = i === activeDay;
+        const cover = (day.photos && day.photos[0]) || fallback;
+        return (
+          <button
+            key={day.index}
+            type="button"
+            onClick={() => onSelect(i)}
+            aria-label={`查看 Day ${day.index}`}
+            className={`group relative origin-bottom overflow-hidden rounded-lg border transition-all duration-500 ease-out ${
+              isActive
+                ? 'z-20 scale-110 border-[#CEA472]/70 opacity-100 shadow-[0_18px_45px_-12px_rgba(206,164,114,0.55)]'
+                : 'z-10 scale-90 border-white/10 opacity-60 hover:scale-95 hover:opacity-90'
+            }`}
+          >
+            <div className="relative w-full" style={{ aspectRatio: '2 / 3' }}>
+              {cover && (
+                <img
+                  src={cover}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
+                  loading="lazy"
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-1.5 text-left md:p-2.5">
+                <div className="text-[8px] uppercase tracking-wider text-[#CEA472] md:text-[10px]">
+                  Day {String(day.index).padStart(2, '0')}
+                </div>
+                <div className="text-[8px] text-white/80 md:text-[10px]">
+                  {day.date.slice(5, 10).replace('-', '.')}
+                </div>
+              </div>
+              {isActive && (
+                <div className="absolute left-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#CEA472] shadow-[0_0_8px_rgba(206,164,114,0.9)]" />
+              )}
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ===================== 日期详情：底部照片轮播 =====================
+function TripDayView({
+  trip,
+  dayIndex,
+  active,
+  onBack,
+}: {
+  trip: TripData;
+  dayIndex: number;
+  active: boolean;
+  onBack: () => void;
+}) {
+  const day = trip.days[dayIndex];
+  const photos = day.photos ?? [];
+  const [photoIdx, setPhotoIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  // 当天照片自动轮播
+  useEffect(() => {
+    if (!active || paused || photos.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setPhotoIdx(prev => (prev + 1) % photos.length);
+    }, DAY_PHOTO_INTERVAL);
+    return () => window.clearInterval(timer);
+  }, [active, paused, photos.length]);
+
+  // 背景跟随当前轮播照片切换：保留上一张做交叉淡入，避免闪黑
+  const fallback = trip.cover ? imageUrl(trip.cover) : '';
+  const currentPhoto = photos[photoIdx] || fallback;
+  const lastPhotoRef = useRef(currentPhoto);
+  const [prevPhoto, setPrevPhoto] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (currentPhoto && currentPhoto !== lastPhotoRef.current) {
+      setPrevPhoto(lastPhotoRef.current || null);
+      lastPhotoRef.current = currentPhoto;
+    }
+  }, [currentPhoto]);
+
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      {/* 背景：当前轮播照片铺满整屏（与主界面蒙版保持一致） */}
+      {prevPhoto && (
+        <img
+          src={prevPhoto}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover"
         />
-        {/* Day 点 */}
-        <div className="relative flex justify-between">
-          {days.map((day, i) => {
-            const isActive = i === activeDay;
-            const isPast = i < activeDay;
+      )}
+      {currentPhoto && (
+        <img
+          key={currentPhoto}
+          src={currentPhoto}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ animation: 'day-bg-fade 1s ease-out both' }}
+        />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/20" />
+
+      {/* 顶部：返回 + 当日信息（不再保留左下角文字） */}
+      <div className="absolute inset-x-0 top-16 z-30 md:top-20">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 md:px-6">
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-2 text-sm text-white/80 transition-colors hover:text-white"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            返回行程
+          </button>
+          <div className="text-right">
+            <div className="text-xs tracking-wider text-[#CEA472] md:text-sm">
+              Day {String(day.index).padStart(2, '0')} / {trip.days.length}
+            </div>
+            <div className="mt-0.5 text-[10px] text-white/60 md:text-xs">
+              {day.date.replace(/-/g, '.')}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 整个底部：当日照片轮播 */}
+      <div
+        className="absolute inset-x-0 bottom-0 z-20 h-[68%] md:h-[64%]"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        <div
+          className="relative h-full w-full"
+          style={
+            {
+              '--card-w': 'clamp(110px, 17vw, 220px)',
+              '--slot-gap': 'calc(var(--card-w) * 0.66)',
+            } as CSSProperties
+          }
+        >
+          {photos.map((src, i) => {
+            const offset = getSlideOffset(i, photoIdx, photos.length);
+            const distance = Math.abs(offset);
+            if (distance > 4) return null;
+            const isActive = offset === 0;
             return (
               <button
-                key={day.index}
-                onClick={() => onJump(i)}
-                className="group relative flex items-center justify-center"
-                aria-label={`Day ${day.index}`}
+                key={i}
+                type="button"
+                onClick={() => setPhotoIdx(i)}
+                aria-label={`查看第 ${i + 1} 张照片`}
+                className={`absolute bottom-12 left-1/2 origin-bottom overflow-hidden rounded-lg border transition-all duration-500 ease-out md:bottom-14 ${
+                  isActive
+                    ? 'border-[#CEA472]/70 shadow-[0_18px_45px_-12px_rgba(206,164,114,0.55)]'
+                    : 'border-white/10'
+                }`}
+                style={{
+                  width: 'var(--card-w)',
+                  aspectRatio: '2 / 3',
+                  transform: `translateX(calc(-50% + ${offset} * var(--slot-gap))) scale(${
+                    isActive ? 1.1 : 0.9
+                  })`,
+                  opacity: distance <= 3 ? (isActive ? 1 : 0.6) : 0,
+                  zIndex: 50 - distance,
+                  pointerEvents: distance <= 3 ? 'auto' : 'none',
+                  willChange: 'transform, opacity',
+                }}
               >
-                <span
-                  className={`w-3 h-3 rounded-full border-2 transition-all duration-400
-                    ${isActive
-                      ? 'bg-[#CEA472] border-[#CEA472] scale-125 shadow-[0_0_10px_rgba(206,164,114,0.6)]'
-                      : isPast
-                        ? 'bg-[#0a0a0f] border-[#CEA472]'
-                        : 'bg-[#0a0a0f] border-[#CEA472]/30 group-hover:border-[#CEA472]/70'
-                    }`}
+                <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent" />
+                <div
+                  className={`absolute inset-0 bg-black/40 transition-opacity duration-500 ${
+                    isActive ? 'opacity-0' : 'opacity-100'
+                  }`}
                 />
-                {/* 悬浮 Tooltip */}
-                <span className="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap
-                  text-[10px] text-[#CEA472]/80 bg-[#0a0a0f]/90 px-2 py-0.5 rounded
-                  opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none
-                  border border-[#CEA472]/20">
-                  {day.date.slice(5, 10)}
-                </span>
+                <div className="absolute inset-x-0 bottom-0 p-1.5 text-left md:p-2.5">
+                  <div className="text-[8px] uppercase tracking-wider text-[#CEA472] md:text-[10px]">
+                    {String(i + 1).padStart(2, '0')}
+                    <span className="ml-1 text-white/40">/ {String(photos.length).padStart(2, '0')}</span>
+                  </div>
+                </div>
+                {isActive && (
+                  <div className="absolute left-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#CEA472] shadow-[0_0_8px_rgba(206,164,114,0.9)]" />
+                )}
               </button>
             );
           })}
+        </div>
+
+        {/* 照片计数 */}
+        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5 text-[10px] tracking-widest text-white/40">
+          <span className="text-[#CEA472]/80">{String(photoIdx + 1).padStart(2, '0')}</span>
+          <span>/</span>
+          <span>{String(photos.length).padStart(2, '0')}</span>
         </div>
       </div>
     </div>

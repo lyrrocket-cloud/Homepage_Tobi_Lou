@@ -61,9 +61,6 @@ const categories = [
   { id: 'personal', name: '个人' },
 ];
 
-// 管理密码
-const ADMIN_PASSWORD = 'tobi7758258';
-
 // 加载中组件
 function PhotoGalleryLoading() {
   return (
@@ -122,6 +119,7 @@ function PhotoGalleryContent() {
   const [isEditPhotoOpen, setIsEditPhotoOpen] = useState(false);
   const [editingPhoto, setEditingPhoto] = useState<Photo | null>(null);
   const [password, setPassword] = useState('');
+  const [activePassword, setActivePassword] = useState('');
   const [passwordError, setPasswordError] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -219,20 +217,21 @@ function PhotoGalleryContent() {
     setEditingPhoto({ ...editingPhoto, category: newCategories.join(',') });
   };
 
-  // 验证密码
+  // 验证密码 —— 前端只做会话入口，真实鉴权完全在后端完成
   const handlePasswordSubmit = () => {
-    if (password === ADMIN_PASSWORD) {
-      setPasswordError(false);
-      setPassword('');
-      setIsPasswordOpen(false);
-      setIsManageOpen(true);
-    } else {
+    if (!password || password.length < 3) {
       setPasswordError(true);
+      return;
     }
+    setActivePassword(password);
+    setPassword('');
+    setIsPasswordOpen(false);
+    setIsManageOpen(true);
   };
 
   // 打开管理面板
   const handleOpenManage = () => {
+    setActivePassword('');
     setPassword('');
     setPasswordError(false);
     setIsPasswordOpen(true);

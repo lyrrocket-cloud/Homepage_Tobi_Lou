@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseClient } from '@/storage/database/supabase-client';
+import { checkAdminPassword } from '@/lib/auth';
 
 // 视频数据类型
 export interface Video {
@@ -219,12 +220,13 @@ export async function POST(request: NextRequest) {
 
     console.log('[Videos API] Received request, videos count:', videos?.length);
 
-    // 验证密码
-    if (password !== 'tobi7758258') {
+    // 验证密码（从环境变量 COZE_ADMIN_PASSWORD 读取）
+    const auth = checkAdminPassword(password);
+    if (!auth.ok) {
       console.log('[Videos API] Invalid password');
       return NextResponse.json(
-        { success: false, error: '密码错误' },
-        { status: 401 }
+        { success: false, error: auth.message },
+        { status: auth.status }
       );
     }
 

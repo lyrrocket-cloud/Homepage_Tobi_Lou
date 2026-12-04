@@ -172,6 +172,7 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
   const [isPasswordOpen, setIsPasswordOpen] = useState(false);
   const [isManageOpen, setIsManageOpen] = useState(false);
   const [password, setPassword] = useState('');
+  const [activePassword, setActivePassword] = useState('');
   const [passwordError, setPasswordError] = useState(false);
   
   // 标签切换：'world' | 'china'
@@ -275,21 +276,23 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
     setPasswordError(false);
   };
 
-  // 验证密码
+  // 验证密码 —— 前端只做会话入口，真实鉴权在后端完成
   const handlePasswordSubmit = () => {
-    if (password === 'tobi7758258') {
-      setIsPasswordOpen(false);
-      setIsManageOpen(true);
-      setPassword('');
-      setPasswordError(false);
-    } else {
+    if (!password || password.length < 3) {
       setPasswordError(true);
+      return;
     }
+    setActivePassword(password);
+    setIsPasswordOpen(false);
+    setIsManageOpen(true);
+    setPassword('');
+    setPasswordError(false);
   };
 
   // 关闭管理界面
   const handleClose = () => {
     setIsManageOpen(false);
+    setActivePassword('');
     setIsAddPhotoOpen(false);
     setIsEditPhotoOpen(false);
     setEditingPhoto(null);
@@ -320,7 +323,7 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
     try {
       const formData = new FormData();
       formData.append('file', file);
-      formData.append('password', 'tobi7758258');
+      formData.append('password', activePassword);
 
       const response = await fetch('/api/upload', {
         method: 'POST',

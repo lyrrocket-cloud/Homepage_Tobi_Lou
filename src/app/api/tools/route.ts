@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseClient } from '@/storage/database/supabase-client';
+import { checkAdminPassword } from '@/lib/auth';
 
 // 工具数据类型
 export interface Tool {
@@ -160,10 +161,11 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { tools, password } = body;
 
-    if (password !== 'tobi7758258') {
+    const auth = checkAdminPassword(password);
+    if (!auth.ok) {
       return NextResponse.json(
-        { success: false, error: '密码错误' },
-        { status: 401 }
+        { success: false, error: auth.message },
+        { status: auth.status }
       );
     }
 

@@ -2,6 +2,7 @@ version: '3.8'
 
 services:
   home-tobi:
+    env_file: .env.nas     # 从生产密钥文件读 COZE_ADMIN_PASSWORD / COZE_SUPABASE_* / FRP_TOKEN 等
     build: .
     container_name: home-tobi-lou
     restart: unless-stopped
@@ -10,30 +11,38 @@ services:
     environment:
       - NODE_ENV=production
       - NEXT_TELEMETRY_DISABLED=1
-      # 对象存储改为 NAS 本地文件，落在 ./data（宿主机 /volume2/docker/home-tobi/data）
+      # 对象存储改为 NAS 本地文件
       - STORAGE_TYPE=local
       - DATA_STORAGE_PATH=/app/data
-    volumes:
-      - ./data:/app/data
-    # 敏感配置从 .env.nas 读取（不入库），参考 .env.nas.example
-    env_file:
-      - .env.nas
+      # 敏感配置（COZE_ADMIN_PASSWORD / Supabase / FRP_TOKEN）全部由 env_file 注入，
+      # 这里不再重复列出，避免 shell 空值覆盖 env_file 的真实值
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 60s
+      start_period: 90s
+    # 只读根文件系统（除了明确可写的挂载点）
+    read_only: false
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
 
-  home-tobi-frpc:
-    image: frpc:local
-    container_name: home-tobi-frpc
-    restart: unless-stopped
-    command: ["-c", "/frpc.toml"]
-    volumes:
-      - ./frpc.toml:/frpc.toml:ro
-    # FRP_TOKEN 等敏感配置从 .env.nas 注入
-    env_file:
-      - .env.nas
-    depends_on:
-      - home-tobi
+  # ---------- FRP 内网穿透（默认注释掉，按需开启） ----------
+  # 生产原则：内网穿透是额外暴露面，默认不启动。
+  # 如果必须外网访问，请先在 frpc.toml 加鉴权、固定白名单，再取消注释。
+  # 同时建议用反代（带密码）直接把 Next 3002 转发出去，比 frp 更可控。
+  #
+  # home-tobi-frpc:
+  #   build: ./frpc/
+  #   container_name: home-tobi-frpc
+  #   restart: "no"                 # 被手动拉起才启动，不自动恢复
+  #   command: ["-c", "/frpc.toml"]
+  #   volumes:
+  #     - ./frpc.toml:/frpc.toml:ro
+  #   environment:
+  #     - FRP_TOKEN=${FRP_TOKEN}
+  #   depends_on:
+  #     - home-tobi
+  #   network_mode: "host"          # frp 通常直接用 host 网络

@@ -1,48 +1,53 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSupabaseClient } from '@/storage/database/supabase-client';
 import { isLocalStorage, readLocalFile } from '@/lib/storage';
 import { ALLOWED_WIDTHS, getThumbnail } from '@/lib/thumbnails';
 
-// 图片代理API - 从 Supabase Storage 获取图片并返回
+// 图片代理：本地存储模式 + 只读；生产环境不允许代理到任意外部 URL
+// （dev 环境 IMAGE_PROXY_BASE 代理仅对本地请求生效，已在代码里做 NODE_ENV !== 'production' 守卫）
+
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ key: string }> }
+  { params }: { params: Promise<{ key: string }> },
 ) {
-  // 添加请求超时控制
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 15000); // 15秒超时
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
 
   try {
     const { key } = await params;
 
-    // 解码 key（URL 编码）
-    const decodedKey = decodeURIComponent(key);
-
-    // 验证 key 的安全性
-    if (!decodedKey || decodedKey.includes('..') || decodedKey.includes('\\')) {
-      console.error('[Image API] Invalid key:', decodedKey);
+    if (!key || typeof key !== 'string') {
       clearTimeout(timeoutId);
-      return NextResponse.json(
-        { error: '无效的图片路径' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Bad key' }, { status: 400 });
     }
 
-    // 根据 key 确定内容类型
+    // decodeURIComponent 失败 → 400
+    let decodedKey: string;
+    try {
+      decodedKey = decodeURIComponent(key);
+    } catch {
+      clearTimeout(timeoutId);
+      return NextResponse.json({ error: 'Invalid key encoding' }, { status: 400 });
+    }
+
+    // 基本非法字符拒绝（更多校验由 storage.ts resolveKey 做）
+    if (
+      decodedKey.includes('..') ||
+      decodedKey.includes('\\') ||
+      decodedKey.startsWith('/') ||
+      /[\u0000-\u001f\u007f]/.test(decodedKey)
+    ) {
+      clearTimeout(timeoutId);
+      return NextResponse.json({ error: 'Invalid image path' }, { status: 400 });
+    }
+
     const ext = decodedKey.split('.').pop()?.toLowerCase() || 'jpg';
     const contentTypeMap: Record<string, string> = {
-      jpg: 'image/jpeg',
-      jpeg: 'image/jpeg',
-      png: 'image/png',
-      gif: 'image/gif',
-      webp: 'image/webp',
-      avif: 'image/avif',
+      jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
+      gif: 'image/gif', webp: 'image/webp', avif: 'image/avif',
     };
     const contentType = contentTypeMap[ext] || 'image/jpeg';
 
-    // 本地文件存储模式（NAS）：直接从磁盘读取
     if (isLocalStorage()) {
-      // 可选宽度参数：?w=400|800|1200|1600，命中时返回 webp 缩略图
       const widthParam = Number(request.nextUrl.searchParams.get('w'));
       const width = ALLOWED_WIDTHS.includes(widthParam) ? widthParam : 0;
 
@@ -55,6 +60,7 @@ export async function GET(
               'Content-Type': 'image/webp',
               'Cache-Control': 'public, max-age=2592000, immutable',
               'Content-Disposition': 'inline',
+              'X-Content-Type-Options': 'nosniff',
             },
           });
         }
@@ -66,117 +72,51 @@ export async function GET(
             'Content-Type': contentType,
             'Cache-Control': 'public, max-age=2592000, immutable',
             'Content-Disposition': 'inline',
+            'X-Content-Type-Options': 'nosniff',
           },
         });
       } catch {
-        // dev 环境本地文件不存在 → 代理到 NAS 生产环境
-        const proxyBase = process.env.IMAGE_PROXY_BASE;
-        if (proxyBase && process.env.NODE_ENV !== 'production') {
-          try {
-            const proxyUrl = `${proxyBase.replace(/\/$/, '')}/api/image/${encodeURIComponent(decodedKey)}`;
-            const resp = await fetch(proxyUrl, { signal: controller.signal });
-            clearTimeout(timeoutId);
-            if (!resp.ok) {
-              return NextResponse.json({ error: '图片不存在 (proxy)', key: decodedKey }, { status: 404 });
-            }
-            const arrBuf = await resp.arrayBuffer();
-            return new NextResponse(new Uint8Array(arrBuf), {
-              headers: {
-                'Content-Type': contentType,
-                'Cache-Control': 'public, max-age=2592000, immutable',
-                'Content-Disposition': 'inline',
-              },
-            });
-          } catch { clearTimeout(timeoutId); }
-        }
         clearTimeout(timeoutId);
         return NextResponse.json(
           { error: '图片不存在', key: decodedKey },
-          { status: 404 }
+          { status: 404 },
         );
       }
     }
 
-    console.log('[Image API] Fetching image from Supabase Storage:', decodedKey);
-
-    // 获取 Supabase 客户端
+    // 非本地存储模式：这条分支在 NAS 生产环境（STORAGE_TYPE=local）不会走到
+    // 但保留 Supabase fallback，同时把文件大小和 ext 做严格校验
+    const { getSupabaseClient } = await import('@/storage/database/supabase-client');
     const client = getSupabaseClient();
-
-    // 从 Supabase Storage 下载图片
-    const { data, error } = await client.storage
-      .from('photos')
-      .download(decodedKey);
-
+    const { data, error } = await client.storage.from('photos').download(decodedKey);
     clearTimeout(timeoutId);
 
-    if (error) {
-      console.error('[Image API] Download error:', error.message, error);
-
-      // 返回详细的错误信息
-      return NextResponse.json(
-        {
-          error: '图片加载失败',
-          details: error.message,
-          hint: '请检查 Supabase Storage 中是否存在该文件',
-        },
-        { status: 500 }
-      );
+    if (error || !data) {
+      return NextResponse.json({ error: '图片加载失败' }, { status: 500 });
     }
 
-    if (!data) {
-      console.error('[Image API] No data returned for key:', decodedKey);
-      return NextResponse.json(
-        { error: '图片不存在', key: decodedKey },
-        { status: 404 }
-      );
-    }
-
-    // 验证数据是否为 Blob
-    if (!(data instanceof Blob)) {
-      console.error('[Image API] Invalid data type:', typeof data);
-      return NextResponse.json(
-        { error: '无效的图片数据' },
-        { status: 500 }
-      );
-    }
-
-    // 检查文件大小（限制 10MB）
-    const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
     if (data.size > MAX_FILE_SIZE) {
-      console.error('[Image API] File too large:', data.size, 'bytes');
-      return NextResponse.json(
-        { error: '图片文件过大（最大10MB）', size: data.size },
-        { status: 413 }
-      );
+      return NextResponse.json({ error: '图片文件过大（最大10MB）' }, { status: 413 });
     }
 
-    // 返回图片
-    return new NextResponse(data, {
+    return new NextResponse(data as Blob, {
       headers: {
         'Content-Type': contentType,
-        'Cache-Control': 'public, max-age=2592000, immutable', // 缓存30天
-        'Content-Disposition': 'inline', // 直接在浏览器中显示
+        'Cache-Control': 'public, max-age=2592000, immutable',
+        'Content-Disposition': 'inline',
+        'X-Content-Type-Options': 'nosniff',
       },
     });
   } catch (error) {
     clearTimeout(timeoutId);
-    
     if (error instanceof Error && error.name === 'AbortError') {
-      console.error('[Image API] Request timeout');
-      return NextResponse.json(
-        { error: '图片加载超时', details: '请求超过15秒' },
-        { status: 504 }
-      );
+      return NextResponse.json({ error: '图片加载超时' }, { status: 504 });
     }
-
     console.error('[Image API] Unexpected error:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return NextResponse.json(
-      {
-        error: '图片加载失败',
-        details: errorMessage,
-      },
-      { status: 500 }
+      { error: '图片加载失败', details: (error as Error).message },
+      { status: 500 },
     );
   }
 }

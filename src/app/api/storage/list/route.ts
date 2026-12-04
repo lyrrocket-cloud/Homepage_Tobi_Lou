@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getStorage } from '@/lib/storage';
+import { checkAdminPassword } from '@/lib/auth';
 
 // 导出路由配置
 export const dynamic = 'force-dynamic';
@@ -14,11 +15,12 @@ export async function GET(request: NextRequest) {
     const prefix = searchParams.get('prefix') || 'photos/';
     const password = searchParams.get('password');
 
-    // 验证密码
-    if (password !== 'tobi7758258') {
+    // 验证密码（从环境变量 COZE_ADMIN_PASSWORD 读取）
+    const auth = checkAdminPassword(password);
+    if (!auth.ok) {
       return NextResponse.json(
-        { success: false, error: 'Unauthorized' },
-        { status: 401 }
+        { success: false, error: auth.message },
+        { status: auth.status }
       );
     }
 
