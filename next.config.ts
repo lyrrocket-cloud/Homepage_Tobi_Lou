@@ -1,6 +1,9 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // 输出模式：standalone 生成自包含的部署产物（仅影响生产构建）
+  output: 'standalone',
+
   // coze-coding-dev-sdk 的输出依赖 rslib 运行时，交给 Node 直接 require（CJS），
   // 避免被 webpack 打包后出现 "__webpack_require__.add is not a function"
   serverExternalPackages: ['coze-coding-dev-sdk'],
