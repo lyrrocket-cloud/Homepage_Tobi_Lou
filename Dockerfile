@@ -76,8 +76,9 @@ RUN rm -f \
 # ============ 运行阶段 ============
 FROM node:20-alpine AS runner
 
-# 1) 创建非 root 用户
-RUN addgroup -S nodeuser && adduser -S nodeuser -G nodeuser \
+# 1) 创建非 root 用户（apk 源改用阿里云镜像，官方源在 NAS 上过慢会超时）
+RUN sed -i 's#dl-cdn.alpinelinux.org#mirrors.aliyun.com#g' /etc/apk/repositories \
+    && addgroup -S nodeuser && adduser -S nodeuser -G nodeuser \
     && apk add --no-cache dumb-init \
     # 安装一个最小 sha256sum（busybox 自带，这里确保有）
     && apk add --no-cache coreutils findutils
