@@ -78,6 +78,28 @@ export async function GET(
           },
         });
       } catch {
+        // dev 环境本地文件不存在 → 代理到 NAS 生产环境
+        const proxyBase = process.env.IMAGE_PROXY_BASE;
+        if (proxyBase && process.env.NODE_ENV !== 'production') {
+          try {
+            const proxyUrl = `${proxyBase.replace(/\/$/, '')}/api/image/${encodeURIComponent(decodedKey)}`;
+            const response = await fetch(proxyUrl, { signal: controller.signal });
+            if (response.ok) {
+              const buffer = await response.arrayBuffer();
+              clearTimeout(timeoutId);
+              return new NextResponse(new Uint8Array(buffer), {
+                headers: {
+                  'Content-Type': contentType,
+                  'Cache-Control': 'public, max-age=2592000, immutable',
+                  'Content-Disposition': 'inline',
+                  'X-Content-Type-Options': 'nosniff',
+                },
+              });
+            }
+          } catch {
+            // 代理失败则继续返回 404
+          }
+        }
         clearTimeout(timeoutId);
         return NextResponse.json(
           { error: '图片不存在', key: decodedKey },

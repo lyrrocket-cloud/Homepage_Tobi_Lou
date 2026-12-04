@@ -107,7 +107,7 @@ export default async function NoteDetailPage({
             className="inline-flex items-center gap-2 text-sm text-[#CEA472] hover:text-[#CEA472]/80 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            返回游记集
+            返回旅行集
           </Link>
         </footer>
       </div>

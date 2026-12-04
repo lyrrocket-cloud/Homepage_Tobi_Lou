@@ -6,7 +6,7 @@ import { notes } from '@/lib/notes';
 import { NoteCard } from '@/components/note-card';
 
 export const metadata: Metadata = {
-  title: '游记集 | Tobi Lou',
+  title: '旅行集 | Tobi Lou',
   description: '那些走过的路、见过的风景，都写在这里。',
 };
 

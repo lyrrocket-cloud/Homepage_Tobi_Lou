@@ -482,20 +482,20 @@ export default function Home() {
         </div>
       </section>
 
+      {/* 旅行集 */}
+      <section
+        ref={notesReveal.ref}
+        className={`relative py-12 reveal ${notesReveal.onceVisible ? 'is-visible' : ''}`}
+      >
+        <NotesSection />
+      </section>
+
       {/* 照片轮播区域 */}
       <section
         ref={carousel.ref}
         className={`relative py-12 reveal ${carousel.onceVisible ? 'is-visible' : ''}`}
       >
         <PhotoCarousel photos={carouselPhotos} isLoading={isLoading} hrefBuilder={() => '/trips/guangdong-hk'} />
-      </section>
-
-      {/* 游记集 */}
-      <section
-        ref={notesReveal.ref}
-        className={`relative py-12 reveal ${notesReveal.onceVisible ? 'is-visible' : ''}`}
-      >
-        <NotesSection />
       </section>
 
       {/* 旅行打卡区域 */}
