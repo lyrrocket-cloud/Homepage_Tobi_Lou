@@ -35,6 +35,11 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react', '@radix-ui/react-icons'],
   },
+  async redirects() {
+    return [
+      { source: '/trips/guangdong-hk', destination: '/trips/202610CSHK', permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: [
