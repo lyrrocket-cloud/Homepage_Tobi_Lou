@@ -1,5 +1,6 @@
 import { TripPageClient } from '@/components/trip-page-client';
 import type { TripData } from '@/lib/trips';
+import { readTripSettings } from '@/lib/trip-settings-server';
 import icelandData from '@/content/trips/iceland.json';
 import csHkData from '@/content/trips/202610CSHK.json';
 
@@ -8,9 +9,8 @@ const trips: Record<string, TripData> = {
   '202610CSHK': csHkData as unknown as TripData,
 };
 
-export function generateStaticParams() {
-  return Object.keys(trips).map((slug) => ({ slug }));
-}
+// 设置保存在 data/ 下，需按请求读取
+export const dynamic = 'force-dynamic';
 
 export default async function TripSlugPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -24,5 +24,6 @@ export default async function TripSlugPage({ params }: { params: Promise<{ slug:
     );
   }
 
-  return <TripPageClient trip={trip} />;
+  const settings = await readTripSettings(slug);
+  return <TripPageClient trip={trip} initialSettings={settings} />;
 }
