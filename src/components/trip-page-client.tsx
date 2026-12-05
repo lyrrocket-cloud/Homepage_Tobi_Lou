@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, Loader2, Settings, Volume2, VolumeX } from 'lucide-react';
 import type { TripData } from '@/lib/trips';
+import { applyTripSettings, tripImageUrl, type TripSettings } from '@/lib/trip-settings';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,6 +17,7 @@ import {
 
 interface TripPageClientProps {
   trip: TripData;
+  initialSettings?: TripSettings;
 }
 
 // 两个视图共用同一套轮播行为
@@ -75,27 +77,21 @@ function bilibiliStreamUrl(bvid: string): string {
   return `/api/bilibili-stream?bvid=${bvid}`;
 }
 
-// 把 storage key 转成 image proxy URL
-function imageUrl(key: string): string {
-  if (!key) return '';
-  if (key.startsWith('/api/image/')) return key;
-  return `/api/image/${encodeURIComponent(key)}`;
-}
-
-// 给每个 Day 的 photos 加 image proxy 前缀，并应用自定义封面
-function withImageUrls(trip: TripData, covers: Record<string, string>): TripData {
+// 应用覆盖设置，并把存储 key 转成 image proxy URL
+function buildTrip(trip: TripData, settings: TripSettings): TripData {
+  const merged = applyTripSettings(trip, settings);
   return {
-    ...trip,
-    cover: trip.cover ? imageUrl(trip.cover) : trip.cover,
-    days: trip.days.map(d => ({
-      ...d,
-      cover: covers[String(d.index)] ? imageUrl(covers[String(d.index)]) : d.cover,
-      photos: d.photos?.map(imageUrl),
+    ...merged,
+    cover: tripImageUrl(merged.cover),
+    days: merged.days.map(day => ({
+      ...day,
+      cover: day.cover ? tripImageUrl(day.cover) : undefined,
+      photos: day.photos?.map(tripImageUrl),
     })),
   };
 }
 
-export function TripPageClient({ trip }: TripPageClientProps) {
+export function TripPageClient({ trip, initialSettings }: TripPageClientProps) {
   // 内容切换：照片 / 视频 / 活动
   const [tab, setTab] = useState<TripTab>('photos');
   // 视频层首次进入后再挂载，避免首屏就开始拉取视频流
@@ -107,25 +103,23 @@ export function TripPageClient({ trip }: TripPageClientProps) {
   // 日期视图里保留当前（或最后一次）展示的 Day，保证退场动画期间内容不消失
   const [shownDay, setShownDay] = useState<number | null>(null);
 
-  // 每日封面覆盖：key 为 day.index，value 为存储 key
-  const [covers, setCovers] = useState<Record<string, string>>({});
+  // 行程设置：标题/地点/日期/主封面/每日封面
+  const [settings, setSettings] = useState<TripSettings>(initialSettings ?? {});
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [password, setPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [activePassword, setActivePassword] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState('');
 
-  const fullTrip = withImageUrls(trip, covers);
+  const fullTrip = useMemo(() => buildTrip(trip, settings), [trip, settings]);
 
-  // 读取已保存的封面（公开数据）
+  // 读取已保存的设置（公开数据）
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/trips/${trip.slug}/covers`)
+    fetch(`/api/trips/${trip.slug}/settings`)
       .then(res => res.json())
-      .then((result: { success?: boolean; covers?: Record<string, string> }) => {
-        if (!cancelled && result.success && result.covers) setCovers(result.covers);
+      .then((result: { success?: boolean; settings?: TripSettings }) => {
+        if (!cancelled && result.success && result.settings) setSettings(result.settings);
       })
       .catch(() => {});
     return () => {
@@ -137,7 +131,6 @@ export function TripPageClient({ trip }: TripPageClientProps) {
   const openSettings = () => {
     setPassword('');
     setPasswordError('');
-    setSaveError('');
     setPasswordOpen(true);
   };
 
@@ -153,34 +146,11 @@ export function TripPageClient({ trip }: TripPageClientProps) {
     setSettingsOpen(true);
   };
 
-  // 选择某天的封面
-  const chooseCover = (dayIndex: number, key: string) => {
-    setCovers(prev => ({ ...prev, [String(dayIndex)]: key }));
-    setSaveError('');
-  };
-
-  const saveCovers = async () => {
-    setSaving(true);
-    setSaveError('');
-    try {
-      const res = await fetch(`/api/trips/${trip.slug}/covers`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ covers, password: activePassword }),
-      });
-      const result = (await res.json()) as { success?: boolean; error?: string; covers?: Record<string, string> };
-      if (!res.ok || !result.success) {
-        throw new Error(result.error || `HTTP ${res.status}`);
-      }
-      if (result.covers) setCovers(result.covers);
-      setActivePassword('');
-      setSettingsOpen(false);
-    } catch (error) {
-      setSaveError((error as Error).message || '保存失败，请重试');
-    } finally {
-      setSaving(false);
-    }
-  };
+  const handleSettingsSaved = useCallback((saved: TripSettings) => {
+    setSettings(saved);
+    setActivePassword('');
+    setSettingsOpen(false);
+  }, []);
 
   // 页面锁定为单屏：禁用纵向滚动，并临时取消 scrollbar-gutter，
   // 避免预留的滚动条宽度让全屏视频左右各差一点（右侧黑边）
@@ -205,7 +175,7 @@ export function TripPageClient({ trip }: TripPageClientProps) {
 
   const closeDay = useCallback(() => setViewDay(null), []);
 
-  // 切换内容：离开照片时收起日期详情，首次进入视频时挂载视频层
+  // 切换内容：离开照片时收起日期详情，首次进入视频时再挂载视频内容
   const changeTab = useCallback((next: TripTab) => {
     if (next === 'videos') setVideoMounted(true);
     if (next !== 'photos') setViewDay(null);
@@ -255,16 +225,14 @@ export function TripPageClient({ trip }: TripPageClientProps) {
         </div>
       </div>
 
-      {/* 视频层：离开时卸载 video，避免后台继续播放 */}
-      {videoMounted && (
-        <div
-          className={`absolute inset-0 transition-all duration-700 ease-out ${
-            tab === 'videos' ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
-          }`}
-        >
-          {tab === 'videos' && <TripVideoView />}
-        </div>
-      )}
+      {/* 视频层：容器始终挂载，保证首次切换也有过渡动效；视频内容首次进入才挂载 */}
+      <div
+        className={`absolute inset-0 transition-all duration-700 ease-out ${
+          tab === 'videos' ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
+        }`}
+      >
+        {videoMounted && tab === 'videos' && <TripVideoView />}
+      </div>
 
       {/* 活动层：先留白 */}
       <div
@@ -285,7 +253,9 @@ export function TripPageClient({ trip }: TripPageClientProps) {
           <Link
             href="/notes"
             aria-label="返回旅行集"
-            className="pointer-events-auto inline-flex items-center gap-2 text-sm text-white/80 transition-colors hover:text-white"
+            className={`-my-2.5 inline-flex items-center gap-2 py-2.5 text-sm text-white/80 transition-colors hover:text-white ${
+              tab !== 'activities' && viewDay === null ? 'pointer-events-auto' : 'pointer-events-none'
+            }`}
           >
             <ArrowLeft className="h-4 w-4" />
             返回旅行集
@@ -306,8 +276,13 @@ export function TripPageClient({ trip }: TripPageClientProps) {
                 tab === 'activities' ? 'invisible pointer-events-none opacity-0' : 'opacity-100'
               }`}
             >
+              {fullTrip.destination && (
+                <div className="mb-3 truncate text-xs uppercase tracking-[0.3em] text-white/55 md:text-sm">
+                  {fullTrip.destination}
+                </div>
+              )}
               <h1
-                className="mb-4 whitespace-nowrap text-4xl font-black leading-[0.95] tracking-tight text-white md:text-5xl lg:text-6xl xl:text-7xl"
+                className="mb-4 truncate text-4xl font-black leading-[0.95] tracking-tight text-white md:text-5xl lg:text-6xl xl:text-7xl"
                 style={{ fontFamily: "'Playfair Display', 'Times New Roman', serif" }}
               >
                 {fullTrip.title}
@@ -329,7 +304,7 @@ export function TripPageClient({ trip }: TripPageClientProps) {
                     type="button"
                     onClick={() => changeTab(item.id)}
                     aria-pressed={isActive}
-                    className={`text-sm font-medium transition-colors ${
+                    className={`-mx-2 -my-3 inline-flex min-h-11 items-center justify-center px-2 py-3 text-sm font-medium transition-colors ${
                       isActive ? 'text-[#CEA472]' : 'text-[#FFFFFF]/80 hover:text-[#CEA472]'
                     }`}
                   >
@@ -340,8 +315,8 @@ export function TripPageClient({ trip }: TripPageClientProps) {
               <button
                 type="button"
                 onClick={openSettings}
-                aria-label="设置每日封面"
-                className="inline-flex h-8 w-8 items-center justify-center text-white/50 transition-colors hover:text-[#CEA472]"
+                aria-label="行程设置"
+                className="-my-1.5 inline-flex h-11 w-11 items-center justify-center text-white/50 transition-colors hover:text-[#CEA472]"
               >
                 <Settings className="h-4 w-4" />
               </button>
@@ -356,7 +331,7 @@ export function TripPageClient({ trip }: TripPageClientProps) {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-[#CEA472]">
               <Settings className="h-5 w-5" />
-              设置每日封面
+              行程设置
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-3">
@@ -398,21 +373,214 @@ export function TripPageClient({ trip }: TripPageClientProps) {
         </DialogContent>
       </Dialog>
 
-      {/* 封面设置面板 */}
-      <Dialog
+      {/* 行程设置面板 */}
+      <TripSettingsDialog
         open={settingsOpen}
         onOpenChange={open => {
           setSettingsOpen(open);
           if (!open) setActivePassword('');
         }}
-      >
-        <DialogContent className="w-[calc(100%-2rem)] max-w-3xl bg-[#0a0a0f] border-[#CEA472]/30 text-white sm:w-full sm:max-w-3xl">
-          <DialogHeader>
-            <DialogTitle className="text-[#CEA472]">选择每日封面</DialogTitle>
-          </DialogHeader>
-          <div className="max-h-[58vh] space-y-6 overflow-y-auto pr-1">
+        trip={trip}
+        settings={settings}
+        password={activePassword}
+        onSaved={handleSettingsSaved}
+      />
+    </div>
+  );
+}
+
+// ===================== 行程设置 =====================
+function TripSettingsDialog({
+  open,
+  onOpenChange,
+  trip,
+  settings,
+  password,
+  onSaved,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  trip: TripData;
+  settings: TripSettings;
+  password: string;
+  onSaved: (settings: TripSettings) => void;
+}) {
+  const [draft, setDraft] = useState<TripSettings>(settings);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const firstDay = trip.days[0];
+  const lastDay = trip.days[trip.days.length - 1];
+  const allPhotos = useMemo(
+    () => Array.from(new Set(trip.days.flatMap(day => day.photos || []))),
+    [trip.days],
+  );
+
+  // 每次打开时以当前已保存设置作为草稿；取消即丢弃
+  useEffect(() => {
+    if (open) {
+      setDraft(settings);
+      setError('');
+    }
+  }, [open, settings]);
+
+  const selectedMainCover = draft.mainCover || trip.cover || allPhotos[0] || '';
+
+  const save = async () => {
+    const startDate = draft.startDate || firstDay?.date || '';
+    const endDate = draft.endDate || lastDay?.date || '';
+    if (startDate && endDate && startDate > endDate) {
+      setError('结束日期不能早于开始日期');
+      return;
+    }
+
+    const payload: TripSettings = {
+      ...draft,
+      startDate,
+      endDate,
+    };
+    if (payload.title) payload.title = payload.title.trim();
+    if (payload.location) payload.location = payload.location.trim();
+    if (!payload.title) delete payload.title;
+    if (!payload.location) delete payload.location;
+
+    setSaving(true);
+    setError('');
+    try {
+      const res = await fetch(`/api/trips/${trip.slug}/settings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ settings: payload, password }),
+      });
+      const result = (await res.json()) as {
+        success?: boolean;
+        error?: string;
+        settings?: TripSettings;
+      };
+      if (!res.ok || !result.success) {
+        throw new Error(result.error || `HTTP ${res.status}`);
+      }
+      onSaved(result.settings || payload);
+    } catch (err) {
+      setError((err as Error).message || '保存失败，请重试');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="w-[calc(100%-2rem)] max-w-3xl bg-[#0a0a0f] border-[#CEA472]/30 text-white sm:w-full sm:max-w-3xl">
+        <DialogHeader>
+          <DialogTitle className="text-[#CEA472]">行程设置</DialogTitle>
+        </DialogHeader>
+
+        <div className="max-h-[62vh] space-y-7 overflow-y-auto pr-1">
+          {/* 基本信息 */}
+          <section className="space-y-3">
+            <h4 className="text-sm font-medium text-[#CEA472]">基本信息</h4>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="trip-setting-title" className="text-xs text-white/60">
+                  标题
+                </Label>
+                <Input
+                  id="trip-setting-title"
+                  value={draft.title ?? ''}
+                  placeholder={trip.title}
+                  maxLength={80}
+                  onChange={e => setDraft(prev => ({ ...prev, title: e.target.value }))}
+                  className="bg-black/40 border-[#CEA472]/30"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="trip-setting-location" className="text-xs text-white/60">
+                  地点
+                </Label>
+                <Input
+                  id="trip-setting-location"
+                  value={draft.location ?? ''}
+                  placeholder={trip.destination || '例如：Shenzhen · Hong Kong'}
+                  maxLength={120}
+                  onChange={e => setDraft(prev => ({ ...prev, location: e.target.value }))}
+                  className="bg-black/40 border-[#CEA472]/30"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="trip-setting-start" className="text-xs text-white/60">
+                  开始日期
+                </Label>
+                <Input
+                  id="trip-setting-start"
+                  type="date"
+                  value={draft.startDate || firstDay?.date || ''}
+                  onChange={e => setDraft(prev => ({ ...prev, startDate: e.target.value }))}
+                  className="bg-black/40 border-[#CEA472]/30"
+                  style={{ colorScheme: 'dark' }}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="trip-setting-end" className="text-xs text-white/60">
+                  结束日期
+                </Label>
+                <Input
+                  id="trip-setting-end"
+                  type="date"
+                  value={draft.endDate || lastDay?.date || ''}
+                  onChange={e => setDraft(prev => ({ ...prev, endDate: e.target.value }))}
+                  className="bg-black/40 border-[#CEA472]/30"
+                  style={{ colorScheme: 'dark' }}
+                />
+              </div>
+            </div>
+            <p className="text-xs text-white/40">
+              留空则使用原始内容；日期会同步到标题区和每天卡片。
+            </p>
+          </section>
+
+          {/* 主封面 */}
+          <section className="space-y-2">
+            <div className="flex items-baseline justify-between">
+              <h4 className="text-sm font-medium text-[#CEA472]">主封面（首页 / 旅行集）</h4>
+              <span className="text-xs text-[#CEA472]/70">左右滑动选择</span>
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-2">
+              {allPhotos.map(photo => {
+                const active = selectedMainCover === photo;
+                return (
+                  <button
+                    key={photo}
+                    type="button"
+                    onClick={() => setDraft(prev => ({ ...prev, mainCover: photo }))}
+                    aria-pressed={active}
+                    aria-label="设为主封面"
+                    className={`relative h-16 w-24 shrink-0 overflow-hidden transition-all ${
+                      active ? 'opacity-100 ring-2 ring-[#CEA472]' : 'opacity-70 hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={`${tripImageUrl(photo)}?w=400`}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                    {active && (
+                      <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#CEA472]">
+                        <Check className="h-3 w-3 text-[#0a0a0f]" />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* 每日封面 */}
+          <section className="space-y-5">
+            <h4 className="text-sm font-medium text-[#CEA472]">每日封面</h4>
             {trip.days.map(day => {
-              const selected = covers[String(day.index)] || day.cover || day.photos?.[0] || '';
+              const selected =
+                draft.covers?.[String(day.index)] || day.cover || day.photos?.[0] || '';
               return (
                 <div key={day.index}>
                   <div className="mb-2 flex items-baseline justify-between">
@@ -429,7 +597,12 @@ export function TripPageClient({ trip }: TripPageClientProps) {
                         <button
                           key={photo}
                           type="button"
-                          onClick={() => chooseCover(day.index, photo)}
+                          onClick={() =>
+                            setDraft(prev => ({
+                              ...prev,
+                              covers: { ...prev.covers, [String(day.index)]: photo },
+                            }))
+                          }
                           aria-pressed={active}
                           aria-label={`设为 Day ${day.index} 封面`}
                           className={`relative aspect-[3/2] overflow-hidden transition-all ${
@@ -437,7 +610,7 @@ export function TripPageClient({ trip }: TripPageClientProps) {
                           }`}
                         >
                           <img
-                            src={`${imageUrl(photo)}?w=400`}
+                            src={`${tripImageUrl(photo)}?w=400`}
                             alt=""
                             loading="lazy"
                             className="h-full w-full object-cover"
@@ -454,31 +627,29 @@ export function TripPageClient({ trip }: TripPageClientProps) {
                 </div>
               );
             })}
-          </div>
-          {saveError && <p className="text-sm text-red-400">保存失败：{saveError}</p>}
-          <div className="flex justify-end gap-3 pt-2">
-            <Button
-              onClick={saveCovers}
-              disabled={saving}
-              className="bg-[#CEA472] hover:bg-[#CEA472]/80 text-[#0a0a0f] disabled:opacity-60"
-            >
-              {saving && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-              保存
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setSettingsOpen(false);
-                setActivePassword('');
-              }}
-              className="border-[#CEA472]/30 text-[#CEA472] hover:bg-[#CEA472]/10 hover:text-[#CEA472]"
-            >
-              取消
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </div>
+          </section>
+        </div>
+
+        {error && <p className="text-sm text-red-400">保存失败：{error}</p>}
+        <div className="flex justify-end gap-3 pt-2">
+          <Button
+            onClick={save}
+            disabled={saving}
+            className="bg-[#CEA472] hover:bg-[#CEA472]/80 text-[#0a0a0f] disabled:opacity-60"
+          >
+            {saving && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+            保存
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            className="border-[#CEA472]/30 text-[#CEA472] hover:bg-[#CEA472]/10 hover:text-[#CEA472]"
+          >
+            取消
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -486,7 +657,6 @@ export function TripPageClient({ trip }: TripPageClientProps) {
 interface CarouselItem {
   image: string;
   ariaLabel: string;
-  dotLabel: string;
   label: ReactNode;
 }
 
@@ -507,7 +677,6 @@ function TripCarousel({
   // hovered：鼠标悬停的可见卡片（只切换高亮/背景/圆点，不改变卡片排布）
   const [hovered, setHovered] = useState<{ slot: number; itemIndex: number } | null>(null);
   const [paused, setPaused] = useState(false);
-  const [transitions, setTransitions] = useState(true);
   // 可见槽位：桌面 5 张，移动端 3 张
   const [visibleCount, setVisibleCount] = useState(MAX_VISIBLE_SLOTS);
   // 默认高亮最左侧，悬停时临时切到悬停项
@@ -537,16 +706,6 @@ function TripCarousel({
     }
   }, [enabled]);
 
-  // 圆点跳转：瞬时切换，避免整组快速滑动
-  const jumpTo = useCallback((index: number) => {
-    setHovered(null);
-    setTransitions(false);
-    setOrigin(index);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => setTransitions(true));
-    });
-  }, []);
-
   // 自动播放：悬停时暂停，每次整组向左滑动一格，高亮始终停在最左侧
   useEffect(() => {
     if (!enabled || paused || total <= 1) return;
@@ -554,7 +713,7 @@ function TripCarousel({
     return () => window.clearTimeout(timer);
   }, [enabled, paused, total, origin]);
 
-  // PREV / NEXT：整组滑动一格，可无限前进/后退
+  // 翻页：整组滑动一格，可无限前进/后退
   const step = (direction: number) => {
     setHovered(null);
     setOrigin(o => o + direction);
@@ -576,7 +735,7 @@ function TripCarousel({
         className="relative w-full"
         style={
           {
-            '--card-w': 'clamp(75px, 8vw, 115px)',
+            '--card-w': 'clamp(86px, 23vw, 115px)',
             '--slot-gap': 'calc(var(--card-w) * 1.12)',
             height: 'calc(var(--card-w) * 1.7)',
           } as CSSProperties
@@ -597,9 +756,7 @@ function TripCarousel({
               onMouseEnter={() => setHovered({ slot, itemIndex })}
               onMouseLeave={() => setHovered(prev => (prev?.slot === slot ? null : prev))}
               aria-label={item.ariaLabel}
-              className={`absolute bottom-0 left-1/2 origin-bottom overflow-hidden ${
-                transitions ? 'transition-all duration-500 ease-out' : 'transition-none'
-              }`}
+              className="absolute bottom-0 left-1/2 origin-bottom overflow-hidden transition-all duration-500 ease-out"
               style={{
                 width: 'var(--card-w)',
                 height: 'calc(var(--card-w) * 1.5)',
@@ -637,46 +794,29 @@ function TripCarousel({
           }}
         />
 
-        {/* 超过 5 项时显示两侧 PREV / NEXT */}
-        {total > MAX_VISIBLE_SLOTS && (
-          <>
-            <button
-              type="button"
-              onClick={() => step(-1)}
-              aria-label="上一组"
-              className="group absolute inset-y-0 left-0 z-40 hidden w-12 cursor-pointer md:block"
-            >
-              <span className="absolute left-0 top-1/2 -translate-y-1/2 whitespace-nowrap text-xs font-medium tracking-wider text-white/40 transition-colors group-hover:text-[#CEA472]">
-                ← PREV
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => step(1)}
-              aria-label="下一组"
-              className="group absolute inset-y-0 right-0 z-40 hidden w-12 cursor-pointer md:block"
-            >
-              <span className="absolute right-0 top-1/2 -translate-y-1/2 whitespace-nowrap text-xs font-medium tracking-wider text-white/40 transition-colors group-hover:text-[#CEA472]">
-                NEXT →
-              </span>
-            </button>
-          </>
-        )}
       </div>
 
-      {/* 底部轮播指示圆点 */}
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
-        {items.map((item, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => jumpTo(i)}
-            aria-label={item.dotLabel}
-            className={`rounded-full transition-all duration-300 ${
-              i === activeIndex ? 'h-2 w-6 bg-[#CEA472]' : 'h-2 w-2 bg-[#CEA472]/30 hover:bg-[#CEA472]/50'
-            }`}
-          />
-        ))}
+      {/* 底部翻页：统一使用紧凑计数与左右箭头 */}
+      <div className="mt-2 flex items-center justify-center gap-4 md:mt-3">
+        <button
+          type="button"
+          onClick={() => step(-1)}
+          aria-label="上一项"
+          className="-my-2.5 px-3 py-2.5 text-sm text-white/40 transition-colors hover:text-[#CEA472]"
+        >
+          ←
+        </button>
+        <span className="min-w-20 text-center text-xs tabular-nums tracking-wider text-[#CEA472]/80">
+          {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+        </span>
+        <button
+          type="button"
+          onClick={() => step(1)}
+          aria-label="下一项"
+          className="-my-2.5 px-3 py-2.5 text-sm text-white/40 transition-colors hover:text-[#CEA472]"
+        >
+          →
+        </button>
       </div>
     </div>
   );
@@ -692,11 +832,11 @@ function OverviewBackground({
   activeDay: number;
   hidden: boolean;
 }) {
-  const fallback = trip.cover ? imageUrl(trip.cover) : '';
+  const fallback = trip.cover ? tripImageUrl(trip.cover) : '';
 
   return (
     <div
-      className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+      className={`absolute inset-0 bg-[#0a0a0f] transition-opacity duration-700 ease-out ${
         hidden ? 'opacity-0' : 'opacity-100'
       }`}
     >
@@ -709,9 +849,15 @@ function OverviewBackground({
             src={src}
             alt=""
             aria-hidden="true"
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out ${
+            className={`absolute left-0 top-1/2 w-full -translate-y-1/2 transition-opacity duration-1000 ease-out ${
               i === activeDay ? 'opacity-100' : 'opacity-0'
             }`}
+            style={{
+              maskImage:
+                'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+              WebkitMaskImage:
+                'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+            }}
           />
         );
       })}
@@ -734,11 +880,10 @@ function OverviewContent({
   onOpenDay: (index: number) => void;
   enabled: boolean;
 }) {
-  const fallback = trip.cover ? imageUrl(trip.cover) : '';
+  const fallback = trip.cover ? tripImageUrl(trip.cover) : '';
   const items: CarouselItem[] = trip.days.map(day => ({
     image: day.cover || (day.photos && day.photos[0]) || fallback,
     ariaLabel: `查看 Day ${day.index}`,
-    dotLabel: `跳转到 Day ${day.index}`,
     label: (
       <>
         <div className="text-[8px] uppercase tracking-wider text-[#CEA472] md:text-[10px]">
@@ -755,7 +900,7 @@ function OverviewContent({
     <>
       {/* 底部：左侧留给固定标题 + 右侧 Day 轮播 */}
       <div className="absolute inset-x-0 bottom-0 z-10">
-        <div className="mx-auto max-w-7xl px-5 pb-48 md:px-6 md:pb-14">
+        <div className="mx-auto max-w-7xl px-5 pb-52 md:px-6 md:pb-14">
           <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             {/* 左下角标题由页面固定层渲染，这里只占位 */}
             <div className="hidden md:block md:w-[34%] md:flex-shrink-0" aria-hidden="true" />
@@ -793,7 +938,7 @@ function TripDayView({
   const [activePhoto, setActivePhoto] = useState(0);
 
   // 背景跟随当前轮播照片切换：保留上一张做交叉淡入，避免闪黑
-  const fallback = trip.cover ? imageUrl(trip.cover) : '';
+  const fallback = trip.cover ? tripImageUrl(trip.cover) : '';
   const currentPhoto = photos[activePhoto] || fallback;
   const lastPhotoRef = useRef(currentPhoto);
   const [prevPhoto, setPrevPhoto] = useState<string | null>(null);
@@ -808,7 +953,6 @@ function TripDayView({
   const items: CarouselItem[] = photos.map((src, i) => ({
     image: src,
     ariaLabel: `查看第 ${i + 1} 张照片`,
-    dotLabel: `跳转到第 ${i + 1} 张照片`,
     label: (
       <div className="text-[8px] uppercase tracking-wider text-[#CEA472] md:text-[10px]">
         {String(i + 1).padStart(2, '0')}
@@ -818,25 +962,40 @@ function TripDayView({
   }));
 
   return (
-    <div className="absolute inset-0 overflow-hidden">
-      {/* 背景：当前轮播照片铺满整屏（与主界面蒙版保持一致） */}
+    <div className="absolute inset-0 overflow-hidden bg-[#0a0a0f]">
+      {/* 背景：当前轮播照片横向铺满，上下留黑并羽化（与视频页一致） */}
       {prevPhoto && (
-        <img
-          src={prevPhoto}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+        <div
+          className="absolute left-0 top-1/2 w-full -translate-y-1/2 overflow-hidden"
+          style={{
+            maskImage:
+              'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+            WebkitMaskImage:
+              'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+          }}
+        >
+          <img src={prevPhoto} alt="" aria-hidden="true" className="w-full" />
+        </div>
       )}
       {currentPhoto && (
-        <img
-          key={currentPhoto}
-          src={currentPhoto}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover"
-          style={{ animation: 'day-bg-fade 1s ease-out both' }}
-        />
+        <div
+          className="absolute left-0 top-1/2 w-full -translate-y-1/2 overflow-hidden"
+          style={{
+            maskImage:
+              'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+            WebkitMaskImage:
+              'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+          }}
+        >
+          <img
+            key={currentPhoto}
+            src={currentPhoto}
+            alt=""
+            aria-hidden="true"
+            className="w-full"
+            style={{ animation: 'day-bg-fade 1s ease-out both' }}
+          />
+        </div>
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
       <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/20" />
@@ -847,7 +1006,7 @@ function TripDayView({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 text-sm text-white/80 transition-colors hover:text-white"
+            className="-my-2.5 inline-flex items-center gap-2 py-2.5 text-sm text-white/80 transition-colors hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />
             返回行程
@@ -931,7 +1090,13 @@ function TripVideoView() {
         playsInline
         muted={!soundOn}
         preload="auto"
-        className="pointer-events-none absolute left-0 top-1/2 aspect-video w-full -translate-y-1/2 object-cover"
+        className="pointer-events-none absolute left-0 top-[calc(50%-50px)] aspect-video w-full -translate-y-1/2 object-cover"
+        style={{
+          maskImage:
+            'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+        }}
       />
       <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
       <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/20" />
@@ -941,7 +1106,7 @@ function TripVideoView() {
 
       {/* 底部：左侧留给固定标题 + 右侧视频帧轮播 */}
       <div className="absolute inset-x-0 bottom-0 z-20">
-        <div className="mx-auto max-w-7xl px-5 pb-48 md:px-6 md:pb-14">
+        <div className="mx-auto max-w-7xl px-5 pb-52 md:px-6 md:pb-14">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             {/* 左下角标题由页面固定层渲染，这里只占位 */}
             <div className="hidden md:block md:w-[34%] md:flex-shrink-0" aria-hidden="true" />
@@ -954,7 +1119,7 @@ function TripVideoView() {
                   onClick={() => setSoundOn(v => !v)}
                   aria-pressed={soundOn}
                   aria-label={soundOn ? '静音背景视频' : '取消静音，播放视频声音'}
-                  className="inline-flex h-8 w-8 items-center justify-center text-[#CEA472] transition-colors hover:text-[#CEA472]/70"
+                  className="-my-1.5 inline-flex h-11 w-11 items-center justify-center text-[#CEA472] transition-colors hover:text-[#CEA472]/70"
                 >
                   {soundOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
                 </button>
@@ -978,7 +1143,7 @@ function TripVideoView() {
                     <div className="relative aspect-video w-full">
                       <img
                         src={item.cover}
-                        alt={item.title}
+                        alt=""
                         referrerPolicy="no-referrer"
                         loading="lazy"
                         className="absolute inset-0 h-full w-full object-cover"
@@ -1004,38 +1169,26 @@ function TripVideoView() {
                 ))}
               </div>
 
-              {/* PREV / 圆点 / NEXT */}
-              <div className="mt-3 flex items-center justify-between">
+              {/* 底部翻页：与照片轮播统一使用紧凑计数 */}
+              <div className="mt-2 flex items-center justify-center gap-4 md:mt-3">
                 <button
                   type="button"
                   onClick={() => step(-1)}
                   aria-label="上一个视频"
-                  className="text-xs font-medium tracking-wider text-white/40 transition-colors hover:text-[#CEA472]"
+                  className="-my-2.5 px-3 py-2.5 text-sm text-white/40 transition-colors hover:text-[#CEA472]"
                 >
-                  ← PREV
+                  ←
                 </button>
-                <div className="flex items-center gap-1.5">
-                  {TRIP_VIDEOS.map((item, i) => (
-                    <button
-                      key={item.bvid}
-                      type="button"
-                      onClick={() => setIndex(i)}
-                      aria-label={`切换到 ${item.title}`}
-                      className={`rounded-full transition-all duration-300 ${
-                        i === index
-                          ? 'h-2 w-6 bg-[#CEA472]'
-                          : 'h-2 w-2 bg-[#CEA472]/30 hover:bg-[#CEA472]/50'
-                      }`}
-                    />
-                  ))}
-                </div>
+                <span className="min-w-20 text-center text-xs tabular-nums tracking-wider text-[#CEA472]/80">
+                  {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+                </span>
                 <button
                   type="button"
                   onClick={() => step(1)}
                   aria-label="下一个视频"
-                  className="text-xs font-medium tracking-wider text-white/40 transition-colors hover:text-[#CEA472]"
+                  className="-my-2.5 px-3 py-2.5 text-sm text-white/40 transition-colors hover:text-[#CEA472]"
                 >
-                  NEXT →
+                  →
                 </button>
               </div>
             </div>

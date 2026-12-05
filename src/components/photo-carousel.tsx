@@ -47,9 +47,10 @@ export function PhotoCarousel({ photos, isLoading = false, hrefBuilder, imageSrc
     photos.every((photo) => decodedSources.has(srcOf(photo)));
 
   // 预加载全部轮播图（900px 稿）
+  // 注意：photos 可能在解码途中变化（例如设置异步加载后重新生成卡片），
+  // 这里不能在清理时丢弃已完成的解码结果，否则 decodedRef 已标记但状态永远为空，会卡在骨架屏。
   useEffect(() => {
     if (photos.length === 0) return;
-    let cancelled = false;
 
     photos.forEach((photo) => {
       const src = srcOf(photo);
@@ -62,7 +63,6 @@ export function PhotoCarousel({ photos, isLoading = false, hrefBuilder, imageSrc
         .decode()
         .catch(() => undefined)
         .then(() => {
-          if (cancelled) return;
           setDecodedSources((previous) => {
             if (previous.has(src)) return previous;
             const next = new Set(previous);
@@ -71,10 +71,6 @@ export function PhotoCarousel({ photos, isLoading = false, hrefBuilder, imageSrc
           });
         });
     });
-
-    return () => {
-      cancelled = true;
-    };
   }, [photos]);
 
   // 触摸滑动
