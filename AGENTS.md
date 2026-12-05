@@ -600,7 +600,7 @@ curl https://your-domain.com/api/init
 ### Q3: 打卡记录无法保存？
 
 **A**: 检查以下几点：
-1. 确认密码正确（tobi7758258）
+1. 确认密码正确（[REDACTED]）
 2. 确认 Supabase 数据库连接正常
 3. 检查 regions 表是否有对应数据
 
