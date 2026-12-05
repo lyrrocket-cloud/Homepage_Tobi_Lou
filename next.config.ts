@@ -93,6 +93,11 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // 视频代理：内容按 bvid 稳定，允许浏览器缓存，避免重复消耗 NAS 上行
+        source: '/api/bilibili-stream',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=3600' }],
+      },
+      {
         // 自有静态资源（图片、字体）：保留 ETag
         source: '/assets/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
