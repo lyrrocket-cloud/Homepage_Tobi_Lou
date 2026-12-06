@@ -103,10 +103,16 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
       },
       {
-        // 带 hash 的构建产物
+        // dev 下 chunk 文件名不带 hash，若长缓存会导致浏览器执行旧 chunk 报错
         source: '/_next/static/:path*',
         headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+          {
+            key: 'Cache-Control',
+            value:
+              process.env.NODE_ENV === 'production'
+                ? 'public, max-age=31536000, immutable'
+                : 'no-store',
+          },
         ],
       },
     ];

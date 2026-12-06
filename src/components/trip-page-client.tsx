@@ -111,6 +111,8 @@ export function TripPageClient({ trip, initialSettings }: TripPageClientProps) {
   const [passwordError, setPasswordError] = useState('');
   const [activePassword, setActivePassword] = useState('');
 
+  // 手机端标题栏固定位置（不随轮播高度变化）
+
   const fullTrip = useMemo(() => buildTrip(trip, settings), [trip, settings]);
 
   // 读取已保存的设置（公开数据）
@@ -263,18 +265,18 @@ export function TripPageClient({ trip, initialSettings }: TripPageClientProps) {
         </div>
       </div>
 
-      {/* 固定左下：内容切换 + 标题（同一 DOM，跨标签不重挂载） */}
+      {/* 固定左下：内容切换 + 标题（同一 DOM，跨标签不重挂载）。
+          手机端标题位于底部轮播上方，桌面端仍固定在左下角 */}
       <div
-        className={`pointer-events-none absolute inset-x-0 bottom-0 z-30 transition-all duration-700 ease-out ${
+        className={`pointer-events-none absolute inset-x-0 z-30 bottom-[var(--title-bottom)] transition-all duration-700 ease-out md:bottom-0 ${
           viewDay === null ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
         }`}
+        style={{ ['--title-bottom' as string]: 'calc(clamp(86px, 23vw, 115px) * 1.7 + 84px)' }}
       >
-        <div className="mx-auto flex max-w-7xl items-end px-5 pb-12 md:px-6 md:pb-16">
+        <div className="mx-auto flex max-w-7xl items-end px-5 pb-0 md:px-6 md:pb-16">
           <div className="w-full md:w-[34%] md:flex-shrink-0">
             <div
-              className={`transition-all duration-700 ease-out ${
-                tab === 'activities' ? 'invisible pointer-events-none opacity-0' : 'opacity-100'
-              }`}
+              className={tab === 'activities' ? 'md:hidden' : ''}
             >
               {fullTrip.destination && (
                 <div className="mb-3 truncate text-xs uppercase tracking-[0.3em] text-white/55 md:text-sm">
@@ -295,7 +297,7 @@ export function TripPageClient({ trip, initialSettings }: TripPageClientProps) {
             </div>
 
             {/* 内容切换 + 封面设置：放在日期下方 */}
-            <div className="pointer-events-auto mt-4 flex items-center gap-5 md:mt-5 md:gap-7">
+            <div className="mt-4 flex items-center gap-5 md:mt-5 md:gap-7">
               {TRIP_TABS.map(item => {
                 const isActive = item.id === tab;
                 return (
@@ -304,7 +306,7 @@ export function TripPageClient({ trip, initialSettings }: TripPageClientProps) {
                     type="button"
                     onClick={() => changeTab(item.id)}
                     aria-pressed={isActive}
-                    className={`-mx-2 -my-3 inline-flex min-h-11 items-center justify-center px-2 py-3 text-sm font-medium transition-colors ${
+                    className={`${viewDay === null ? 'pointer-events-auto' : 'pointer-events-none'} -mx-2 -my-3 inline-flex min-h-11 items-center justify-center px-2 py-3 text-sm font-medium transition-colors ${
                       isActive ? 'text-[#CEA472]' : 'text-[#FFFFFF]/80 hover:text-[#CEA472]'
                     }`}
                   >
@@ -316,7 +318,7 @@ export function TripPageClient({ trip, initialSettings }: TripPageClientProps) {
                 type="button"
                 onClick={openSettings}
                 aria-label="行程设置"
-                className="-my-1.5 inline-flex h-11 w-11 items-center justify-center text-white/50 transition-colors hover:text-[#CEA472]"
+                className={`${viewDay === null ? 'pointer-events-auto' : 'pointer-events-none'} -my-1.5 inline-flex h-11 w-11 items-center justify-center text-white/50 transition-colors hover:text-[#CEA472]`}
               >
                 <Settings className="h-4 w-4" />
               </button>
@@ -849,7 +851,7 @@ function OverviewBackground({
             src={src}
             alt=""
             aria-hidden="true"
-            className={`absolute left-0 top-1/2 w-full -translate-y-1/2 transition-opacity duration-1000 ease-out ${
+            className={`pointer-events-none absolute left-0 top-[calc(50%-50px)] w-full -translate-y-1/2 transition-opacity duration-1000 ease-out ${
               i === activeDay ? 'opacity-100' : 'opacity-0'
             }`}
             style={{
@@ -861,9 +863,11 @@ function OverviewBackground({
           />
         );
       })}
-      {/* 蒙版：顶部压暗让导航清晰，底部压暗让文字可读 */}
+      {/* 蒙版：顶部压暗让导航清晰，底部压暗让文字可读（与视频页一致） */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
       <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/20" />
+      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0a0a0f] via-[#0a0a0f]/80 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/70 to-transparent" />
     </div>
   );
 }
@@ -880,6 +884,7 @@ function OverviewContent({
   onOpenDay: (index: number) => void;
   enabled: boolean;
 }) {
+
   const fallback = trip.cover ? tripImageUrl(trip.cover) : '';
   const items: CarouselItem[] = trip.days.map(day => ({
     image: day.cover || (day.photos && day.photos[0]) || fallback,
@@ -898,9 +903,9 @@ function OverviewContent({
 
   return (
     <>
-      {/* 底部：左侧留给固定标题 + 右侧 Day 轮播 */}
+      {/* 底部：左侧固定标题 + 右侧 Day 轮播；手机端卡片贴底，标题固定在上方 */}
       <div className="absolute inset-x-0 bottom-0 z-10">
-        <div className="mx-auto max-w-7xl px-5 pb-52 md:px-6 md:pb-14">
+        <div className="mx-auto max-w-7xl px-5 pb-10 md:px-6 md:pb-14">
           <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             {/* 左下角标题由页面固定层渲染，这里只占位 */}
             <div className="hidden md:block md:w-[34%] md:flex-shrink-0" aria-hidden="true" />
@@ -966,7 +971,7 @@ function TripDayView({
       {/* 背景：当前轮播照片横向铺满，上下留黑并羽化（与视频页一致） */}
       {prevPhoto && (
         <div
-          className="absolute left-0 top-1/2 w-full -translate-y-1/2 overflow-hidden"
+          className="pointer-events-none absolute left-0 top-[calc(50%-50px)] w-full -translate-y-1/2 overflow-hidden"
           style={{
             maskImage:
               'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
@@ -979,7 +984,7 @@ function TripDayView({
       )}
       {currentPhoto && (
         <div
-          className="absolute left-0 top-1/2 w-full -translate-y-1/2 overflow-hidden"
+          className="pointer-events-none absolute left-0 top-[calc(50%-50px)] w-full -translate-y-1/2 overflow-hidden"
           style={{
             maskImage:
               'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
@@ -999,6 +1004,8 @@ function TripDayView({
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
       <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/20" />
+      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0a0a0f] via-[#0a0a0f]/80 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/70 to-transparent" />
 
       {/* 顶部：返回 */}
       <div className="absolute inset-x-0 top-16 z-30 md:top-20">
@@ -1018,8 +1025,11 @@ function TripDayView({
       <div className="absolute inset-x-0 bottom-0 z-20">
         <div className="mx-auto max-w-7xl px-5 pb-10 md:px-6 md:pb-14">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            {/* 左下角 Day 信息（与总览标题/日期样式保持一致） */}
-            <div className="md:w-[34%] md:flex-shrink-0">
+            {/* Day 信息：手机端与总览标题使用同一固定位置规则，桌面端保持原布局 */}
+            <div
+              className="pointer-events-none absolute inset-x-0 z-40 px-5 md:pointer-events-auto md:static md:z-auto md:w-[34%] md:flex-shrink-0 md:px-0"
+              style={{ bottom: 'calc(clamp(86px, 23vw, 115px) * 1.7 + 84px)' }}
+            >
               <div
                 className="mb-4 whitespace-nowrap text-4xl font-black leading-[0.95] tracking-tight text-white md:text-5xl lg:text-6xl xl:text-7xl"
                 style={{ fontFamily: "'Playfair Display', 'Times New Roman', serif" }}
@@ -1104,9 +1114,9 @@ function TripVideoView() {
       <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0a0a0f] via-[#0a0a0f]/80 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/70 to-transparent" />
 
-      {/* 底部：左侧留给固定标题 + 右侧视频帧轮播 */}
+      {/* 底部：左侧留给固定标题 + 右侧视频帧轮播；手机端卡片贴底 */}
       <div className="absolute inset-x-0 bottom-0 z-20">
-        <div className="mx-auto max-w-7xl px-5 pb-52 md:px-6 md:pb-14">
+        <div className="mx-auto max-w-7xl px-5 pb-10 md:px-6 md:pb-14">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             {/* 左下角标题由页面固定层渲染，这里只占位 */}
             <div className="hidden md:block md:w-[34%] md:flex-shrink-0" aria-hidden="true" />
