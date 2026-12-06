@@ -25,7 +25,12 @@ services:
       retries: 3
       start_period: 90s
     # 只读根文件系统（除了明确可写的挂载点）
-    read_only: false
+    read_only: true
+    # 运行时需要可写的临时目录；全部禁执行，防止落盘二进制被直接运行
+    tmpfs:
+      - /tmp:noexec,nosuid,size=64m
+      - /var/tmp:noexec,nosuid,size=64m
+      - /app/.next/cache:noexec,nosuid,size=256m
     security_opt:
       - no-new-privileges:true
     cap_drop:

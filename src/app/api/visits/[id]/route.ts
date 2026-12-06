@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseClient } from '@/storage/database/supabase-client';
+import { checkAdminPassword } from '@/lib/auth';
 
 // PUT - 更新访问记录
 export async function PUT(
@@ -8,9 +9,17 @@ export async function PUT(
 ) {
   try {
     const body = await request.json();
-    const { visit } = body;
+    const { visit, password } = body;
     const { id: idStr } = await params;
     const id = parseInt(idStr);
+
+    const auth = checkAdminPassword(password ?? request.headers.get('x-admin-password'));
+    if (!auth.ok) {
+      return NextResponse.json(
+        { success: false, error: auth.message },
+        { status: auth.status }
+      );
+    }
 
     if (!visit) {
       return NextResponse.json(
@@ -75,6 +84,16 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = checkAdminPassword(
+      request.nextUrl.searchParams.get('password') ?? request.headers.get('x-admin-password')
+    );
+    if (!auth.ok) {
+      return NextResponse.json(
+        { success: false, error: auth.message },
+        { status: auth.status }
+      );
+    }
+
     const { id: idStr } = await params;
     const id = parseInt(idStr);
 

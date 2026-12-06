@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseClient } from '@/storage/database/supabase-client';
+import { checkAdminPassword } from '@/lib/auth';
 
 // 访问记录数据类型
 export interface Visit {
@@ -104,7 +105,15 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { visit } = body;
+    const { visit, password } = body;
+
+    const auth = checkAdminPassword(password ?? request.headers.get('x-admin-password'));
+    if (!auth.ok) {
+      return NextResponse.json(
+        { success: false, error: auth.message },
+        { status: auth.status }
+      );
+    }
 
     if (!visit) {
       return NextResponse.json(

@@ -1,56 +1,66 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseClient } from '@/storage/database/supabase-client';
+import { checkAdminPassword } from '@/lib/auth';
 
-// 测试 Supabase Storage 配置
-export async function GET() {
-  const supabaseUrl = process.env.COZE_SUPABASE_URL || '';
-  const supabaseKey = process.env.COZE_SUPABASE_ANON_KEY || '';
-  
+// 诊断 Supabase Storage 配置。
+// 安全要求：仅管理员可访问，且响应中不得回显任何 URL/Key（哪怕是前缀）。
+export async function GET(request: NextRequest) {
+  const auth = checkAdminPassword(
+    request.nextUrl.searchParams.get('password') ?? request.headers.get('x-admin-password')
+  );
+  if (!auth.ok) {
+    return NextResponse.json(
+      { success: false, error: auth.message },
+      { status: auth.status }
+    );
+  }
+
+  const hasUrl = Boolean(process.env.COZE_SUPABASE_URL);
+  const hasKey = Boolean(process.env.COZE_SUPABASE_ANON_KEY);
   const config = {
-    supabaseUrl: supabaseUrl ? `${supabaseUrl.substring(0, 30)}...` : '(not set)',
-    supabaseKey: supabaseKey ? `${supabaseKey.substring(0, 10)}***` : '(not set)',
+    supabaseUrlConfigured: hasUrl,
+    supabaseKeyConfigured: hasKey,
   };
-  
+
   console.log('[Storage Test] Checking Supabase Storage config');
-  console.log('  - supabaseUrl:', config.supabaseUrl);
-  console.log('  - supabaseKey:', config.supabaseKey);
-  
-  // 检查配置是否完整
-  if (!supabaseUrl) {
+
+  if (!hasUrl) {
     return NextResponse.json({
       success: false,
       error: 'COZE_SUPABASE_URL 未配置',
       help: '请在 .env 文件中配置 Supabase 项目 URL',
+      config,
     });
   }
-  
-  if (!supabaseKey) {
+
+  if (!hasKey) {
     return NextResponse.json({
       success: false,
       error: 'COZE_SUPABASE_ANON_KEY 未配置',
       help: '请在 .env 文件中配置 Supabase anon key',
+      config,
     });
   }
-  
+
   // 测试 Storage 连接
   try {
     const client = getSupabaseClient();
-    
+
     // 尝试列出 photos bucket 中的文件
     const { data, error } = await client.storage
       .from('photos')
       .list('', { limit: 5 });
-    
+
     if (error) {
       console.error('[Storage Test] Error:', error);
-      
+
       let suggestion = '';
       let action = '';
-      
+
       if (error.message.includes('Bucket not found') || error.message.includes('not found')) {
         suggestion = 'Storage bucket "photos" 不存在';
         action = `请在 Supabase 控制台创建 Storage bucket：
-        
+
 1. 登录 Supabase Dashboard
 2. 进入 Storage 页面
 3. 点击 "New bucket"
@@ -70,7 +80,7 @@ CREATE POLICY "Public Insert" ON storage.objects
         suggestion = error.message;
         action = '请检查 Supabase 配置';
       }
-      
+
       return NextResponse.json({
         success: false,
         error: 'Storage 连接失败',
@@ -83,9 +93,9 @@ CREATE POLICY "Public Insert" ON storage.objects
         config,
       }, { status: 500 });
     }
-    
+
     console.log('[Storage Test] Success! Found', data?.length || 0, 'files');
-    
+
     return NextResponse.json({
       success: true,
       message: 'Supabase Storage 连接成功！',
@@ -96,7 +106,7 @@ CREATE POLICY "Public Insert" ON storage.objects
     });
   } catch (error) {
     console.error('[Storage Test] Unexpected error:', error);
-    
+
     return NextResponse.json({
       success: false,
       error: '连接失败',

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseClient } from '@/storage/database/supabase-client';
+import { checkAdminPassword } from '@/lib/auth';
 
 // 中国省市区数据
 const REGIONS_DATA = [
@@ -539,6 +540,16 @@ const CITIES_DATA: Record<string, { name: string; orderNum: number }[]> = {
 // POST - 初始化地区数据
 export async function POST(request: NextRequest) {
   try {
+    const auth = checkAdminPassword(
+      request.nextUrl.searchParams.get('password') ?? request.headers.get('x-admin-password')
+    );
+    if (!auth.ok) {
+      return NextResponse.json(
+        { success: false, error: auth.message },
+        { status: auth.status }
+      );
+    }
+
     const client = getSupabaseClient();
 
     // 获取查询参数
