@@ -18,6 +18,23 @@ export interface TripGpsDay {
   points: TripGpsPoint[];
 }
 
+export interface TripTrackLine {
+  type: 'LineString';
+  coordinates: Array<[number, number] | [number, number, number]>;
+}
+
+export interface TripTrackFeature {
+  type: 'Feature';
+  properties?: Record<string, unknown>;
+  geometry: TripTrackLine;
+}
+
+export interface TripTrackData {
+  type: 'FeatureCollection';
+  name?: string;
+  features: TripTrackFeature[];
+}
+
 export interface TripGpsData {
   trip: string;
   generatedAt?: string;

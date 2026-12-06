@@ -6,7 +6,7 @@ import dynamic from 'next/dynamic';
 import { ArrowLeft, Check, Loader2, Settings, Volume2, VolumeX } from 'lucide-react';
 import type { TripData } from '@/lib/trips';
 import { applyTripSettings, tripImageUrl, type TripSettings } from '@/lib/trip-settings';
-import type { TripGpsData } from '@/lib/trip-gps';
+import type { TripGpsData, TripTrackData } from '@/lib/trip-gps';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,6 +21,7 @@ interface TripPageClientProps {
   trip: TripData;
   initialSettings?: TripSettings;
   gps?: TripGpsData | null;
+  track?: TripTrackData | null;
 }
 
 const TripActivitiesMap = dynamic(
@@ -99,13 +100,15 @@ function buildTrip(trip: TripData, settings: TripSettings): TripData {
   };
 }
 
-export function TripPageClient({ trip, initialSettings, gps }: TripPageClientProps) {
+export function TripPageClient({ trip, initialSettings, gps, track }: TripPageClientProps) {
   // 内容切换：照片 / 视频 / 活动
   const [tab, setTab] = useState<TripTab>('photos');
   // 视频层首次进入后再挂载，避免首屏就开始拉取视频流
   const [videoMounted, setVideoMounted] = useState(false);
   // 总览当前高亮/轮播到的 Day
   const [activeDay, setActiveDay] = useState(0);
+  // 活动页悬停预览的 Day（null = 使用 activeDay）
+  const [previewDay, setPreviewDay] = useState<number | null>(null);
   // 当前打开的日期视图（null = 总览）
   const [viewDay, setViewDay] = useState<number | null>(null);
   // 日期视图里保留当前（或最后一次）展示的 Day，保证退场动画期间内容不消失
@@ -122,6 +125,25 @@ export function TripPageClient({ trip, initialSettings, gps }: TripPageClientPro
   // 手机端标题栏固定位置（不随轮播高度变化）
 
   const fullTrip = useMemo(() => buildTrip(trip, settings), [trip, settings]);
+
+  // 照片总览与活动页共用同一组 Day 卡片数据
+  const dayCarouselItems = useMemo<CarouselItem[]>(() => {
+    const fallback = fullTrip.cover ? tripImageUrl(fullTrip.cover) : '';
+    return fullTrip.days.map(day => ({
+      image: day.cover || (day.photos && day.photos[0]) || fallback,
+      ariaLabel: `查看 Day ${day.index} 点位`,
+      label: (
+        <>
+          <div className="text-[8px] uppercase tracking-wider text-[#CEA472] md:text-[10px]">
+            Day {String(day.index).padStart(2, '0')}
+          </div>
+          <div className="text-[8px] text-white/80 md:text-[10px]">
+            {day.date.slice(5, 10).replace('-', '.')}
+          </div>
+        </>
+      ),
+    }));
+  }, [fullTrip]);
 
   // 读取已保存的设置（公开数据）
   useEffect(() => {
@@ -189,8 +211,42 @@ export function TripPageClient({ trip, initialSettings, gps }: TripPageClientPro
   const changeTab = useCallback((next: TripTab) => {
     if (next === 'videos') setVideoMounted(true);
     if (next !== 'photos') setViewDay(null);
+    if (next !== 'activities') setPreviewDay(null);
     setTab(next);
   }, []);
+
+  // Day 轮播（照片总览 / 活动页共用同一个实例）
+  const handleDayHover = useCallback((index: number | null) => {
+    if (index == null) {
+      setPreviewDay(null);
+      return;
+    }
+    if (typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      setPreviewDay(index);
+    }
+  }, []);
+
+  const handleDayCarouselOrigin = useCallback((index: number) => {
+    if (tab !== 'activities') return;
+    setPreviewDay(null);
+    setActiveDay(index);
+  }, [tab]);
+
+  const handleDayCarouselActivate = useCallback((index: number) => {
+    if (tab === 'activities') {
+      setPreviewDay(null);
+      setActiveDay(index);
+      return;
+    }
+    openDay(index);
+  }, [tab, openDay]);
+
+  const handleMapSelectDay = useCallback((day: number) => {
+    setPreviewDay(null);
+    setActiveDay(day - 1);
+  }, []);
+
+  const showDayCarousel = tab === 'activities' || (tab === 'photos' && viewDay === null);
 
   return (
     <div className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden text-white">
@@ -202,20 +258,6 @@ export function TripPageClient({ trip, initialSettings, gps }: TripPageClientPro
       >
         {/* 总览全屏背景（跟随当前 Day 切换） */}
         <OverviewBackground trip={fullTrip} activeDay={activeDay} hidden={viewDay !== null} />
-
-        {/* 总览层 */}
-        <div
-          className={`absolute inset-0 transition-all duration-700 ease-out ${
-            viewDay === null ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-6 pointer-events-none'
-          }`}
-        >
-          <OverviewContent
-            trip={fullTrip}
-            onActiveDayChange={setActiveDay}
-            onOpenDay={openDay}
-            enabled={viewDay === null && tab === 'photos'}
-          />
-        </div>
 
         {/* 日期详情层 */}
         <div
@@ -244,7 +286,7 @@ export function TripPageClient({ trip, initialSettings, gps }: TripPageClientPro
         {videoMounted && tab === 'videos' && <TripVideoView />}
       </div>
 
-      {/* 活动层：真实 OSM 瓦片地图 + 与照片页一致的 Day 轮播 */}
+      {/* 活动层：真实 OSM 瓦片地图；Day 轮播由页面级共享实例渲染 */}
       <div
         className={`absolute inset-0 bg-[#0a0a0f] transition-all duration-700 ease-out ${
           tab === 'activities' ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
@@ -252,12 +294,38 @@ export function TripPageClient({ trip, initialSettings, gps }: TripPageClientPro
       >
         {tab === 'activities' && (
           <TripActivitiesView
-            trip={fullTrip}
             gps={gps}
-            activeDay={activeDay}
-            onActiveDayChange={setActiveDay}
+            track={track}
+            activeDay={previewDay ?? activeDay}
+            onSelectDay={handleMapSelectDay}
           />
         )}
+      </div>
+
+      {/* 照片总览 / 活动页共用同一个 Day 轮播实例，切换视图不重新挂载/请求封面 */}
+      <div
+        className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 transition-all duration-700 ease-out ${
+          showDayCarousel ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+        }`}
+      >
+        <div className="mx-auto max-w-7xl px-5 pb-10 md:px-6 md:pb-14">
+          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+            <div className="hidden md:block md:w-[34%] md:flex-shrink-0" aria-hidden="true" />
+            <div
+              className={`${showDayCarousel ? 'pointer-events-auto' : 'pointer-events-none'} w-full md:w-[62%] md:flex-shrink-0`}
+            >
+              <TripCarousel
+                items={dayCarouselItems}
+                onActiveChange={tab === 'activities' ? undefined : setActiveDay}
+                onHoverChange={tab === 'activities' ? handleDayHover : undefined}
+                onOriginChange={tab === 'activities' ? handleDayCarouselOrigin : undefined}
+                onActivate={handleDayCarouselActivate}
+                focusIndex={tab === 'activities' ? activeDay : undefined}
+                enabled={showDayCarousel}
+              />
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* 固定顶部返回：与标题一样跨标签保持同一个 DOM */}
@@ -678,6 +746,7 @@ interface CarouselItem {
 function TripCarousel({
   items,
   onActiveChange,
+  onHoverChange,
   onOriginChange,
   onActivate,
   enabled = true,
@@ -686,6 +755,7 @@ function TripCarousel({
 }: {
   items: CarouselItem[];
   onActiveChange?: (index: number) => void;
+  onHoverChange?: (index: number | null) => void;
   onOriginChange?: (index: number) => void;
   onActivate?: (index: number) => void;
   enabled?: boolean;
@@ -698,6 +768,13 @@ function TripCarousel({
   // hovered：鼠标悬停的可见卡片（只切换高亮/背景/圆点，不改变卡片排布）
   const [hovered, setHovered] = useState<{ slot: number; itemIndex: number } | null>(null);
   const [paused, setPaused] = useState(false);
+  // 手动操作计数：点击/翻页/地图选日后重置自动轮播倒计时，避免刚操作完就被抢走
+  const [autoReset, setAutoReset] = useState(0);
+  // 仅精细指针（桌面）使用悬停暂停/预览；触摸端只走点击
+  const [canHover, setCanHover] = useState(true);
+  // 记录最后一次真实指针位置：卡片因轮播位移到光标下时，浏览器会补发 mouseenter，
+  // 坐标未变说明不是用户移动，忽略之，避免点击后地图被“假悬停”切走
+  const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
   // 可见槽位：桌面 5 张，移动端 3 张
   const [visibleCount, setVisibleCount] = useState(MAX_VISIBLE_SLOTS);
   // 默认高亮最左侧，悬停时临时切到悬停项
@@ -714,6 +791,14 @@ function TripCarousel({
     return () => mq.removeEventListener('change', update);
   }, []);
 
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const update = () => setCanHover(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
   // 最左侧卡片同步给父级（全屏背景跟随）
   useEffect(() => {
     onActiveChange?.(activeIndex);
@@ -724,30 +809,39 @@ function TripCarousel({
     onOriginChange?.(((origin % total) + total) % total);
   }, [origin, total, onOriginChange]);
 
-  // 外部指定高亮 Day（地图点位/图例）时，让轮播同步跳转
+  // 外部指定高亮 Day（地图点位/图例）时，让轮播同步跳转。
+  // 取与当前 origin 最接近的等价位置，避免 origin 取模回绕造成卡片 key 变化/重新挂载
   useEffect(() => {
-    if (focusIndex == null) return;
-    setOrigin(focusIndex);
-  }, [focusIndex]);
+    if (focusIndex == null || total <= 0) return;
+    setOrigin(o => {
+      const next = focusIndex + total * Math.round((o - focusIndex) / total);
+      return next === o ? o : next;
+    });
+    setAutoReset(n => n + 1);
+  }, [focusIndex, total]);
 
   // 轮播停用（切换到另一视图）时清空悬停/暂停状态
   useEffect(() => {
     if (!enabled) {
       setHovered(null);
       setPaused(false);
+      onHoverChange?.(null);
     }
-  }, [enabled]);
+  }, [enabled, onHoverChange]);
 
-  // 自动播放：悬停时暂停，每次整组向左滑动一格，高亮始终停在最左侧
+  // 自动播放：悬停时暂停，每次整组向左滑动一格，高亮始终停在最左侧。
+  // 手动操作（autoReset）后重新开始计时，避免操作完立刻被自动轮播抢走
   useEffect(() => {
     if (!enabled || !autoPlay || paused || total <= 1) return;
     const timer = window.setTimeout(() => setOrigin(o => o + 1), CAROUSEL_INTERVAL);
     return () => window.clearTimeout(timer);
-  }, [enabled, autoPlay, paused, total, origin]);
+  }, [enabled, autoPlay, paused, total, origin, autoReset]);
 
   // 翻页：整组滑动一格，可无限前进/后退
   const step = (direction: number) => {
     setHovered(null);
+    onHoverChange?.(null);
+    setAutoReset(n => n + 1);
     setOrigin(o => o + direction);
   };
 
@@ -757,10 +851,16 @@ function TripCarousel({
   return (
     <div
       className="relative w-full"
-      onMouseEnter={() => setPaused(true)}
+      onMouseMove={event => {
+        lastPointerRef.current = { x: event.clientX, y: event.clientY };
+      }}
+      onMouseEnter={() => {
+        if (canHover) setPaused(true);
+      }}
       onMouseLeave={() => {
-        setPaused(false);
+        if (canHover) setPaused(false);
         setHovered(null);
+        onHoverChange?.(null);
       }}
     >
       <div
@@ -784,9 +884,21 @@ function TripCarousel({
             <button
               key={virtualIndex}
               type="button"
-              onClick={() => onActivate?.(itemIndex)}
-              onMouseEnter={() => setHovered({ slot, itemIndex })}
-              onMouseLeave={() => setHovered(prev => (prev?.slot === slot ? null : prev))}
+              onClick={() => {
+                setHovered(null);
+                onHoverChange?.(null);
+                setAutoReset(n => n + 1);
+                onActivate?.(itemIndex);
+              }}
+              onMouseEnter={event => {
+                if (!canHover) return;
+                const last = lastPointerRef.current;
+                // 指针坐标未变化：轮播位移后浏览器补发的 enter，不是用户悬停
+                if (last && last.x === event.clientX && last.y === event.clientY) return;
+                lastPointerRef.current = { x: event.clientX, y: event.clientY };
+                setHovered({ slot, itemIndex });
+                onHoverChange?.(itemIndex);
+              }}
               aria-label={item.ariaLabel}
               className="absolute bottom-0 left-1/2 origin-bottom overflow-hidden transition-all duration-500 ease-out"
               style={{
@@ -902,122 +1014,73 @@ function OverviewBackground({
   );
 }
 
-// ===================== 总览内容 =====================
-function OverviewContent({
-  trip,
-  onActiveDayChange,
-  onOpenDay,
-  enabled,
-}: {
-  trip: TripData;
-  onActiveDayChange: (index: number) => void;
-  onOpenDay: (index: number) => void;
-  enabled: boolean;
-}) {
-
-  const fallback = trip.cover ? tripImageUrl(trip.cover) : '';
-  const items: CarouselItem[] = trip.days.map(day => ({
-    image: day.cover || (day.photos && day.photos[0]) || fallback,
-    ariaLabel: `查看 Day ${day.index}`,
-    label: (
-      <>
-        <div className="text-[8px] uppercase tracking-wider text-[#CEA472] md:text-[10px]">
-          Day {String(day.index).padStart(2, '0')}
-        </div>
-        <div className="text-[8px] text-white/80 md:text-[10px]">
-          {day.date.slice(5, 10).replace('-', '.')}
-        </div>
-      </>
-    ),
-  }));
-
-  return (
-    <>
-      {/* 底部：左侧固定标题 + 右侧 Day 轮播；手机端卡片贴底，标题固定在上方 */}
-      <div className="absolute inset-x-0 bottom-0 z-10">
-        <div className="mx-auto max-w-7xl px-5 pb-10 md:px-6 md:pb-14">
-          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-            {/* 左下角标题由页面固定层渲染，这里只占位 */}
-            <div className="hidden md:block md:w-[34%] md:flex-shrink-0" aria-hidden="true" />
-
-            {/* 右侧：Day 轮播（与 DayN 视图共用同一组件） */}
-            <div className="w-full md:w-[62%] md:flex-shrink-0">
-              <TripCarousel
-                items={items}
-                onActiveChange={onActiveDayChange}
-                onActivate={onOpenDay}
-                enabled={enabled}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </>
-  );
-}
-
 // ===================== 活动（真实瓦片地图） =====================
 function TripActivitiesView({
-  trip,
   gps,
+  track,
   activeDay,
-  onActiveDayChange,
+  onSelectDay,
 }: {
-  trip: TripData;
   gps?: TripGpsData | null;
+  track?: TripTrackData | null;
   activeDay: number;
-  onActiveDayChange: (index: number) => void;
+  onSelectDay: (day: number) => void;
 }) {
-  const fallback = trip.cover ? tripImageUrl(trip.cover) : '';
-  const items: CarouselItem[] = trip.days.map(day => ({
-    image: day.cover || (day.photos && day.photos[0]) || fallback,
-    ariaLabel: `查看 Day ${day.index} 点位`,
-    label: (
-      <>
-        <div className="text-[8px] uppercase tracking-wider text-[#CEA472] md:text-[10px]">
-          Day {String(day.index).padStart(2, '0')}
-        </div>
-        <div className="text-[8px] text-white/80 md:text-[10px]">
-          {day.date.slice(5, 10).replace('-', '.')}
-        </div>
-      </>
-    ),
-  }));
-  const points = useMemo(
-    () => (gps?.days ?? []).flatMap(day => day.points.map(point => ({ ...point, day: day.index }))),
-    [gps],
-  );
+  const points = useMemo(() => {
+    // 活动页按天移除指定描点；照片页数据不动
+    // Day3: 063/064/065（064/065 为按拍摄时间排序的最后两条）
+    // Day5: 098（市区远点），移除后取景可聚焦徒步轨迹
+    const dropByDay: Record<number, Set<string>> = {
+      3: new Set(['063.webp', '064.webp', '065.webp']),
+      5: new Set(['098.webp']),
+    };
+    return (gps?.days ?? []).flatMap(day => {
+      const dropped = dropByDay[day.index];
+      const dayPoints = dropped
+        ? day.points.filter(point => !dropped.has(point.photo.split('/').pop() ?? ''))
+        : day.points;
+      return dayPoints.map(point => ({ ...point, day: day.index }));
+    });
+  }, [gps]);
 
   return (
     <div className="absolute inset-0 overflow-hidden">
       <TripActivitiesMap
         points={points}
+        track={activeDay === 4 ? track : null}
         activeDay={activeDay + 1}
-        onSelectDay={day => onActiveDayChange(day - 1)}
+        onSelectDay={onSelectDay}
       />
 
-      {/* 可读性压暗：地图本身不接收指针事件，标题/轮播在其上 */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/55 to-transparent" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0a0a0f]/45 via-transparent to-transparent" />
-
-      {/* Day 轮播：与总览完全一致的位置规则 */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10">
-        <div className="mx-auto max-w-7xl px-5 pb-10 md:px-6 md:pb-14">
-          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-            <div className="hidden md:block md:w-[34%] md:flex-shrink-0" aria-hidden="true" />
-            <div className="pointer-events-auto w-full md:w-[62%] md:flex-shrink-0">
-              <TripCarousel
-                items={items}
-                onOriginChange={onActiveDayChange}
-                onActivate={onActiveDayChange}
-                focusIndex={activeDay}
-                enabled
-                autoPlay={false}
-              />
+      {/* Day 5 徒步说明：纯文字，与左下标题栏同一栅格左对齐，仅带轨迹的当天显示 */}
+      {activeDay === 4 && track && (
+        <div className="pointer-events-none absolute inset-x-0 top-28 z-10">
+          <div className="mx-auto max-w-7xl px-5 md:px-6">
+            <div
+              className="w-full md:w-[34%]"
+              style={{ textShadow: '0 1px 3px rgba(0,0,0,0.95), 0 0 20px rgba(0,0,0,0.65)' }}
+            >
+              <div className="text-sm uppercase tracking-[0.22em] text-[#CEA472]">徒步</div>
+              <div className="mt-1 text-xl font-semibold leading-snug text-white md:text-[22px]">
+                麦理浩径一二段精华
+              </div>
+              <div className="mt-2.5 flex items-center gap-2.5 text-sm text-white/80">
+                <span className="inline-flex items-baseline gap-1 whitespace-nowrap">
+                  <span className="text-white/70">里程</span>
+                  <span className="font-semibold tabular-nums text-white">10.65</span>
+                  <span className="text-white/75">Km</span>
+                </span>
+                <span className="h-3.5 w-px flex-none bg-white/25" aria-hidden="true" />
+                <span className="inline-flex items-baseline gap-1 whitespace-nowrap">
+                  <span className="text-white/70">爬升</span>
+                  <span className="font-semibold tabular-nums text-white">713</span>
+                  <span className="text-white/75">m</span>
+                </span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

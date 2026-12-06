@@ -1,0 +1,1208 @@
+{
+  "trip": "202610CSHK",
+  "generatedAt": "2026-12-06T16:27:51",
+  "sourceDir": "/Volumes/Raid0 8T/Photo/2026/2026-10 广东香港",
+  "mapping": {
+    "method": "manifest target→raw source + same-number webp; verified by dHash",
+    "manifest": "/Volumes/Raid0 8T/Photo/2026/_export_manifest.csv",
+    "dhash": "114/114 same-number, avg Hamming 0.7/64, max 5"
+  },
+  "stats": {
+    "totalPhotos": 114,
+    "withGps": 114,
+    "gpsRatio": 1.0,
+    "gpsSource": {
+      "xmp": 85,
+      "embedded": 29
+    },
+    "byDay": [
+      {
+        "day": 1,
+        "date": "2026-10-02",
+        "count": 17,
+        "bbox": [
+          116.664797,
+          23.322718,
+          116.715918,
+          23.355189
+        ]
+      },
+      {
+        "day": 2,
+        "date": "2026-10-03",
+        "count": 32,
+        "bbox": [
+          116.645439,
+          23.397609,
+          117.141401,
+          23.665139
+        ]
+      },
+      {
+        "day": 3,
+        "date": "2026-10-04",
+        "count": 16,
+        "bbox": [
+          114.054206,
+          22.544375,
+          116.660817,
+          23.664055
+        ]
+      },
+      {
+        "day": 4,
+        "date": "2026-10-05",
+        "count": 32,
+        "bbox": [
+          114.048425,
+          22.271813,
+          114.18044,
+          22.540119
+        ]
+      },
+      {
+        "day": 5,
+        "date": "2026-10-06",
+        "count": 17,
+        "bbox": [
+          114.167336,
+          22.314864,
+          114.380949,
+          22.388892
+        ]
+      }
+    ],
+    "outliers": [
+      {
+        "day": 2,
+        "km": 46.6,
+        "from": "trips/guangdong-hk/043.webp",
+        "to": "trips/guangdong-hk/044.webp",
+        "fromTime": "2026-10-03T15:56:52",
+        "toTime": "2026-10-03T21:12:49"
+      },
+      {
+        "day": 3,
+        "km": 212.2,
+        "from": "trips/guangdong-hk/062.webp",
+        "to": "trips/guangdong-hk/063.webp",
+        "fromTime": "2026-10-04T11:36:12",
+        "toTime": "2026-10-04T16:43:02"
+      },
+      {
+        "day": 3,
+        "km": 82.0,
+        "from": "trips/guangdong-hk/063.webp",
+        "to": "trips/guangdong-hk/064.webp",
+        "fromTime": "2026-10-04T16:43:02",
+        "toTime": "2026-10-04T19:32:39"
+      },
+      {
+        "day": 4,
+        "km": 28.4,
+        "from": "trips/guangdong-hk/067.webp",
+        "to": "trips/guangdong-hk/068.webp",
+        "fromTime": "2026-10-05T09:42:12",
+        "toTime": "2026-10-05T12:21:35"
+      }
+    ]
+  },
+  "days": [
+    {
+      "index": 1,
+      "date": "2026-10-02",
+      "count": 17,
+      "gpsCount": 17,
+      "bbox": [
+        116.664797,
+        23.322718,
+        116.715918,
+        23.355189
+      ],
+      "points": [
+        {
+          "photo": "trips/guangdong-hk/001.webp",
+          "file": "广东香港-001.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07894.ARW",
+          "time": "2026-10-02T10:21:27",
+          "lat": 23.352837,
+          "lng": 116.674529,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/002.webp",
+          "file": "广东香港-002.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07897.ARW",
+          "time": "2026-10-02T10:47:24",
+          "lat": 23.352334,
+          "lng": 116.673606,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/003.webp",
+          "file": "广东香港-003.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07902.ARW",
+          "time": "2026-10-02T10:58:02",
+          "lat": 23.35058,
+          "lng": 116.671499,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/004.webp",
+          "file": "广东香港-004.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07906.ARW",
+          "time": "2026-10-02T11:02:26",
+          "lat": 23.353334,
+          "lng": 116.674094,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/005.webp",
+          "file": "广东香港-005.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07916.ARW",
+          "time": "2026-10-02T11:25:00",
+          "lat": 23.353334,
+          "lng": 116.674094,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/006.webp",
+          "file": "广东香港-006.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07922.ARW",
+          "time": "2026-10-02T11:36:58",
+          "lat": 23.355189,
+          "lng": 116.673904,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/007.webp",
+          "file": "广东香港-007.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07927.ARW",
+          "time": "2026-10-02T11:56:37",
+          "lat": 23.355189,
+          "lng": 116.673904,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/008.webp",
+          "file": "广东香港-008.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07928.ARW",
+          "time": "2026-10-02T12:09:22",
+          "lat": 23.355189,
+          "lng": 116.673904,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/009.webp",
+          "file": "广东香港-009.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07929.ARW",
+          "time": "2026-10-02T12:09:48",
+          "lat": 23.355189,
+          "lng": 116.673904,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/010.webp",
+          "file": "广东香港-010.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07934.ARW",
+          "time": "2026-10-02T12:44:37",
+          "lat": 23.346794,
+          "lng": 116.664797,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/011.webp",
+          "file": "广东香港-011.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07939.ARW",
+          "time": "2026-10-02T12:45:50",
+          "lat": 23.346794,
+          "lng": 116.664797,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/012.webp",
+          "file": "广东香港-012.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/753.heic",
+          "time": "2026-10-02T15:28:03",
+          "lat": 23.322718,
+          "lng": 116.715918,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/013.webp",
+          "file": "广东香港-013.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07945-Pano.dng",
+          "time": "2026-10-02T15:28:15",
+          "lat": 23.322719,
+          "lng": 116.715918,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/014.webp",
+          "file": "广东香港-014.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07951.ARW",
+          "time": "2026-10-02T15:30:08",
+          "lat": 23.322719,
+          "lng": 116.715918,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/015.webp",
+          "file": "广东香港-015.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07955.ARW",
+          "time": "2026-10-02T16:07:44",
+          "lat": 23.33972,
+          "lng": 116.677173,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/016.webp",
+          "file": "广东香港-016.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07964.ARW",
+          "time": "2026-10-02T16:26:08",
+          "lat": 23.33972,
+          "lng": 116.677173,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/017.webp",
+          "file": "广东香港-017.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07966.ARW",
+          "time": "2026-10-02T16:26:19",
+          "lat": 23.33972,
+          "lng": 116.677173,
+          "gpsSource": "xmp"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "date": "2026-10-03",
+      "count": 32,
+      "gpsCount": 32,
+      "bbox": [
+        116.645439,
+        23.397609,
+        117.141401,
+        23.665139
+      ],
+      "points": [
+        {
+          "photo": "trips/guangdong-hk/018.webp",
+          "file": "广东香港-018.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07976.ARW",
+          "time": "2026-10-03T08:18:30",
+          "lat": 23.43718,
+          "lng": 116.865652,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/019.webp",
+          "file": "广东香港-019.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07981.ARW",
+          "time": "2026-10-03T08:30:11",
+          "lat": 23.431243,
+          "lng": 116.946571,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/020.webp",
+          "file": "广东香港-020.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07987.ARW",
+          "time": "2026-10-03T08:34:02",
+          "lat": 23.431243,
+          "lng": 116.946571,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/021.webp",
+          "file": "广东香港-021.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC07993.ARW",
+          "time": "2026-10-03T08:39:25",
+          "lat": 23.431243,
+          "lng": 116.946571,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/022.webp",
+          "file": "广东香港-022.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08002.ARW",
+          "time": "2026-10-03T08:55:15",
+          "lat": 23.431243,
+          "lng": 116.946571,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/023.webp",
+          "file": "广东香港-023.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08008.ARW",
+          "time": "2026-10-03T09:30:36",
+          "lat": 23.415869,
+          "lng": 116.974461,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/024.webp",
+          "file": "广东香港-024.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08010.ARW",
+          "time": "2026-10-03T09:31:57",
+          "lat": 23.415869,
+          "lng": 116.974461,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/025.webp",
+          "file": "广东香港-025.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08023.ARW",
+          "time": "2026-10-03T09:42:55",
+          "lat": 23.415869,
+          "lng": 116.974461,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/026.webp",
+          "file": "广东香港-026.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08033.ARW",
+          "time": "2026-10-03T09:46:27",
+          "lat": 23.415869,
+          "lng": 116.974461,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/027.webp",
+          "file": "广东香港-027.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08035.ARW",
+          "time": "2026-10-03T09:51:27",
+          "lat": 23.415869,
+          "lng": 116.974461,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/028.webp",
+          "file": "广东香港-028.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08038.ARW",
+          "time": "2026-10-03T10:18:19",
+          "lat": 23.417509,
+          "lng": 116.999877,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/029.webp",
+          "file": "广东香港-029.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08041.ARW",
+          "time": "2026-10-03T10:21:07",
+          "lat": 23.417509,
+          "lng": 116.999877,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/030.webp",
+          "file": "广东香港-030.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08046.ARW",
+          "time": "2026-10-03T10:29:30",
+          "lat": 23.417509,
+          "lng": 116.999877,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/031.webp",
+          "file": "广东香港-031.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08050.ARW",
+          "time": "2026-10-03T11:15:06",
+          "lat": 23.470937,
+          "lng": 117.060791,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/032.webp",
+          "file": "广东香港-032.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08053.ARW",
+          "time": "2026-10-03T11:18:13",
+          "lat": 23.470937,
+          "lng": 117.060791,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/033.webp",
+          "file": "广东香港-033.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08060.ARW",
+          "time": "2026-10-03T12:04:02",
+          "lat": 23.441546,
+          "lng": 117.137112,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/034.webp",
+          "file": "广东香港-034.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08062.ARW",
+          "time": "2026-10-03T12:08:50",
+          "lat": 23.441546,
+          "lng": 117.137112,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/035.webp",
+          "file": "广东香港-035.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08069.ARW",
+          "time": "2026-10-03T12:13:15",
+          "lat": 23.441546,
+          "lng": 117.137112,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/036.webp",
+          "file": "广东香港-036.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08075.ARW",
+          "time": "2026-10-03T14:18:01",
+          "lat": 23.401612,
+          "lng": 117.141401,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/037.webp",
+          "file": "广东香港-037.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/cbcc249f028ef2a5497954224e5a612f.jpg",
+          "time": "2026-10-03T14:33:12",
+          "lat": 23.397609,
+          "lng": 117.137437,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/038.webp",
+          "file": "广东香港-038.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08089.ARW",
+          "time": "2026-10-03T14:33:48",
+          "lat": 23.397609,
+          "lng": 117.137437,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/039.webp",
+          "file": "广东香港-039.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08096.ARW",
+          "time": "2026-10-03T14:45:33",
+          "lat": 23.397609,
+          "lng": 117.137437,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/040.webp",
+          "file": "广东香港-040.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08098.ARW",
+          "time": "2026-10-03T14:45:50",
+          "lat": 23.397609,
+          "lng": 117.137437,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/041.webp",
+          "file": "广东香港-041.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08104.ARW",
+          "time": "2026-10-03T15:46:45",
+          "lat": 23.415403,
+          "lng": 117.016583,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/042.webp",
+          "file": "广东香港-042.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08108.ARW",
+          "time": "2026-10-03T15:54:23",
+          "lat": 23.415403,
+          "lng": 117.016583,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/043.webp",
+          "file": "广东香港-043.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08109.ARW",
+          "time": "2026-10-03T15:56:52",
+          "lat": 23.415403,
+          "lng": 117.016583,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/044.webp",
+          "file": "广东香港-044.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7563.DNG",
+          "time": "2026-10-03T21:12:49",
+          "lat": 23.664228,
+          "lng": 116.648589,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/045.webp",
+          "file": "广东香港-045.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Pocket4P/DJI_20261003211446_0262_D.DNG",
+          "time": "2026-10-03T21:14:46",
+          "lat": 23.664228,
+          "lng": 116.648589,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/046.webp",
+          "file": "广东香港-046.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7576.DNG",
+          "time": "2026-10-03T21:30:05",
+          "lat": 23.664275,
+          "lng": 116.648628,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/047.webp",
+          "file": "广东香港-047.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7578.DNG",
+          "time": "2026-10-03T21:34:33",
+          "lat": 23.664214,
+          "lng": 116.648628,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/048.webp",
+          "file": "广东香港-048.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7583.DNG",
+          "time": "2026-10-03T21:43:49",
+          "lat": 23.664183,
+          "lng": 116.647789,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/049.webp",
+          "file": "广东香港-049.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7588.DNG",
+          "time": "2026-10-03T21:53:28",
+          "lat": 23.665139,
+          "lng": 116.645439,
+          "gpsSource": "embedded"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "date": "2026-10-04",
+      "count": 16,
+      "gpsCount": 16,
+      "bbox": [
+        114.054206,
+        22.544375,
+        116.660817,
+        23.664055
+      ],
+      "points": [
+        {
+          "photo": "trips/guangdong-hk/050.webp",
+          "file": "广东香港-050.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08110.ARW",
+          "time": "2026-10-04T09:52:04",
+          "lat": 23.662436,
+          "lng": 116.648898,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/051.webp",
+          "file": "广东香港-051.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08114.ARW",
+          "time": "2026-10-04T10:03:36",
+          "lat": 23.662436,
+          "lng": 116.648898,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/052.webp",
+          "file": "广东香港-052.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08116.ARW",
+          "time": "2026-10-04T10:04:13",
+          "lat": 23.662436,
+          "lng": 116.648898,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/053.webp",
+          "file": "广东香港-053.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08118.ARW",
+          "time": "2026-10-04T10:12:36",
+          "lat": 23.662436,
+          "lng": 116.648898,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/054.webp",
+          "file": "广东香港-054.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08125.ARW",
+          "time": "2026-10-04T10:19:06",
+          "lat": 23.662436,
+          "lng": 116.648898,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/055.webp",
+          "file": "广东香港-055.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08131.ARW",
+          "time": "2026-10-04T10:23:57",
+          "lat": 23.663211,
+          "lng": 116.650096,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/056.webp",
+          "file": "广东香港-056.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08132.ARW",
+          "time": "2026-10-04T10:24:02",
+          "lat": 23.663211,
+          "lng": 116.650096,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/057.webp",
+          "file": "广东香港-057.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08137.ARW",
+          "time": "2026-10-04T10:27:39",
+          "lat": 23.663211,
+          "lng": 116.650096,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/058.webp",
+          "file": "广东香港-058.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08139.ARW",
+          "time": "2026-10-04T10:33:17",
+          "lat": 23.662913,
+          "lng": 116.652785,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/059.webp",
+          "file": "广东香港-059.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08140.ARW",
+          "time": "2026-10-04T10:33:22",
+          "lat": 23.662913,
+          "lng": 116.652785,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/060.webp",
+          "file": "广东香港-060.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08142.ARW",
+          "time": "2026-10-04T10:34:06",
+          "lat": 23.662913,
+          "lng": 116.652785,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/061.webp",
+          "file": "广东香港-061.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08150.ARW",
+          "time": "2026-10-04T10:59:06",
+          "lat": 23.662913,
+          "lng": 116.652785,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/062.webp",
+          "file": "广东香港-062.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08156.ARW",
+          "time": "2026-10-04T11:36:12",
+          "lat": 23.664055,
+          "lng": 116.660817,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/063.webp",
+          "file": "广东香港-063.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7592.DNG",
+          "time": "2026-10-04T16:43:02",
+          "lat": 22.845283,
+          "lng": 114.784339,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/064.webp",
+          "file": "广东香港-064.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7594.DNG",
+          "time": "2026-10-04T19:32:39",
+          "lat": 22.5444,
+          "lng": 114.054206,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/065.webp",
+          "file": "广东香港-065.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7597.DNG",
+          "time": "2026-10-04T19:32:47",
+          "lat": 22.544375,
+          "lng": 114.054206,
+          "gpsSource": "embedded"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "date": "2026-10-05",
+      "count": 32,
+      "gpsCount": 32,
+      "bbox": [
+        114.048425,
+        22.271813,
+        114.18044,
+        22.540119
+      ],
+      "points": [
+        {
+          "photo": "trips/guangdong-hk/066.webp",
+          "file": "广东香港-066.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7610.DNG",
+          "time": "2026-10-05T09:27:58",
+          "lat": 22.540086,
+          "lng": 114.048636,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/067.webp",
+          "file": "广东香港-067.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7616.DNG",
+          "time": "2026-10-05T09:42:12",
+          "lat": 22.540119,
+          "lng": 114.048425,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/068.webp",
+          "file": "广东香港-068.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08157.ARW",
+          "time": "2026-10-05T12:21:35",
+          "lat": 22.31218,
+          "lng": 114.172218,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/069.webp",
+          "file": "广东香港-069.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08160.ARW",
+          "time": "2026-10-05T13:18:54",
+          "lat": 22.307164,
+          "lng": 114.175718,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/070.webp",
+          "file": "广东香港-070.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08162.ARW",
+          "time": "2026-10-05T13:22:46",
+          "lat": 22.306912,
+          "lng": 114.173701,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/071.webp",
+          "file": "广东香港-071.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08165.ARW",
+          "time": "2026-10-05T13:25:30",
+          "lat": 22.306912,
+          "lng": 114.173701,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/072.webp",
+          "file": "广东香港-072.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08171.ARW",
+          "time": "2026-10-05T14:24:57",
+          "lat": 22.29061,
+          "lng": 114.178967,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/073.webp",
+          "file": "广东香港-073.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08175.ARW",
+          "time": "2026-10-05T14:41:43",
+          "lat": 22.29061,
+          "lng": 114.178967,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/074.webp",
+          "file": "广东香港-074.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7626.DNG",
+          "time": "2026-10-05T15:13:50",
+          "lat": 22.294183,
+          "lng": 114.175203,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/075.webp",
+          "file": "广东香港-075.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08177-Pano.dng",
+          "time": "2026-10-05T15:13:54",
+          "lat": 22.294183,
+          "lng": 114.175203,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/076.webp",
+          "file": "广东香港-076.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08186.ARW",
+          "time": "2026-10-05T15:14:02",
+          "lat": 22.294183,
+          "lng": 114.175203,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/077.webp",
+          "file": "广东香港-077.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08189.ARW",
+          "time": "2026-10-05T15:15:49",
+          "lat": 22.294183,
+          "lng": 114.175203,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/078.webp",
+          "file": "广东香港-078.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08192.ARW",
+          "time": "2026-10-05T16:04:16",
+          "lat": 22.280153,
+          "lng": 114.18044,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/079.webp",
+          "file": "广东香港-079.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08194.ARW",
+          "time": "2026-10-05T16:36:17",
+          "lat": 22.277901,
+          "lng": 114.16619,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/080.webp",
+          "file": "广东香港-080.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08197.ARW",
+          "time": "2026-10-05T17:14:48",
+          "lat": 22.275068,
+          "lng": 114.16427,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/081.webp",
+          "file": "广东香港-081.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08199.ARW",
+          "time": "2026-10-05T17:26:29",
+          "lat": 22.271814,
+          "lng": 114.150689,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/082.webp",
+          "file": "广东香港-082.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08203.ARW",
+          "time": "2026-10-05T17:30:22",
+          "lat": 22.271814,
+          "lng": 114.150689,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/083.webp",
+          "file": "广东香港-083.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08207.ARW",
+          "time": "2026-10-05T17:30:57",
+          "lat": 22.271814,
+          "lng": 114.150689,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/084.webp",
+          "file": "广东香港-084.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08211-Pano.dng",
+          "time": "2026-10-05T17:31:50",
+          "lat": 22.271814,
+          "lng": 114.150689,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/085.webp",
+          "file": "广东香港-085.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7650.DNG",
+          "time": "2026-10-05T17:34:45",
+          "lat": 22.271814,
+          "lng": 114.150689,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/086.webp",
+          "file": "广东香港-086.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08225.ARW",
+          "time": "2026-10-05T17:38:47",
+          "lat": 22.271814,
+          "lng": 114.150689,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/087.webp",
+          "file": "广东香港-087.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08231.ARW",
+          "time": "2026-10-05T17:43:01",
+          "lat": 22.271814,
+          "lng": 114.150689,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/088.webp",
+          "file": "广东香港-088.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08234.ARW",
+          "time": "2026-10-05T17:50:38",
+          "lat": 22.271814,
+          "lng": 114.150689,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/089.webp",
+          "file": "广东香港-089.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/800.heic",
+          "time": "2026-10-05T17:50:49",
+          "lat": 22.271813,
+          "lng": 114.150689,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/090.webp",
+          "file": "广东香港-090.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08235.ARW",
+          "time": "2026-10-05T17:54:03",
+          "lat": 22.271814,
+          "lng": 114.150689,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/091.webp",
+          "file": "广东香港-091.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/801.heic",
+          "time": "2026-10-05T17:54:46",
+          "lat": 22.271813,
+          "lng": 114.150689,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/092.webp",
+          "file": "广东香港-092.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08243-已增强-降噪.dng",
+          "time": "2026-10-05T18:42:18",
+          "lat": 22.271814,
+          "lng": 114.150689,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/093.webp",
+          "file": "广东香港-093.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08248-已增强-降噪.dng",
+          "time": "2026-10-05T18:46:45",
+          "lat": 22.271814,
+          "lng": 114.150689,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/094.webp",
+          "file": "广东香港-094.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08251-已增强-降噪.dng",
+          "time": "2026-10-05T18:47:00",
+          "lat": 22.271814,
+          "lng": 114.150689,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/095.webp",
+          "file": "广东香港-095.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08256.ARW",
+          "time": "2026-10-05T19:23:49",
+          "lat": 22.276346,
+          "lng": 114.165532,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/096.webp",
+          "file": "广东香港-096.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08258.ARW",
+          "time": "2026-10-05T19:26:27",
+          "lat": 22.276346,
+          "lng": 114.165532,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/097.webp",
+          "file": "广东香港-097.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08264.ARW",
+          "time": "2026-10-05T19:58:14",
+          "lat": 22.314864,
+          "lng": 114.167336,
+          "gpsSource": "xmp"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "date": "2026-10-06",
+      "count": 17,
+      "gpsCount": 17,
+      "bbox": [
+        114.167336,
+        22.314864,
+        114.380949,
+        22.388892
+      ],
+      "points": [
+        {
+          "photo": "trips/guangdong-hk/098.webp",
+          "file": "广东香港-098.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7657.DNG",
+          "time": "2026-10-06T07:10:45",
+          "lat": 22.314864,
+          "lng": 114.167336,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/099.webp",
+          "file": "广东香港-099.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7659.DNG",
+          "time": "2026-10-06T09:59:01",
+          "lat": 22.360097,
+          "lng": 114.372306,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/100.webp",
+          "file": "广东香港-100.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7662.DNG",
+          "time": "2026-10-06T09:59:58",
+          "lat": 22.360106,
+          "lng": 114.372261,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/101.webp",
+          "file": "广东香港-101.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08272.ARW",
+          "time": "2026-10-06T10:26:44",
+          "lat": 22.360097,
+          "lng": 114.372306,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/102.webp",
+          "file": "广东香港-102.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08274.ARW",
+          "time": "2026-10-06T10:27:02",
+          "lat": 22.360097,
+          "lng": 114.372306,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/103.webp",
+          "file": "广东香港-103.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08280.ARW",
+          "time": "2026-10-06T10:30:52",
+          "lat": 22.360097,
+          "lng": 114.372306,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/104.webp",
+          "file": "广东香港-104.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08281.ARW",
+          "time": "2026-10-06T10:32:00",
+          "lat": 22.360097,
+          "lng": 114.372306,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/105.webp",
+          "file": "广东香港-105.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08287.ARW",
+          "time": "2026-10-06T11:30:32",
+          "lat": 22.368198,
+          "lng": 114.379002,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/106.webp",
+          "file": "广东香港-106.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7671.DNG",
+          "time": "2026-10-06T11:33:41",
+          "lat": 22.371211,
+          "lng": 114.373506,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/107.webp",
+          "file": "广东香港-107.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08293.ARW",
+          "time": "2026-10-06T11:34:48",
+          "lat": 22.371211,
+          "lng": 114.373506,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/108.webp",
+          "file": "广东香港-108.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08297.ARW",
+          "time": "2026-10-06T11:38:49",
+          "lat": 22.371211,
+          "lng": 114.373506,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/109.webp",
+          "file": "广东香港-109.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08305.ARW",
+          "time": "2026-10-06T12:00:58",
+          "lat": 22.371362,
+          "lng": 114.380949,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/110.webp",
+          "file": "广东香港-110.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08320.ARW",
+          "time": "2026-10-06T12:02:07",
+          "lat": 22.371362,
+          "lng": 114.380949,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/111.webp",
+          "file": "广东香港-111.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7679.DNG",
+          "time": "2026-10-06T12:10:50",
+          "lat": 22.375642,
+          "lng": 114.375917,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/guangdong-hk/112.webp",
+          "file": "广东香港-112.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08331.ARW",
+          "time": "2026-10-06T13:08:19",
+          "lat": 22.388892,
+          "lng": 114.366692,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/113.webp",
+          "file": "广东香港-113.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo A7C2/DSC08333.ARW",
+          "time": "2026-10-06T13:08:25",
+          "lat": 22.388892,
+          "lng": 114.366692,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/guangdong-hk/114.webp",
+          "file": "广东香港-114.jpg",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-10 广东香港/Raw Photo Mobile/IMG_7690.DNG",
+          "time": "2026-10-06T13:40:53",
+          "lat": 22.388892,
+          "lng": 114.366692,
+          "gpsSource": "embedded"
+        }
+      ]
+    }
+  ]
+}

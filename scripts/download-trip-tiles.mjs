@@ -257,6 +257,13 @@ async function main() {
   await fsp.mkdir(outRoot, { recursive: true });
   await fsp.writeFile(manifestPath, JSON.stringify(manifest, null, 2));
 
+  // 应用运行时读取的公开清单（只保留瓦片键，避免暴露本地路径/统计细节）
+  const publicManifestPath = path.join(outRoot, 'manifest.json');
+  await fsp.writeFile(
+    publicManifestPath,
+    JSON.stringify({ generatedAt: manifest.generatedAt, total: manifest.total, bytes: manifest.bytes, tiles: manifest.tiles })
+  );
+
   console.log(`完成：新下载 ${done}，跳过 ${skipped}，失败 ${failed}`);
   console.log(`本次新增体积：${(bytes / 1024 / 1024).toFixed(1)} MB`);
   console.log(`本地瓦片累计：${allTiles.size} 张，${(totalBytes / 1024 / 1024).toFixed(1)} MB，目录：${outRoot}`);

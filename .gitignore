@@ -110,3 +110,9 @@ backup-*.json
 # Preview files
 .preview
 .codegraph
+
+# 本地托管地图瓦片（构建/部署时单独同步，不入库）
+public/tiles/
+
+# 行程设置：运行时由接口写入
+data/trips/*/settings.json
