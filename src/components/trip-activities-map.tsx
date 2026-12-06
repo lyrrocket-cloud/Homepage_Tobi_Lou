@@ -177,10 +177,11 @@ export function TripActivitiesMap({ points, track, activeDay, onSelectDay }: Tri
       // 等价于在瓦片上覆盖 rgba(8,8,10,0.45)，且天然位于描点之下
       map.getContainer().style.background = '#08080a';
 
-      // 初始直接落在当天第一个点附近，避免先请求低 zoom 远端瓦片
+      // 初始直接落在当天第一个点附近，zoom 与按天取景的低倍一致，
+      // 避免先请求未托管的 z13 边缘瓦片（会触发远端兜底）
       const initial = pointsRef.current.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
       const first = initial.find(p => p.day === activeDayRef.current) ?? initial[0];
-      if (first) map.setView([first.lat, first.lng], 13);
+      if (first) map.setView([first.lat, first.lng], 12);
       else map.setView([23.05, 115.5], 7);
 
       // 轨迹专用 pane：位于瓦片(200)/压暗层之上、描点 overlay(400) 之下
