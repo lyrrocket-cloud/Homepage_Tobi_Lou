@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSupabaseClient } from '@/storage/database/supabase-client';
+import { getSupabaseServiceClient } from '@/storage/database/supabase-client';
 import { checkAdminPassword } from '@/lib/auth';
 
 // PUT - 更新访问记录
@@ -37,7 +37,7 @@ export async function PUT(
       );
     }
 
-    const client = getSupabaseClient();
+    const client = getSupabaseServiceClient();
 
     const { error } = await client.from('visits').update({
       region_id: regionId,
@@ -104,7 +104,7 @@ export async function DELETE(
       );
     }
 
-    const client = getSupabaseClient();
+    const client = getSupabaseServiceClient();
 
     const { error } = await client.from('visits').delete().eq('id', id);
 

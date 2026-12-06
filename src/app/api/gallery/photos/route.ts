@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSupabaseClient } from '@/storage/database/supabase-client';
+import { getSupabaseClient, getSupabaseServiceClient } from '@/storage/database/supabase-client';
 import { getStorage } from '@/lib/storage';
 import { checkAdminPassword } from '@/lib/auth';
 
@@ -187,7 +187,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: '缺少必要字段' }, { status: 400 });
     }
 
-    const client = getSupabaseClient();
+    const client = getSupabaseServiceClient();
     const { data, error } = await client
       .from('gallery_photos')
       .insert({
@@ -222,7 +222,7 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: '缺少必要字段' }, { status: 400 });
     }
 
-    const client = getSupabaseClient();
+    const client = getSupabaseServiceClient();
     const { data: oldPhoto } = await client.from('gallery_photos').select('image_key').eq('id', id).single();
     const { data, error } = await client
       .from('gallery_photos')
@@ -263,7 +263,7 @@ export async function DELETE(request: NextRequest) {
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: '缺少照片 ID' }, { status: 400 });
 
-    const client = getSupabaseClient();
+    const client = getSupabaseServiceClient();
     const { data: photo } = await client.from('gallery_photos').select('image_key').eq('id', id).single();
     const { error } = await client.from('gallery_photos').delete().eq('id', id);
     if (error) {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSupabaseClient } from '@/storage/database/supabase-client';
+import { getSupabaseClient, getSupabaseServiceClient } from '@/storage/database/supabase-client';
 import { checkAdminPassword } from '@/lib/auth';
 
 // 访问记录数据类型
@@ -131,7 +131,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const client = getSupabaseClient();
+    const client = getSupabaseServiceClient();
 
     // 获取当前最大的 ID
     const { data: maxIdData } = await client

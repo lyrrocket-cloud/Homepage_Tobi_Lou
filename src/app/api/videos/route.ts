@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSupabaseClient } from '@/storage/database/supabase-client';
+import { getSupabaseClient, getSupabaseServiceClient } from '@/storage/database/supabase-client';
 import { checkAdminPassword } from '@/lib/auth';
 
 // 视频数据类型
@@ -128,7 +128,7 @@ async function ensureDefaultData() {
   if (isInitialized) return;
 
   try {
-    const client = getSupabaseClient();
+    const client = getSupabaseServiceClient();
 
     // 检查是否已有数据
     const { data, error } = await client
@@ -260,7 +260,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const client = getSupabaseClient();
+    const client = getSupabaseServiceClient();
 
     // 增量更新策略：只更新变化的记录
     // 1. 获取现有数据

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSupabaseClient } from '@/storage/database/supabase-client';
+import { getSupabaseServiceClient } from '@/storage/database/supabase-client';
 import { checkAdminPassword } from '@/lib/auth';
 
 // 中国省市区数据
@@ -550,7 +550,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const client = getSupabaseClient();
+    const client = getSupabaseServiceClient();
 
     // 获取查询参数
     const searchParams = request.nextUrl.searchParams;
