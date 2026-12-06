@@ -34,3 +34,7 @@ logs
 # 文档与素材（不参与构建）
 scripts
 coze.config.json
+
+# Synology 元数据（会生成 @eaDir 缩略图目录，不能被 Next 当作路由）
+@eaDir
+**/@eaDir
