@@ -1,6 +1,7 @@
 import { TripPageClient } from '@/components/trip-page-client';
 import type { TripData } from '@/lib/trips';
 import { readTripSettings } from '@/lib/trip-settings-server';
+import { readTripGps } from '@/lib/trip-gps-server';
 import icelandData from '@/content/trips/iceland.json';
 import csHkData from '@/content/trips/202610CSHK.json';
 
@@ -24,6 +25,6 @@ export default async function TripSlugPage({ params }: { params: Promise<{ slug:
     );
   }
 
-  const settings = await readTripSettings(slug);
-  return <TripPageClient trip={trip} initialSettings={settings} />;
+  const [settings, gps] = await Promise.all([readTripSettings(slug), readTripGps(slug)]);
+  return <TripPageClient trip={trip} initialSettings={settings} gps={gps} />;
 }

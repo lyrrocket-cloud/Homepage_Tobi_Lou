@@ -2,9 +2,11 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { ArrowLeft, Check, Loader2, Settings, Volume2, VolumeX } from 'lucide-react';
 import type { TripData } from '@/lib/trips';
 import { applyTripSettings, tripImageUrl, type TripSettings } from '@/lib/trip-settings';
+import type { TripGpsData } from '@/lib/trip-gps';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,7 +20,13 @@ import {
 interface TripPageClientProps {
   trip: TripData;
   initialSettings?: TripSettings;
+  gps?: TripGpsData | null;
 }
+
+const TripActivitiesMap = dynamic(
+  () => import('@/components/trip-activities-map').then(mod => ({ default: mod.TripActivitiesMap })),
+  { ssr: false, loading: () => <div className="absolute inset-0 bg-[#0a0a0f]" /> },
+);
 
 // 两个视图共用同一套轮播行为
 const CAROUSEL_INTERVAL = 3600;
@@ -91,7 +99,7 @@ function buildTrip(trip: TripData, settings: TripSettings): TripData {
   };
 }
 
-export function TripPageClient({ trip, initialSettings }: TripPageClientProps) {
+export function TripPageClient({ trip, initialSettings, gps }: TripPageClientProps) {
   // 内容切换：照片 / 视频 / 活动
   const [tab, setTab] = useState<TripTab>('photos');
   // 视频层首次进入后再挂载，避免首屏就开始拉取视频流
@@ -205,7 +213,7 @@ export function TripPageClient({ trip, initialSettings }: TripPageClientProps) {
             trip={fullTrip}
             onActiveDayChange={setActiveDay}
             onOpenDay={openDay}
-            enabled={viewDay === null}
+            enabled={viewDay === null && tab === 'photos'}
           />
         </div>
 
@@ -236,19 +244,26 @@ export function TripPageClient({ trip, initialSettings }: TripPageClientProps) {
         {videoMounted && tab === 'videos' && <TripVideoView />}
       </div>
 
-      {/* 活动层：先留白 */}
+      {/* 活动层：真实 OSM 瓦片地图 + 与照片页一致的 Day 轮播 */}
       <div
-        className={`absolute inset-0 transition-all duration-700 ease-out ${
+        className={`absolute inset-0 bg-[#0a0a0f] transition-all duration-700 ease-out ${
           tab === 'activities' ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
         }`}
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
+        {tab === 'activities' && (
+          <TripActivitiesView
+            trip={fullTrip}
+            gps={gps}
+            activeDay={activeDay}
+            onActiveDayChange={setActiveDay}
+          />
+        )}
       </div>
 
       {/* 固定顶部返回：与标题一样跨标签保持同一个 DOM */}
       <div
         className={`pointer-events-none absolute inset-x-0 top-16 z-30 transition-opacity duration-700 ease-out ${
-          tab !== 'activities' && viewDay === null ? 'opacity-100' : 'opacity-0'
+          viewDay === null ? 'opacity-100' : 'opacity-0'
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center px-5 md:px-6">
@@ -256,7 +271,7 @@ export function TripPageClient({ trip, initialSettings }: TripPageClientProps) {
             href="/notes"
             aria-label="返回旅行集"
             className={`-my-2.5 inline-flex items-center gap-2 py-2.5 text-sm text-white/80 transition-colors hover:text-white ${
-              tab !== 'activities' && viewDay === null ? 'pointer-events-auto' : 'pointer-events-none'
+              viewDay === null ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
             <ArrowLeft className="h-4 w-4" />
@@ -275,9 +290,7 @@ export function TripPageClient({ trip, initialSettings }: TripPageClientProps) {
       >
         <div className="mx-auto flex max-w-7xl items-end px-5 pb-0 md:px-6 md:pb-16">
           <div className="w-full md:w-[34%] md:flex-shrink-0">
-            <div
-              className={tab === 'activities' ? 'md:hidden' : ''}
-            >
+            <div>
               {fullTrip.destination && (
                 <div className="mb-3 truncate text-xs uppercase tracking-[0.3em] text-white/55 md:text-sm">
                   {fullTrip.destination}
@@ -665,17 +678,23 @@ interface CarouselItem {
 function TripCarousel({
   items,
   onActiveChange,
+  onOriginChange,
   onActivate,
   enabled = true,
+  autoPlay = true,
+  focusIndex,
 }: {
   items: CarouselItem[];
   onActiveChange?: (index: number) => void;
+  onOriginChange?: (index: number) => void;
   onActivate?: (index: number) => void;
   enabled?: boolean;
+  autoPlay?: boolean;
+  focusIndex?: number;
 }) {
   const total = items.length;
   // origin：可见组最左侧卡片在数据中的位置；自动播放时 +1，整组向左滑一格
-  const [origin, setOrigin] = useState(0);
+  const [origin, setOrigin] = useState(focusIndex ?? 0);
   // hovered：鼠标悬停的可见卡片（只切换高亮/背景/圆点，不改变卡片排布）
   const [hovered, setHovered] = useState<{ slot: number; itemIndex: number } | null>(null);
   const [paused, setPaused] = useState(false);
@@ -700,6 +719,17 @@ function TripCarousel({
     onActiveChange?.(activeIndex);
   }, [activeIndex, onActiveChange]);
 
+  // 仅当轮播实际切换到新的一组时通知（不受悬停影响）
+  useEffect(() => {
+    onOriginChange?.(((origin % total) + total) % total);
+  }, [origin, total, onOriginChange]);
+
+  // 外部指定高亮 Day（地图点位/图例）时，让轮播同步跳转
+  useEffect(() => {
+    if (focusIndex == null) return;
+    setOrigin(focusIndex);
+  }, [focusIndex]);
+
   // 轮播停用（切换到另一视图）时清空悬停/暂停状态
   useEffect(() => {
     if (!enabled) {
@@ -710,10 +740,10 @@ function TripCarousel({
 
   // 自动播放：悬停时暂停，每次整组向左滑动一格，高亮始终停在最左侧
   useEffect(() => {
-    if (!enabled || paused || total <= 1) return;
+    if (!enabled || !autoPlay || paused || total <= 1) return;
     const timer = window.setTimeout(() => setOrigin(o => o + 1), CAROUSEL_INTERVAL);
     return () => window.clearTimeout(timer);
-  }, [enabled, paused, total, origin]);
+  }, [enabled, autoPlay, paused, total, origin]);
 
   // 翻页：整组滑动一格，可无限前进/后退
   const step = (direction: number) => {
@@ -923,6 +953,72 @@ function OverviewContent({
         </div>
       </div>
     </>
+  );
+}
+
+// ===================== 活动（真实瓦片地图） =====================
+function TripActivitiesView({
+  trip,
+  gps,
+  activeDay,
+  onActiveDayChange,
+}: {
+  trip: TripData;
+  gps?: TripGpsData | null;
+  activeDay: number;
+  onActiveDayChange: (index: number) => void;
+}) {
+  const fallback = trip.cover ? tripImageUrl(trip.cover) : '';
+  const items: CarouselItem[] = trip.days.map(day => ({
+    image: day.cover || (day.photos && day.photos[0]) || fallback,
+    ariaLabel: `查看 Day ${day.index} 点位`,
+    label: (
+      <>
+        <div className="text-[8px] uppercase tracking-wider text-[#CEA472] md:text-[10px]">
+          Day {String(day.index).padStart(2, '0')}
+        </div>
+        <div className="text-[8px] text-white/80 md:text-[10px]">
+          {day.date.slice(5, 10).replace('-', '.')}
+        </div>
+      </>
+    ),
+  }));
+  const points = useMemo(
+    () => (gps?.days ?? []).flatMap(day => day.points.map(point => ({ ...point, day: day.index }))),
+    [gps],
+  );
+
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      <TripActivitiesMap
+        points={points}
+        activeDay={activeDay + 1}
+        onSelectDay={day => onActiveDayChange(day - 1)}
+      />
+
+      {/* 可读性压暗：地图本身不接收指针事件，标题/轮播在其上 */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/55 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0a0a0f]/45 via-transparent to-transparent" />
+
+      {/* Day 轮播：与总览完全一致的位置规则 */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10">
+        <div className="mx-auto max-w-7xl px-5 pb-10 md:px-6 md:pb-14">
+          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+            <div className="hidden md:block md:w-[34%] md:flex-shrink-0" aria-hidden="true" />
+            <div className="pointer-events-auto w-full md:w-[62%] md:flex-shrink-0">
+              <TripCarousel
+                items={items}
+                onOriginChange={onActiveDayChange}
+                onActivate={onActiveDayChange}
+                focusIndex={activeDay}
+                enabled
+                autoPlay={false}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
