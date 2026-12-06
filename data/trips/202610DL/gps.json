@@ -1,0 +1,533 @@
+{
+  "trip": "202610DL",
+  "generatedAt": "2026-12-06T23:05:59",
+  "sourceDir": "/Volumes/Raid0 8T/Photo/2026/2026-11 四川",
+  "mapping": {
+    "method": "XMP sidecar first, then embedded EXIF; grouped by DateTimeOriginal",
+    "startDate": "2026-10-30"
+  },
+  "stats": {
+    "totalPhotos": 46,
+    "withGps": 46,
+    "gpsRatio": 1,
+    "gpsSource": {
+      "xmp": 36,
+      "embedded": 7,
+      "exiftool": 3
+    },
+    "byDay": [
+      {
+        "day": 1,
+        "date": "2026-10-30",
+        "count": 5,
+        "bbox": [
+          101.4047,
+          30.033281,
+          102.734933,
+          31.068458
+        ]
+      },
+      {
+        "day": 2,
+        "date": "2026-10-31",
+        "count": 29,
+        "bbox": [
+          101.339158,
+          31.049519,
+          101.364219,
+          31.068933
+        ]
+      },
+      {
+        "day": 3,
+        "date": "2026-11-01",
+        "count": 12,
+        "bbox": [
+          101.364022,
+          31.064306,
+          101.364022,
+          31.064306
+        ]
+      }
+    ],
+    "outliers": [
+      {
+        "day": 1,
+        "km": 119,
+        "from": "trips/dangling/001.webp",
+        "to": "trips/dangling/002.webp",
+        "fromTime": "2026-10-30T09:33:06",
+        "toTime": "2026-10-30T13:18:03"
+      },
+      {
+        "day": 1,
+        "km": 55.6,
+        "from": "trips/dangling/002.webp",
+        "to": "trips/dangling/003.webp",
+        "fromTime": "2026-10-30T13:18:03",
+        "toTime": "2026-10-30T17:42:30"
+      }
+    ]
+  },
+  "days": [
+    {
+      "index": 1,
+      "date": "2026-10-30",
+      "count": 5,
+      "gpsCount": 5,
+      "bbox": [
+        101.4047,
+        30.033281,
+        102.734933,
+        31.068458
+      ],
+      "points": [
+        {
+          "photo": "trips/dangling/001.webp",
+          "file": "IMG_8154.DNG",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Mobile/IMG_8154.DNG",
+          "time": "2026-10-30T09:33:06",
+          "lat": 30.033281,
+          "lng": 102.734933,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/dangling/002.webp",
+          "file": "DSC08337.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08337.ARW",
+          "time": "2026-10-30T13:18:03",
+          "lat": 30.847962,
+          "lng": 101.929683,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/003.webp",
+          "file": "IMG_8158.DNG",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Mobile/IMG_8158.DNG",
+          "time": "2026-10-30T17:42:30",
+          "lat": 31.066247,
+          "lng": 101.4047,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/dangling/004.webp",
+          "file": "IMG_8160.DNG",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Mobile/IMG_8160.DNG",
+          "time": "2026-10-30T19:09:13",
+          "lat": 31.068408,
+          "lng": 101.405022,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/dangling/005.webp",
+          "file": "IMG_8164.DNG",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Mobile/IMG_8164.DNG",
+          "time": "2026-10-30T22:10:30",
+          "lat": 31.068458,
+          "lng": 101.405,
+          "gpsSource": "embedded"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "date": "2026-10-31",
+      "count": 29,
+      "gpsCount": 29,
+      "bbox": [
+        101.339158,
+        31.049519,
+        101.364219,
+        31.068933
+      ],
+      "points": [
+        {
+          "photo": "trips/dangling/006.webp",
+          "file": "DSC08355.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08355.ARW",
+          "time": "2026-10-31T07:17:35",
+          "lat": 31.065744,
+          "lng": 101.342376,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/007.webp",
+          "file": "DSC08361.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08361.ARW",
+          "time": "2026-10-31T07:21:05",
+          "lat": 31.065744,
+          "lng": 101.342376,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/008.webp",
+          "file": "DSC08364.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08364.ARW",
+          "time": "2026-10-31T07:28:27",
+          "lat": 31.065744,
+          "lng": 101.342376,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/009.webp",
+          "file": "DSC08366.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08366.ARW",
+          "time": "2026-10-31T07:29:31",
+          "lat": 31.065744,
+          "lng": 101.342376,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/010.webp",
+          "file": "DSC08368.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08368.ARW",
+          "time": "2026-10-31T07:29:45",
+          "lat": 31.065744,
+          "lng": 101.342376,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/011.webp",
+          "file": "DSC08372.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08372.ARW",
+          "time": "2026-10-31T08:05:58",
+          "lat": 31.068933,
+          "lng": 101.339158,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/012.webp",
+          "file": "DSC08378.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08378.ARW",
+          "time": "2026-10-31T08:06:40",
+          "lat": 31.068933,
+          "lng": 101.339158,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/013.webp",
+          "file": "IMG_8171.DNG",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Mobile/IMG_8171.DNG",
+          "time": "2026-10-31T08:12:57",
+          "lat": 31.068933,
+          "lng": 101.339158,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/dangling/014.webp",
+          "file": "DSC08379.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08379.ARW",
+          "time": "2026-10-31T08:17:30",
+          "lat": 31.068933,
+          "lng": 101.339158,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/015.webp",
+          "file": "DSC08380.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08380.ARW",
+          "time": "2026-10-31T08:17:33",
+          "lat": 31.068933,
+          "lng": 101.339158,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/016.webp",
+          "file": "DSC08381.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08381.ARW",
+          "time": "2026-10-31T08:17:37",
+          "lat": 31.068933,
+          "lng": 101.339158,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/017.webp",
+          "file": "DSC08383.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08383.ARW",
+          "time": "2026-10-31T09:14:52",
+          "lat": 31.068933,
+          "lng": 101.339158,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/018.webp",
+          "file": "DSC08386.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08386.ARW",
+          "time": "2026-10-31T09:47:39",
+          "lat": 31.068933,
+          "lng": 101.339158,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/019.webp",
+          "file": "DSC08390.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08390.ARW",
+          "time": "2026-10-31T09:47:51",
+          "lat": 31.068933,
+          "lng": 101.339158,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/020.webp",
+          "file": "DSC08393.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08393.ARW",
+          "time": "2026-10-31T09:48:39",
+          "lat": 31.068933,
+          "lng": 101.339158,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/021.webp",
+          "file": "DSC08397.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08397.ARW",
+          "time": "2026-10-31T10:03:02",
+          "lat": 31.068933,
+          "lng": 101.339158,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/022.webp",
+          "file": "DSC08400.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08400.ARW",
+          "time": "2026-10-31T10:11:39",
+          "lat": 31.068933,
+          "lng": 101.339158,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/023.webp",
+          "file": "DSC08401.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08401.ARW",
+          "time": "2026-10-31T10:11:43",
+          "lat": 31.068933,
+          "lng": 101.339158,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/024.webp",
+          "file": "DJI_20261031121444_0114_D.DNG",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Pocket4P/DJI_20261031121444_0114_D.DNG",
+          "time": "2026-10-31T12:14:44",
+          "lat": 31.049811,
+          "lng": 101.343215,
+          "gpsSource": "exiftool",
+          "gpsStatus": "V"
+        },
+        {
+          "photo": "trips/dangling/025.webp",
+          "file": "DSC08405.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08405.ARW",
+          "time": "2026-10-31T13:24:14",
+          "lat": 31.049811,
+          "lng": 101.343215,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/026.webp",
+          "file": "DSC08409.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08409.ARW",
+          "time": "2026-10-31T13:35:02",
+          "lat": 31.049811,
+          "lng": 101.343215,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/027.webp",
+          "file": "DSC08412.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08412.ARW",
+          "time": "2026-10-31T13:35:13",
+          "lat": 31.049811,
+          "lng": 101.343215,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/028.webp",
+          "file": "DSC08416.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08416.ARW",
+          "time": "2026-10-31T13:40:55",
+          "lat": 31.049811,
+          "lng": 101.343215,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/029.webp",
+          "file": "DSC08417.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08417.ARW",
+          "time": "2026-10-31T13:40:56",
+          "lat": 31.049811,
+          "lng": 101.343215,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/030.webp",
+          "file": "DSC08421.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08421.ARW",
+          "time": "2026-10-31T13:49:21",
+          "lat": 31.049811,
+          "lng": 101.343215,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/031.webp",
+          "file": "DSC08423.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08423.ARW",
+          "time": "2026-10-31T13:54:39",
+          "lat": 31.049811,
+          "lng": 101.343215,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/032.webp",
+          "file": "DSC08425.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08425.ARW",
+          "time": "2026-10-31T13:56:07",
+          "lat": 31.049811,
+          "lng": 101.343215,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/033.webp",
+          "file": "DJI_20261031152920_0132_D.DNG",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Pocket4P/DJI_20261031152920_0132_D.DNG",
+          "time": "2026-10-31T15:29:20",
+          "lat": 31.049519,
+          "lng": 101.360234,
+          "gpsSource": "exiftool",
+          "gpsStatus": "V"
+        },
+        {
+          "photo": "trips/dangling/034.webp",
+          "file": "IMG_8175.DNG",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Mobile/IMG_8175.DNG",
+          "time": "2026-10-31T17:55:23",
+          "lat": 31.064303,
+          "lng": 101.364219,
+          "gpsSource": "embedded"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "date": "2026-11-01",
+      "count": 12,
+      "gpsCount": 12,
+      "bbox": [
+        101.364022,
+        31.064306,
+        101.364022,
+        31.064306
+      ],
+      "points": [
+        {
+          "photo": "trips/dangling/035.webp",
+          "file": "DSC08432.ARW",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo A7C2/DSC08432.ARW",
+          "time": "2026-11-01T07:25:49",
+          "lat": 31.064306,
+          "lng": 101.364022,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/036.webp",
+          "file": "DJI_20261101074451_0144_D.DNG",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Pocket4P/DJI_20261101074451_0144_D.DNG",
+          "time": "2026-11-01T07:44:51",
+          "lat": 31.064306,
+          "lng": 101.364022,
+          "gpsSource": "exiftool",
+          "gpsStatus": "V"
+        },
+        {
+          "photo": "trips/dangling/037.webp",
+          "file": "IMG_8177.DNG",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Mobile/IMG_8177.DNG",
+          "time": "2026-11-01T07:46:12",
+          "lat": 31.064306,
+          "lng": 101.364022,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/dangling/038.webp",
+          "file": "325.heic",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Other/325.heic",
+          "time": "2026-11-01T12:00:00",
+          "lat": 31.064306,
+          "lng": 101.364022,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/039.webp",
+          "file": "323.heic",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Other/323.heic",
+          "time": "2026-11-01T12:00:13",
+          "lat": 31.064306,
+          "lng": 101.364022,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/040.webp",
+          "file": "322.heic",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Other/322.heic",
+          "time": "2026-11-01T12:00:19",
+          "lat": 31.064306,
+          "lng": 101.364022,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/041.webp",
+          "file": "313.heic",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Other/313.heic",
+          "time": "2026-11-01T12:00:40",
+          "lat": 31.064306,
+          "lng": 101.364022,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/042.webp",
+          "file": "309.heic",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Other/309.heic",
+          "time": "2026-11-01T12:29:31",
+          "lat": 31.064306,
+          "lng": 101.364022,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/043.webp",
+          "file": "310.heic",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Other/310.heic",
+          "time": "2026-11-01T12:30:56",
+          "lat": 31.064306,
+          "lng": 101.364022,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/044.webp",
+          "file": "311.heic",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Other/311.heic",
+          "time": "2026-11-01T12:31:03",
+          "lat": 31.064306,
+          "lng": 101.364022,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/045.webp",
+          "file": "312.heic",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Other/312.heic",
+          "time": "2026-11-01T12:31:07",
+          "lat": 31.064306,
+          "lng": 101.364022,
+          "gpsSource": "xmp"
+        },
+        {
+          "photo": "trips/dangling/046.webp",
+          "file": "314.heic",
+          "source": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-11 四川/Raw Photo Other/314.heic",
+          "time": "2026-11-01T12:31:13",
+          "lat": 31.064306,
+          "lng": 101.364022,
+          "gpsSource": "xmp"
+        }
+      ]
+    }
+  ]
+}

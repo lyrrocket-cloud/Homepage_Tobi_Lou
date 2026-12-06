@@ -1,0 +1,115 @@
+{
+  "slug": "202610DL",
+  "title": "党岭",
+  "subtitle": "46 photos · 3 days",
+  "date": "2026-10",
+  "destination": "Sichuan · Danba",
+  "cover": "trips/dangling/001.webp",
+  "stats": {
+    "days": 3,
+    "photos": 46
+  },
+  "projection": {
+    "center": [
+      101.35,
+      31.07
+    ],
+    "scale": 1600
+  },
+  "days": [
+    {
+      "index": 1,
+      "title": "Day 01",
+      "subtitle": "2026-10-30",
+      "date": "2026-10-30",
+      "coords": [
+        101.35,
+        31.07
+      ],
+      "stats": {
+        "photos": 5
+      },
+      "cover": "trips/dangling/001.webp",
+      "photos": [
+        "trips/dangling/001.webp",
+        "trips/dangling/002.webp",
+        "trips/dangling/003.webp",
+        "trips/dangling/004.webp",
+        "trips/dangling/005.webp"
+      ]
+    },
+    {
+      "index": 2,
+      "title": "Day 02",
+      "subtitle": "2026-10-31",
+      "date": "2026-10-31",
+      "coords": [
+        101.35,
+        31.07
+      ],
+      "stats": {
+        "photos": 29
+      },
+      "cover": "trips/dangling/006.webp",
+      "photos": [
+        "trips/dangling/006.webp",
+        "trips/dangling/007.webp",
+        "trips/dangling/008.webp",
+        "trips/dangling/009.webp",
+        "trips/dangling/010.webp",
+        "trips/dangling/011.webp",
+        "trips/dangling/012.webp",
+        "trips/dangling/013.webp",
+        "trips/dangling/014.webp",
+        "trips/dangling/015.webp",
+        "trips/dangling/016.webp",
+        "trips/dangling/017.webp",
+        "trips/dangling/018.webp",
+        "trips/dangling/019.webp",
+        "trips/dangling/020.webp",
+        "trips/dangling/021.webp",
+        "trips/dangling/022.webp",
+        "trips/dangling/023.webp",
+        "trips/dangling/024.webp",
+        "trips/dangling/025.webp",
+        "trips/dangling/026.webp",
+        "trips/dangling/027.webp",
+        "trips/dangling/028.webp",
+        "trips/dangling/029.webp",
+        "trips/dangling/030.webp",
+        "trips/dangling/031.webp",
+        "trips/dangling/032.webp",
+        "trips/dangling/033.webp",
+        "trips/dangling/034.webp"
+      ]
+    },
+    {
+      "index": 3,
+      "title": "Day 03",
+      "subtitle": "2026-11-01",
+      "date": "2026-11-01",
+      "coords": [
+        101.35,
+        31.07
+      ],
+      "stats": {
+        "photos": 12
+      },
+      "cover": "trips/dangling/035.webp",
+      "photos": [
+        "trips/dangling/035.webp",
+        "trips/dangling/036.webp",
+        "trips/dangling/037.webp",
+        "trips/dangling/038.webp",
+        "trips/dangling/039.webp",
+        "trips/dangling/040.webp",
+        "trips/dangling/041.webp",
+        "trips/dangling/042.webp",
+        "trips/dangling/043.webp",
+        "trips/dangling/044.webp",
+        "trips/dangling/045.webp",
+        "trips/dangling/046.webp"
+      ]
+    }
+  ]
+}

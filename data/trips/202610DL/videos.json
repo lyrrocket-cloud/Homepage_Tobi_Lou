@@ -1,0 +1,22 @@
+{
+  "slug": "202610DL",
+  "generatedAt": "2026-12-06T22:17:04",
+  "videos": [
+    {
+      "bvid": "BV1waWB6uExq",
+      "page": 1,
+      "cid": 43575872940,
+      "title": "党岭三湖反穿，最难的也是最美的十公里",
+      "short": "党岭三湖反穿，最难的也是",
+      "cover": "https://i0.hdslb.com/bfs/archive/4f7b2ea29726372205603fa1df7f78e2246a2854.jpg@480w_270h_1c.webp",
+      "embedUrl": "//player.bilibili.com/player.html?bvid=BV1waWB6uExq&page=1&high_quality=1&danmaku=0&muted=0&autoplay=0",
+      "stream": {
+        "checked": true,
+        "ok": true,
+        "quality": 64,
+        "note": "host=upos-sz-mirrorcos.bilivideo.com"
+      },
+      "note": ""
+    }
+  ]
+}
