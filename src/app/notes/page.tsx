@@ -8,6 +8,7 @@ import type { TripData } from '@/lib/trips';
 import { applyTripSettings, tripImageUrl } from '@/lib/trip-settings';
 import { readTripSettings } from '@/lib/trip-settings-server';
 import csHkData from '@/content/trips/202610CSHK.json';
+import dlData from '@/content/trips/202610DL.json';
 
 export const metadata: Metadata = {
   title: '旅行集 | Tobi Lou',
@@ -18,47 +19,54 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function NotesPage() {
-  const trip = applyTripSettings(
-    csHkData as unknown as TripData,
-    await readTripSettings('202610CSHK'),
-  );
+  const trips = await Promise.all([
+    readTripSettings('202610DL').then(settings =>
+      applyTripSettings(dlData as unknown as TripData, settings),
+    ),
+    readTripSettings('202610CSHK').then(settings =>
+      applyTripSettings(csHkData as unknown as TripData, settings),
+    ),
+  ]);
 
   return (
     <main className="relative z-10 min-h-screen pt-28 pb-24 px-4">
       <div className="max-w-5xl mx-auto">
         <div className="space-y-4 sm:space-y-6 photo-grid-fade">
           {/* Trip Gallery 在游记列表里作为第一项，和 NoteCard 间距一致 */}
-          <Link
-            href={`/trips/${trip.slug}`}
-            className="photo-card group border-0 rounded-none bg-black/40 backdrop-blur-sm hover:bg-black/60 transition-all duration-500 cursor-pointer overflow-hidden flex flex-col sm:flex-row"
-          >
-            <div className="relative w-full h-44 sm:w-72 md:w-80 sm:h-auto shrink-0 overflow-hidden bg-black/40">
-              <Image
-                src={tripImageUrl(trip.cover)}
-                alt={trip.title}
-                fill
-                sizes="(max-width: 640px) 100vw, 320px"
-                className="object-cover group-hover:scale-110 transition-transform duration-700"
-              />
-            </div>
-            <div className="flex-1 p-5 md:p-6 bg-gradient-to-r from-black/60 to-black/40 flex flex-col justify-center">
-              <h3 className="text-xl md:text-2xl font-bold text-white group-hover:text-[#CEA472] transition-colors line-clamp-2">
-                {trip.title}
-              </h3>
-              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-white/60">
-                {trip.destination && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-[#CEA472]" />
-                    {trip.destination}
-                  </span>
-                )}
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-[#CEA472]" />
-                  {trip.date}
-                </span>
+          {trips.map(trip => (
+            <Link
+              key={trip.slug}
+              href={`/trips/${trip.slug}`}
+              className="photo-card group border-0 rounded-none bg-black/40 backdrop-blur-sm hover:bg-black/60 transition-all duration-500 cursor-pointer overflow-hidden flex flex-col sm:flex-row"
+            >
+              <div className="relative w-full h-44 sm:w-72 md:w-80 sm:h-auto shrink-0 overflow-hidden bg-black/40">
+                <Image
+                  src={tripImageUrl(trip.cover)}
+                  alt={trip.title}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 320px"
+                  className="object-cover group-hover:scale-110 transition-transform duration-700"
+                />
               </div>
-            </div>
-          </Link>
+              <div className="flex-1 p-5 md:p-6 bg-gradient-to-r from-black/60 to-black/40 flex flex-col justify-center">
+                <h3 className="text-xl md:text-2xl font-bold text-white group-hover:text-[#CEA472] transition-colors line-clamp-2">
+                  {trip.title}
+                </h3>
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-white/60">
+                  {trip.destination && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="w-4 h-4 text-[#CEA472]" />
+                      {trip.destination}
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="w-4 h-4 text-[#CEA472]" />
+                    {trip.date}
+                  </span>
+                </div>
+              </div>
+            </Link>
+          ))}
           {notes.map((note, index) => (
             <NoteCard key={note.slug} note={note} priority={index < 3} index={index} />
           ))}

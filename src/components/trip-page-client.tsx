@@ -5,7 +5,7 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { ArrowLeft, Check, Loader2, Settings, Volume2, VolumeX } from 'lucide-react';
 import type { TripData } from '@/lib/trips';
-import { applyTripSettings, tripImageUrl, type TripSettings } from '@/lib/trip-settings';
+import { applyTripSettings, tripImageUrl, type TripHikingNote, type TripSettings } from '@/lib/trip-settings';
 import type { TripGpsData, TripTrackData } from '@/lib/trip-gps';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -43,43 +43,61 @@ const TRIP_TABS: { id: TripTab; label: string }[] = [
 ];
 
 // 视频轮播（封面来自 B 站官方 view 接口，跨域 iframe 无法直接截帧）
-const TRIP_VIDEOS = [
-  {
-    bvid: 'BV1zaypzREPp',
-    title: '麦理浩径｜最拥挤的城，却把一半留给山海',
-    short: '麦理浩径',
-    cover:
-      'https://i2.hdslb.com/bfs/archive/41ad94b1f4822d2721b5ba1d4f6fcc383f295486.jpg@480w_270h_1c.webp',
-  },
-  {
-    bvid: 'BV1ZT1xzYEfF',
-    title: '香港一日｜从旺角走到太平山顶看夜景',
-    short: '香港一日',
-    cover:
-      'https://i2.hdslb.com/bfs/archive/8709ce9e9e03ed69957b697d48612891046c4ea1.jpg@480w_270h_1c.webp',
-  },
-  {
-    bvid: 'BV1oHn86wEHe',
-    title: '一封侨批过南洋，千年潮汕在眼前',
-    short: '千年潮汕',
-    cover:
-      'https://i2.hdslb.com/bfs/archive/d8f2b96f4375a1743c2d19092e3b7e2727902584.jpg@480w_270h_1c.webp',
-  },
-  {
-    bvid: 'BV17Jx76CEJe',
-    title: '去一趟潮汕，记得多带一个胃',
-    short: '潮汕美食',
-    cover:
-      'https://i1.hdslb.com/bfs/archive/18bceafbd170285064170824278e6fe65773fc74.jpg@480w_270h_1c.webp',
-  },
-  {
-    bvid: 'BV1d4456NENk',
-    title: '环游南澳岛，追着灯塔和海风',
-    short: '南澳岛',
-    cover:
-      'https://i1.hdslb.com/bfs/archive/3d77121a483d0508f83a5dac2793a91c3957e284.jpg@480w_270h_1c.webp',
-  },
-];
+type TripVideo = {
+  bvid: string;
+  title: string;
+  short: string;
+  cover: string;
+};
+
+const TRIP_VIDEOS: Record<string, TripVideo[]> = {
+  '202610CSHK': [
+    {
+      bvid: 'BV1zaypzREPp',
+      title: '麦理浩径｜最拥挤的城，却把一半留给山海',
+      short: '麦理浩径',
+      cover:
+        'https://i2.hdslb.com/bfs/archive/41ad94b1f4822d2721b5ba1d4f6fcc383f295486.jpg@480w_270h_1c.webp',
+    },
+    {
+      bvid: 'BV1ZT1xzYEfF',
+      title: '香港一日｜从旺角走到太平山顶看夜景',
+      short: '香港一日',
+      cover:
+        'https://i2.hdslb.com/bfs/archive/8709ce9e9e03ed69957b697d48612891046c4ea1.jpg@480w_270h_1c.webp',
+    },
+    {
+      bvid: 'BV1oHn86wEHe',
+      title: '一封侨批过南洋，千年潮汕在眼前',
+      short: '千年潮汕',
+      cover:
+        'https://i2.hdslb.com/bfs/archive/d8f2b96f4375a1743c2d19092e3b7e2727902584.jpg@480w_270h_1c.webp',
+    },
+    {
+      bvid: 'BV17Jx76CEJe',
+      title: '去一趟潮汕，记得多带一个胃',
+      short: '潮汕美食',
+      cover:
+        'https://i1.hdslb.com/bfs/archive/18bceafbd170285064170824278e6fe65773fc74.jpg@480w_270h_1c.webp',
+    },
+    {
+      bvid: 'BV1d4456NENk',
+      title: '环游南澳岛，追着灯塔和海风',
+      short: '南澳岛',
+      cover:
+        'https://i1.hdslb.com/bfs/archive/3d77121a483d0508f83a5dac2793a91c3957e284.jpg@480w_270h_1c.webp',
+    },
+  ],
+  '202610DL': [
+    {
+      bvid: 'BV1waWB6uExq',
+      title: '党岭三湖反穿，最难的也是最美的十公里',
+      short: '党岭三湖反穿',
+      cover:
+        'https://i0.hdslb.com/bfs/archive/4f7b2ea29726372205603fa1df7f78e2246a2854.jpg@480w_270h_1c.webp',
+    },
+  ],
+};
 
 // 背景播放：走服务端代理的原生 video，muted 可直接控制且不触发重载
 function bilibiliStreamUrl(bvid: string): string {
@@ -283,7 +301,9 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
           tab === 'videos' ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
         }`}
       >
-        {videoMounted && tab === 'videos' && <TripVideoView />}
+        {videoMounted && tab === 'videos' && (
+          <TripVideoView videos={TRIP_VIDEOS[trip.slug] ?? []} />
+        )}
       </div>
 
       {/* 活动层：真实 OSM 瓦片地图；Day 轮播由页面级共享实例渲染 */}
@@ -298,6 +318,12 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
             track={track}
             activeDay={previewDay ?? activeDay}
             onSelectDay={handleMapSelectDay}
+            center={fullTrip.projection?.center}
+            hikingNote={
+              settings.hikingNotes?.find(
+                note => note.day === (previewDay ?? activeDay) + 1,
+              ) ?? null
+            }
           />
         )}
       </div>
@@ -308,7 +334,7 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
           showDayCarousel ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}
       >
-        <div className="mx-auto max-w-7xl px-5 pb-10 md:px-6 md:pb-14">
+        <div className="trip-enter-carousel mx-auto max-w-7xl px-5 pb-10 md:px-6 md:pb-14">
           <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <div className="hidden md:block md:w-[34%] md:flex-shrink-0" aria-hidden="true" />
             <div
@@ -338,7 +364,7 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
           <Link
             href="/notes"
             aria-label="返回旅行集"
-            className={`-my-2.5 inline-flex items-center gap-2 py-2.5 text-sm text-white/80 transition-colors hover:text-white ${
+            className={`trip-enter-back -my-2.5 inline-flex items-center gap-2 py-2.5 text-sm text-white/80 transition-colors hover:text-white ${
               viewDay === null ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
@@ -354,10 +380,10 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
         className={`pointer-events-none absolute inset-x-0 z-30 bottom-[var(--title-bottom)] transition-all duration-700 ease-out md:bottom-0 ${
           viewDay === null ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
         }`}
-        style={{ ['--title-bottom' as string]: 'calc(clamp(86px, 23vw, 115px) * 1.7 + 84px)' }}
+        style={{ ['--title-bottom' as string]: 'calc(clamp(59px, 15.6vw, 78px) * 1.7 + 84px)' }}
       >
         <div className="mx-auto flex max-w-7xl items-end px-5 pb-0 md:px-6 md:pb-16">
-          <div className="w-full md:w-[34%] md:flex-shrink-0">
+          <div className="trip-enter-title w-full md:w-[34%] md:flex-shrink-0">
             <div>
               {fullTrip.destination && (
                 <div className="mb-3 truncate text-xs uppercase tracking-[0.3em] text-white/55 md:text-sm">
@@ -867,7 +893,7 @@ function TripCarousel({
         className="relative w-full"
         style={
           {
-            '--card-w': 'clamp(86px, 23vw, 115px)',
+            '--card-w': 'clamp(59px, 15.6vw, 78px)',
             '--slot-gap': 'calc(var(--card-w) * 1.12)',
             height: 'calc(var(--card-w) * 1.7)',
           } as CSSProperties
@@ -984,32 +1010,34 @@ function OverviewBackground({
         hidden ? 'opacity-0' : 'opacity-100'
       }`}
     >
-      {trip.days.map((day, i) => {
-        const src = day.cover || (day.photos && day.photos[0]) || fallback;
-        if (!src) return null;
-        return (
-          <img
-            key={day.index}
-            src={src}
-            alt=""
-            aria-hidden="true"
-            className={`pointer-events-none absolute left-0 top-[calc(50%-50px)] w-full -translate-y-1/2 transition-opacity duration-1000 ease-out ${
-              i === activeDay ? 'opacity-100' : 'opacity-0'
-            }`}
-            style={{
-              maskImage:
-                'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
-              WebkitMaskImage:
-                'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
-            }}
-          />
-        );
-      })}
-      {/* 蒙版：顶部压暗让导航清晰，底部压暗让文字可读（与视频页一致） */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
-      <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/20" />
-      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0a0a0f] via-[#0a0a0f]/80 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/70 to-transparent" />
+      <div className="trip-enter-bg absolute inset-0">
+        {trip.days.map((day, i) => {
+          const src = day.cover || (day.photos && day.photos[0]) || fallback;
+          if (!src) return null;
+          return (
+            <img
+              key={day.index}
+              src={src}
+              alt=""
+              aria-hidden="true"
+              className={`pointer-events-none absolute left-0 top-[calc(50%-50px)] w-full -translate-y-1/2 transition-opacity duration-1000 ease-out ${
+                i === activeDay ? 'opacity-100' : 'opacity-0'
+              }`}
+              style={{
+                maskImage:
+                  'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+                WebkitMaskImage:
+                  'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+              }}
+            />
+          );
+        })}
+        {/* 蒙版：顶部压暗让导航清晰，底部压暗让文字可读（与视频页一致） */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/20" />
+        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0a0a0f] via-[#0a0a0f]/80 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/70 to-transparent" />
+      </div>
     </div>
   );
 }
@@ -1020,11 +1048,15 @@ function TripActivitiesView({
   track,
   activeDay,
   onSelectDay,
+  center,
+  hikingNote,
 }: {
   gps?: TripGpsData | null;
   track?: TripTrackData | null;
   activeDay: number;
   onSelectDay: (day: number) => void;
+  center?: [number, number];
+  hikingNote?: TripHikingNote | null;
 }) {
   const points = useMemo(() => {
     // 活动页按天移除指定描点；照片页数据不动
@@ -1047,34 +1079,50 @@ function TripActivitiesView({
     <div className="absolute inset-0 overflow-hidden">
       <TripActivitiesMap
         points={points}
-        track={activeDay === 4 ? track : null}
+        track={track}
         activeDay={activeDay + 1}
         onSelectDay={onSelectDay}
+        fallbackCenter={center ? [center[1], center[0]] : undefined}
+        hikingNoteDay={hikingNote?.day ?? null}
       />
 
-      {/* Day 5 徒步说明：纯文字，与左下标题栏同一栅格左对齐，仅带轨迹的当天显示 */}
-      {activeDay === 4 && track && (
-        <div className="pointer-events-none absolute inset-x-0 top-28 z-10">
+      {/* 徒步说明：按 settings.hikingNotes 配置的 Day 显示，纯文字，与左下标题栏同一栅格左对齐 */}
+      {hikingNote && (
+        <div
+          data-hiking-note
+          className="pointer-events-none absolute inset-x-0 top-28 z-10"
+        >
           <div className="mx-auto max-w-7xl px-5 md:px-6">
             <div
+              data-hiking-note-content
               className="w-full md:w-[34%]"
               style={{ textShadow: '0 1px 3px rgba(0,0,0,0.95), 0 0 20px rgba(0,0,0,0.65)' }}
             >
-              <div className="text-sm uppercase tracking-[0.22em] text-[#CEA472]">徒步</div>
+              <div className="text-sm uppercase tracking-[0.22em] text-[#CEA472]">
+                {hikingNote.kicker}
+              </div>
               <div className="mt-1 text-xl font-semibold leading-snug text-white md:text-[22px]">
-                麦理浩径一二段精华
+                {hikingNote.title}
               </div>
               <div className="mt-2.5 flex items-center gap-2.5 text-sm text-white/80">
                 <span className="inline-flex items-baseline gap-1 whitespace-nowrap">
                   <span className="text-white/70">里程</span>
-                  <span className="font-semibold tabular-nums text-white">10.65</span>
-                  <span className="text-white/75">Km</span>
+                  <span className="font-semibold tabular-nums text-white">
+                    {hikingNote.stats.distance.value}
+                  </span>
+                  {hikingNote.stats.distance.unit && (
+                    <span className="text-white/75">{hikingNote.stats.distance.unit}</span>
+                  )}
                 </span>
                 <span className="h-3.5 w-px flex-none bg-white/25" aria-hidden="true" />
                 <span className="inline-flex items-baseline gap-1 whitespace-nowrap">
                   <span className="text-white/70">爬升</span>
-                  <span className="font-semibold tabular-nums text-white">713</span>
-                  <span className="text-white/75">m</span>
+                  <span className="font-semibold tabular-nums text-white">
+                    {hikingNote.stats.ascent.value}
+                  </span>
+                  {hikingNote.stats.ascent.unit && (
+                    <span className="text-white/75">{hikingNote.stats.ascent.unit}</span>
+                  )}
                 </span>
               </div>
             </div>
@@ -1187,7 +1235,7 @@ function TripDayView({
             {/* Day 信息：手机端与总览标题使用同一固定位置规则，桌面端保持原布局 */}
             <div
               className="pointer-events-none absolute inset-x-0 z-40 px-5 md:pointer-events-auto md:static md:z-auto md:w-[34%] md:flex-shrink-0 md:px-0"
-              style={{ bottom: 'calc(clamp(86px, 23vw, 115px) * 1.7 + 84px)' }}
+              style={{ bottom: 'calc(clamp(59px, 15.6vw, 78px) * 1.7 + 84px)' }}
             >
               <div
                 className="mb-4 whitespace-nowrap text-4xl font-black leading-[0.95] tracking-tight text-white md:text-5xl lg:text-6xl xl:text-7xl"
@@ -1217,13 +1265,14 @@ function TripDayView({
 
 // ===================== 内容切换 =====================
 // ===================== 视频详情 =====================
-function TripVideoView() {
+function TripVideoView({ videos }: { videos: TripVideo[] }) {
   const [index, setIndex] = useState(0);
   // 声音状态：false = 静音；true = 当前背景视频取消静音
   const [soundOn, setSoundOn] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const total = TRIP_VIDEOS.length;
-  const current = TRIP_VIDEOS[index];
+  const cardsRef = useRef<HTMLDivElement>(null);
+  const total = videos.length;
+  const current = videos[index];
 
   const step = (direction: number) => setIndex(i => (i + direction + total) % total);
 
@@ -1243,6 +1292,20 @@ function TripVideoView() {
       }
     });
   }, [soundOn, index]);
+
+  // 让当前视频卡片滚动到可视区域中央；1 条时保持居中，多条溢出时跟随选中项
+  useEffect(() => {
+    const card = cardsRef.current?.querySelector<HTMLElement>(`[data-video-index="${index}"]`);
+    card?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, [index]);
+
+  if (!current) {
+    return (
+      <div className="absolute inset-0 flex items-center justify-center bg-[#0a0a0f]">
+        <div className="text-sm text-[#CEA472]/70">暂无视频</div>
+      </div>
+    );
+  }
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#0a0a0f]">
@@ -1294,21 +1357,26 @@ function TripVideoView() {
                 </button>
               </div>
 
-              {/* 视频帧卡片 */}
-              <div className="flex items-end gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:gap-4 md:overflow-visible">
-                {TRIP_VIDEOS.map((item, i) => (
-                  <button
-                    key={item.bvid}
-                    type="button"
-                    onClick={() => setIndex(i)}
-                    aria-label={`播放 ${item.title}`}
-                    aria-pressed={i === index}
-                    className={`group relative w-[46%] max-w-[280px] shrink-0 overflow-hidden transition-all duration-500 ease-out md:w-auto md:flex-1 ${
-                      i === index
-                        ? 'opacity-100 shadow-[0_18px_45px_-12px_rgba(206,164,114,0.55)]'
-                        : 'opacity-60 hover:opacity-90'
-                    }`}
-                  >
+              {/* 视频帧卡片：固定卡片宽高与间距，数量变化时只增减卡片，不拉伸/压缩 */}
+              <div
+                ref={cardsRef}
+                className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                <div className="mx-auto flex w-max items-end gap-3 md:gap-4">
+                  {videos.map((item, i) => (
+                    <button
+                      key={item.bvid}
+                      type="button"
+                      data-video-index={i}
+                      onClick={() => setIndex(i)}
+                      aria-label={`播放 ${item.title}`}
+                      aria-pressed={i === index}
+                      className={`group relative w-[160px] shrink-0 overflow-hidden transition-all duration-500 ease-out md:w-[200px] ${
+                        i === index
+                          ? 'opacity-100 shadow-[0_18px_45px_-12px_rgba(206,164,114,0.55)]'
+                          : 'opacity-60 hover:opacity-90'
+                      }`}
+                    >
                     <div className="relative aspect-video w-full">
                       <img
                         src={item.cover}
@@ -1336,6 +1404,7 @@ function TripVideoView() {
                     />
                   </button>
                 ))}
+                </div>
               </div>
 
               {/* 底部翻页：与照片轮播统一使用紧凑计数 */}

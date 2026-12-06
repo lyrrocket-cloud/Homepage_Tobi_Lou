@@ -1,5 +1,20 @@
 import type { TripData } from '@/lib/trips';
 
+export interface TripHikingMetric {
+  value: string;
+  unit?: string;
+}
+
+export interface TripHikingNote {
+  day: number; // 1-based，对应 Day 01
+  kicker: string;
+  title: string;
+  stats: {
+    distance: TripHikingMetric;
+    ascent: TripHikingMetric;
+  };
+}
+
 // Trip 页可覆盖的设置（持久化到 data/trips/<slug>/settings.json）
 export interface TripSettings {
   mainCover?: string;      // 首页/旅行集卡片封面（存储 key）
@@ -8,6 +23,7 @@ export interface TripSettings {
   startDate?: string;      // 开始日期 YYYY-MM-DD
   endDate?: string;        // 结束日期 YYYY-MM-DD
   covers?: Record<string, string>; // 每日封面，key 为 day.index
+  hikingNotes?: TripHikingNote[];  // 按天配置的徒步说明卡片
 }
 
 const KEY_RE = /^[A-Za-z0-9][A-Za-z0-9/_.-]{0,300}$/;
@@ -18,6 +34,50 @@ function cleanKey(value: unknown): string | undefined {
   const key = value.trim();
   if (!key || key.includes('..') || !KEY_RE.test(key)) return undefined;
   return key;
+}
+
+function cleanMetric(value: unknown): TripHikingMetric | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const raw = value as Record<string, unknown>;
+  const text =
+    typeof raw.value === 'number'
+      ? String(raw.value)
+      : typeof raw.value === 'string'
+        ? raw.value.trim()
+        : '';
+  if (!text || !/^\d{1,6}(?:\.\d{1,3})?$/.test(text)) return undefined;
+  const unit = typeof raw.unit === 'string' ? raw.unit.trim().slice(0, 8) : '';
+  return unit ? { value: text, unit } : { value: text };
+}
+
+function cleanHikingNotes(value: unknown): TripHikingNote[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const notes: TripHikingNote[] = [];
+  const seenDays = new Set<number>();
+  for (const item of value.slice(0, 30)) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+    const raw = item as Record<string, unknown>;
+    const day = Number(raw.day);
+    if (!Number.isInteger(day) || day < 1 || day > 99 || seenDays.has(day)) continue;
+    const kicker = typeof raw.kicker === 'string' ? raw.kicker.trim().slice(0, 20) : '';
+    const title = typeof raw.title === 'string' ? raw.title.trim().slice(0, 80) : '';
+    const stats =
+      raw.stats && typeof raw.stats === 'object' && !Array.isArray(raw.stats)
+        ? (raw.stats as Record<string, unknown>)
+        : null;
+    if (!stats) continue;
+    const distance = cleanMetric(stats.distance);
+    const ascent = cleanMetric(stats.ascent);
+    if (!title || !distance || !ascent) continue;
+    notes.push({
+      day,
+      kicker: kicker || '徒步',
+      title,
+      stats: { distance, ascent },
+    });
+    seenDays.add(day);
+  }
+  return notes.length > 0 ? notes : undefined;
 }
 
 function cleanDate(value: unknown): string | undefined {
@@ -71,6 +131,9 @@ export function sanitizeTripSettings(input: unknown): TripSettings {
     }
     if (Object.keys(covers).length > 0) settings.covers = covers;
   }
+
+  const hikingNotes = cleanHikingNotes(raw.hikingNotes);
+  if (hikingNotes) settings.hikingNotes = hikingNotes;
 
   return settings;
 }

@@ -303,6 +303,38 @@ html.lenis body {
   animation: none;
 }
 
+/* ===== 行程页 · 进入错峰淡入（L2 区块层） =====
+   只作用于背景/返回/标题/轮播这些具体区块，不给整页容器加 opacity/transform。
+   与 template.tsx 的全屏遮罩配合：遮罩 0.4s 褪去时，背景 → 标题 → 轮播依次浮现。 */
+@keyframes trip-enter-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes trip-enter-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.trip-enter-bg {
+  animation: trip-enter-fade 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards;
+}
+.trip-enter-back {
+  animation: trip-enter-fade 0.5s ease-out 0.2s backwards;
+}
+.trip-enter-title {
+  animation: trip-enter-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.26s backwards;
+}
+.trip-enter-carousel {
+  animation: trip-enter-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.4s backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .trip-enter-bg,
+  .trip-enter-back,
+  .trip-enter-title,
+  .trip-enter-carousel {
+    animation: none;
+  }
+}
+
 /* 逐字标题：SplitText 生成的字符 */
 .split-char {
   display: inline-block;

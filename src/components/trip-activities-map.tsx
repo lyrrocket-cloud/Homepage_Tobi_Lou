@@ -20,19 +20,29 @@ interface TripActivitiesMapProps {
   track?: TripTrackData | null;
   activeDay: number;
   onSelectDay?: (day: number) => void;
+  // 没有点位时用于定位的地图中心 [lat, lng]
+  fallbackCenter?: [number, number];
+  // 配置了徒步说明的 Day（1-based），用于给左上角文字预留取景空间
+  hikingNoteDay?: number | null;
 }
 
-// GeoJSON（[lng, lat]）转 Leaflet 的 [lat, lng]
-function trackSegments(track?: TripTrackData | null): [number, number][][] {
-  if (!track) return [];
-  return track.features
-    .filter(feature => feature.geometry?.type === 'LineString')
-    .map(feature =>
-      feature.geometry.coordinates
-        .map(([lng, lat]) => [lat, lng] as [number, number])
-        .filter(([lat, lng]) => Number.isFinite(lat) && Number.isFinite(lng)),
-    )
-    .filter(segment => segment.length > 1);
+// GeoJSON（[lng, lat]）转 Leaflet 的 [lat, lng]，按 feature.properties.day 分组
+function trackSegmentsByDay(track?: TripTrackData | null): Map<number, [number, number][][]> {
+  const byDay = new Map<number, [number, number][][]>();
+  if (!track) return byDay;
+  for (const feature of track.features) {
+    if (feature.geometry?.type !== 'LineString') continue;
+    const day = Number(feature.properties?.day ?? 5);
+    if (!Number.isFinite(day)) continue;
+    const segment = feature.geometry.coordinates
+      .map(([lng, lat]) => [lat, lng] as [number, number])
+      .filter(([lat, lng]) => Number.isFinite(lat) && Number.isFinite(lng));
+    if (segment.length < 2) continue;
+    const list = byDay.get(day) ?? [];
+    list.push(segment);
+    byDay.set(day, list);
+  }
+  return byDay;
 }
 
 // 本地优先、远端兜底：清单命中时直接取 /tiles，未命中或本地 404 时回落 OSM.de
@@ -99,19 +109,28 @@ function boundsOfDay(points: Array<{ lat: number; lng: number }>) {
 }
 
 // 活动页背景地图：本地瓦片优先 + 远端兜底，低一级 zoom 占位，金色描点
-export function TripActivitiesMap({ points, track, activeDay, onSelectDay }: TripActivitiesMapProps) {
+export function TripActivitiesMap({
+  points,
+  track,
+  activeDay,
+  onSelectDay,
+  fallbackCenter,
+  hikingNoteDay,
+}: TripActivitiesMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef<{ marker: L.CircleMarker; day: number }[]>([]);
   const trackLayersRef = useRef<L.Polyline[]>([]);
-  const trackSegmentsRef = useRef<[number, number][][]>([]);
+  const trackSegmentsByDayRef = useRef<Map<number, [number, number][][]>>(new Map());
   const refitRef = useRef<() => void>(() => {});
   const fitDayRef = useRef<(day: number, animate: boolean) => void>(() => {});
   const lastFitDayRef = useRef<number | null>(null);
   const fitTimerRef = useRef<number | null>(null);
   const activeDayRef = useRef(activeDay);
   const onSelectDayRef = useRef(onSelectDay);
+  const hikingNoteDayRef = useRef(hikingNoteDay);
   const pointsRef = useRef(points);
+  const fallbackCenterRef = useRef(fallbackCenter);
   const localTilesRef = useRef<Set<string>>(new Set());
   const prefetchedRef = useRef<Set<string>>(new Set());
   const [mapReady, setMapReady] = useState(false);
@@ -125,11 +144,15 @@ export function TripActivitiesMap({ points, track, activeDay, onSelectDay }: Tri
   }, [onSelectDay]);
 
   useEffect(() => {
+    hikingNoteDayRef.current = hikingNoteDay;
+  }, [hikingNoteDay]);
+
+  useEffect(() => {
     pointsRef.current = points;
   }, [points]);
 
   useEffect(() => {
-    trackSegmentsRef.current = trackSegments(track);
+    trackSegmentsByDayRef.current = trackSegmentsByDay(track);
   }, [track]);
 
   // 初始化地图：先读本地瓦片清单；清单不可用时全部走远端
@@ -182,7 +205,7 @@ export function TripActivitiesMap({ points, track, activeDay, onSelectDay }: Tri
       const initial = pointsRef.current.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
       const first = initial.find(p => p.day === activeDayRef.current) ?? initial[0];
       if (first) map.setView([first.lat, first.lng], 12);
-      else map.setView([23.05, 115.5], 7);
+      else map.setView(fallbackCenterRef.current ?? [23.05, 115.5], 9);
 
       // 轨迹专用 pane：位于瓦片(200)/压暗层之上、描点 overlay(400) 之下
       const trackPane = map.createPane('tripTrackPane');
@@ -271,12 +294,13 @@ export function TripActivitiesMap({ points, track, activeDay, onSelectDay }: Tri
     const fitDay = (day: number, animate: boolean) => {
       const dayPoints = valid.filter(p => p.day === day);
       if (!dayPoints.length) return;
-      // Day5 取景同时包住当天点位与整条徒步轨迹
-      const hasTrack = day === 5 && trackSegmentsRef.current.length > 0;
+      // 取景同时包住当天点位与当天轨迹
+      const trackLines = trackSegmentsByDayRef.current.get(day) ?? [];
+      const hasTrack = trackLines.length > 0;
       const fitPoints: Array<{ lat: number; lng: number }> = hasTrack
         ? [
             ...dayPoints,
-            ...trackSegmentsRef.current.flatMap(segment =>
+            ...trackLines.flatMap(segment =>
               segment.map(([lat, lng]) => ({ lat, lng })),
             ),
           ]
@@ -286,8 +310,9 @@ export function TripActivitiesMap({ points, track, activeDay, onSelectDay }: Tri
       const size = map.getSize();
       const isCompact = size.x < 768;
       const padX = isCompact ? 24 : 64;
-      // Day5 左上角有纯文字说明，预留到文字底部以下，避免遮挡点位/轨迹
-      const topInset = hasTrack ? (isCompact ? 212 : 214) : isCompact ? 96 : 72;
+      // 配置了徒步说明的当天，左上角文字需要预留到文字底部以下；其他天不占这块
+      const hasNote = hikingNoteDayRef.current === day;
+      const topInset = hasNote ? (isCompact ? 212 : 214) : isCompact ? 96 : 72;
       // 底部留出标题与 Day 轮播的高度
       const rawBottom = Math.round(size.y * (isCompact ? 0.46 : 0.3));
       const bottomInset = Math.min(rawBottom, Math.max(40, size.y - topInset - 120));
@@ -325,7 +350,7 @@ export function TripActivitiesMap({ points, track, activeDay, onSelectDay }: Tri
     lastFitDayRef.current = activeDayRef.current;
   }, [points, mapReady]);
 
-  // Day5 金色轨迹：只在当天显示；轨迹 pane 位于压暗层之上、点位之下
+  // 当天金色轨迹：按 properties.day 自动匹配；轨迹 pane 位于压暗层之上、点位之下
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -336,9 +361,9 @@ export function TripActivitiesMap({ points, track, activeDay, onSelectDay }: Tri
     };
 
     clearTrack();
-    if (activeDay !== 5) return clearTrack;
+    const segments = trackSegmentsByDayRef.current.get(activeDay) ?? [];
 
-    trackSegmentsRef.current.forEach(segment => {
+    segments.forEach(segment => {
       const line = L.polyline(segment, {
         pane: 'tripTrackPane',
         color: '#E3C07E',
