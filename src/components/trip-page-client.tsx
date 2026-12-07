@@ -131,6 +131,38 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
   const [viewDay, setViewDay] = useState<number | null>(null);
   // 日期视图里保留当前（或最后一次）展示的 Day，保证退场动画期间内容不消失
   const [shownDay, setShownDay] = useState<number | null>(null);
+  // 同步 ref：closeDay 里需要访问最新值但不想把 shownDay 加进 deps
+  const shownDayRef = useRef<number | null>(null);
+  useEffect(() => { shownDayRef.current = shownDay; }, [shownDay]);
+  // Day 详情触发元素 ref：closeDay 后焦点归位
+  const focusTriggerRef = useRef<HTMLElement | null>(null);
+  // 活动页底部安全区：由底部 Day 轮播实际高度决定
+  const [bottomInset, setBottomInset] = useState<number | null>(null);
+  const carouselShellRef = useRef<HTMLDivElement | null>(null);
+
+  // ResizeObserver 测底部 Day 轮播的实际像素高度，作为活动页底部安全区
+  useEffect(() => {
+    const el = carouselShellRef.current;
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      if (!r.width && !r.height) return;
+      const rootH = window.innerHeight || document.documentElement.clientHeight;
+      const inset = Math.round(rootH - r.top);
+      setBottomInset(prev => (prev !== inset ? inset : prev));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    const mo = new ResizeObserver(measure);
+    mo.observe(document.documentElement);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      mo.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
 
   // 行程设置：标题/地点/日期/主封面/每日封面
   const [settings, setSettings] = useState<TripSettings>(initialSettings ?? {});
@@ -221,11 +253,27 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
   }, []);
 
   const openDay = useCallback((index: number) => {
+    const activeEl = document.activeElement as HTMLElement | null;
+    if (activeEl && activeEl !== document.body) focusTriggerRef.current = activeEl;
     setShownDay(index);
     setViewDay(index);
   }, []);
 
-  const closeDay = useCallback(() => setViewDay(null), []);
+  const closeDay = useCallback(() => {
+    const trigger = focusTriggerRef.current;
+    setViewDay(null);
+    requestAnimationFrame(() => {
+      if (trigger && document.contains(trigger) && !trigger.closest('[inert]')) {
+        trigger.focus();
+      } else {
+        const carouselCard = document.querySelector<HTMLElement>(
+          `[data-day-card="${shownDayRef.current ?? 0}"]`,
+        );
+        carouselCard?.focus();
+      }
+      focusTriggerRef.current = null;
+    });
+  }, []);
 
   // 切换内容：离开照片时收起日期详情，首次进入视频时再挂载视频内容
   const changeTab = useCallback((next: TripTab) => {
@@ -270,35 +318,34 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
 
   return (
     <div className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden text-white">
-      {/* 照片层（当前页面内容） */}
+      {/* 照片层（总览背景） */}
       <div
         inert={tab !== 'photos' || viewDay !== null}
-        aria-hidden={tab !== 'photos'}
+        aria-hidden={tab !== 'photos' || viewDay !== null}
         className={`absolute inset-0 transition-all duration-700 ease-out ${
           tab === 'photos' ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
         }`}
       >
-        {/* 总览全屏背景（跟随当前 Day 切换） */}
         <OverviewBackground trip={fullTrip} activeDay={activeDay} hidden={viewDay !== null} />
+      </div>
 
-        {/* 日期详情层 */}
-        <div
-          inert={viewDay === null}
-          aria-hidden={viewDay === null}
-          className={`absolute inset-0 transition-all duration-700 ease-out ${
-            viewDay !== null ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'
-          }`}
-        >
-          {shownDay !== null && (
-            <TripDayView
-              key={shownDay}
-              trip={fullTrip}
-              dayIndex={shownDay}
-              active={viewDay !== null}
-              onBack={closeDay}
-            />
-          )}
-        </div>
+      {/* Day 详情层：顶层兄弟，避免祖先 inert 污染 */}
+      <div
+        inert={tab !== 'photos' || viewDay === null}
+        aria-hidden={tab !== 'photos' || viewDay === null}
+        className={`absolute inset-0 transition-all duration-700 ease-out ${
+          viewDay !== null ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
+        }`}
+      >
+        {shownDay !== null && (
+          <TripDayView
+            key={shownDay}
+            trip={fullTrip}
+            dayIndex={shownDay}
+            active={viewDay !== null}
+            onBack={closeDay}
+          />
+        )}
       </div>
 
       {/* 视频层：容器始终挂载，保证首次切换也有过渡动效；视频内容首次进入才挂载，不因 tab 切换卸载 */}
@@ -313,6 +360,7 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
           <TripVideoView
             videos={TRIP_VIDEOS[trip.slug] ?? []}
             active={tab === 'videos'}
+            coverFallback={fullTrip.cover ? tripImageUrl(fullTrip.cover) : undefined}
           />
         )}
       </div>
@@ -337,12 +385,14 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
                 note => note.day === (previewDay ?? activeDay) + 1,
               ) ?? null
             }
+            bottomInset={bottomInset}
           />
         )}
       </div>
 
       {/* 照片总览 / 活动页共用同一个 Day 轮播实例，切换视图不重新挂载/请求封面 */}
       <div
+        ref={carouselShellRef}
         className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 transition-all duration-700 ease-out ${
           showDayCarousel ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}
@@ -1005,9 +1055,12 @@ function TripCarousel({
       <div className="mt-2 flex items-center justify-center gap-4 md:mt-3">
         <button
           type="button"
-          onClick={() => step(-1)}
+          tabIndex={enabled && total > 1 ? 0 : -1}
+          aria-hidden={!enabled || total <= 1}
+          disabled={!enabled || total <= 1}
           aria-label="上一项"
-          className="-my-2.5 px-3 py-2.5 text-sm text-white/40 transition-colors hover:text-[#CEA472]"
+          onClick={() => step(-1)}
+          className="-my-2.5 px-3 py-2.5 text-sm text-white/40 transition-colors hover:text-[#CEA472] disabled:pointer-events-none disabled:opacity-20"
         >
           ←
         </button>
@@ -1016,9 +1069,12 @@ function TripCarousel({
         </span>
         <button
           type="button"
-          onClick={() => step(1)}
+          tabIndex={enabled && total > 1 ? 0 : -1}
+          aria-hidden={!enabled || total <= 1}
+          disabled={!enabled || total <= 1}
           aria-label="下一项"
-          className="-my-2.5 px-3 py-2.5 text-sm text-white/40 transition-colors hover:text-[#CEA472]"
+          onClick={() => step(1)}
+          className="-my-2.5 px-3 py-2.5 text-sm text-white/40 transition-colors hover:text-[#CEA472] disabled:pointer-events-none disabled:opacity-20"
         >
           →
         </button>
@@ -1085,6 +1141,7 @@ function TripActivitiesView({
   onSelectDay,
   center,
   hikingNote,
+  bottomInset,
 }: {
   gps?: TripGpsData | null;
   track?: TripTrackData | null;
@@ -1092,6 +1149,7 @@ function TripActivitiesView({
   onSelectDay: (day: number) => void;
   center?: [number, number];
   hikingNote?: TripHikingNote | null;
+  bottomInset?: number | null;
 }) {
   const points = useMemo(() => {
     // 活动页按天移除指定描点；照片页数据不动
@@ -1119,6 +1177,7 @@ function TripActivitiesView({
         onSelectDay={onSelectDay}
         fallbackCenter={center ? [center[1], center[0]] : undefined}
         hikingNoteDay={hikingNote?.day ?? null}
+        bottomInset={bottomInset}
       />
 
       {/* 徒步说明：按 settings.hikingNotes 配置的 Day 显示，纯文字，与左下标题栏同一栅格左对齐 */}
@@ -1299,9 +1358,16 @@ function TripDayView({
 
 // ===================== 内容切换 =====================
 // ===================== 视频详情 =====================
-function TripVideoView({ videos, active = true }: { videos: TripVideo[]; active?: boolean }) {
+function TripVideoView({
+  videos,
+  active = true,
+  coverFallback,
+}: {
+  videos: TripVideo[];
+  active?: boolean;
+  coverFallback?: string;
+}) {
   const [index, setIndex] = useState(0);
-  // 声音状态：false = 静音；true = 当前背景视频取消静音
   const [soundOn, setSoundOn] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -1311,35 +1377,26 @@ function TripVideoView({ videos, active = true }: { videos: TripVideo[]; active?
 
   const step = (direction: number) => setIndex(i => (i + direction + total) % total);
 
-  // 隐藏时暂停视频，避免后台出声；恢复可见时尝试续播
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (!active) {
-      video.pause();
-    } else if (video.paused) {
-      void video.play().catch(() => {});
-    }
-  }, [active, index]);
+  // 仅切换视频时清除上一轮失败标记（不随 tab 切换清）
+  useEffect(() => { setVideoError(false); }, [index]);
 
-  // 切换 index 或声音时：更新 muted + 清除错误 + 触发加载
+  // 切换声音：只更新 muted
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
     video.muted = !soundOn;
-    setVideoError(false);
-    if (!active) return;
-    if (!video.paused) return;
-    void video.play().catch(() => {
-      if (!video.muted) {
-        video.muted = true;
-        setSoundOn(false);
-        void video.play().catch(() => {});
-      }
-    });
-  }, [soundOn, index, active]);
+  }, [soundOn]);
 
-  // 让当前视频卡片滚动到可视区域中央；1 条时保持居中，多条溢出时跟随选中项
+  // 可见性变化：暂停 / 恢复播放 / 保留失败提示
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (!active) { video.pause(); return; }
+    if (video.error) { setVideoError(true); return; }
+    if (video.paused) void video.play().catch(() => {});
+  }, [active, index]);
+
+  // 让当前视频卡片滚动到可视区域中央
   useEffect(() => {
     const card = cardsRef.current?.querySelector<HTMLElement>(`[data-video-index="${index}"]`);
     card?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -1353,19 +1410,27 @@ function TripVideoView({ videos, active = true }: { videos: TripVideo[]; active?
     void video.play().catch(() => {});
   }, []);
 
-  // 缩略图 onError 回退：黑金占位，防止无限循环
-  const handleCoverError = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
-    const img = e.currentTarget;
-    if (img.dataset.fallbackShown) return;
-    img.dataset.fallbackShown = '1';
-    img.style.display = 'none';
-    const parent = img.parentElement;
-    if (!parent) return;
-    const placeholder = document.createElement('div');
-    placeholder.className = 'absolute inset-0 flex items-center justify-center bg-[#0a0a0f] text-[10px] tracking-wider text-[#CEA472]/60';
-    placeholder.textContent = 'COVER';
-    parent.appendChild(placeholder);
-  }, []);
+  // 缩略图 onError 回退：先尝试同源 trip 封面，再失败才显示黑金占位
+  const handleCoverError = useCallback(
+    (e: React.SyntheticEvent<HTMLImageElement>) => {
+      const img = e.currentTarget;
+      if (img.dataset.fallbackShown) return;
+      img.dataset.fallbackShown = '1';
+      if (coverFallback && img.src !== coverFallback) {
+        img.src = coverFallback;
+        return;
+      }
+      img.style.display = 'none';
+      const parent = img.parentElement;
+      if (!parent) return;
+      const placeholder = document.createElement('div');
+      placeholder.className =
+        'absolute inset-0 flex items-center justify-center bg-[#0a0a0f] text-[10px] tracking-wider text-[#CEA472]/60';
+      placeholder.textContent = 'COVER';
+      parent.appendChild(placeholder);
+    },
+    [coverFallback],
+  );
 
   if (!current) {
     return (

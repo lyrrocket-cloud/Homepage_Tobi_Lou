@@ -28,8 +28,16 @@ const config = [
       },
     },
   },
+  // trip-page-client.tsx 中 <img> 均为用户动态上传图片（tripImageUrl / Supabase Storage），
+  // 无法使用 next/image（需要固定 remotePatterns 配置，动态 src 不匹配），禁用该规则
   {
-    // 历史遗留文件：本轮不修改的文件放宽严格规则
+    files: ['src/components/trip-page-client.tsx'],
+    rules: {
+      '@next/next/no-img-element': 'off',
+    },
+  },
+  // 历史遗留文件：本轮不修改的文件放宽严格规则
+  {
     files: [
       'src/app/api/**/*.ts',
       'src/app/page.tsx',
