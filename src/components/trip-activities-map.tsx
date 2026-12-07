@@ -47,7 +47,8 @@ function trackSegmentsByDay(track?: TripTrackData | null): Map<number, [number, 
   return byDay;
 }
 
-// 本地优先、远端兜底：清单命中时直接取 /tiles，未命中或本地 404 时回落 OSM.de
+// 本地优先、远端兜底：清单命中时按 WebP → PNG → OSM.de 顺序回退
+// 清单未命中时直接走远端，不多发两次本地 404
 class LocalFirstTileLayer extends L.TileLayer {
   private localTiles: Set<string>;
 
@@ -63,17 +64,31 @@ class LocalFirstTileLayer extends L.TileLayer {
     const key = `${coords.z}/${coords.x}/${coords.y}`;
     const sub = ['a', 'b', 'c'][Math.abs(coords.x + coords.y) % 3];
     const remoteUrl = `https://${sub}.tile.openstreetmap.de/${key}.png`;
-    let fellBack = false;
-    tile.onload = () => done(undefined, tile);
+    const hasLocal = this.localTiles.has(key);
+    // 回退顺序：WebP（清单命中才尝试，省 404）→ PNG → 远端
+    const candidates: string[] = hasLocal
+      ? [`/tiles/${key}.webp`, `/tiles/${key}.png`, remoteUrl]
+      : [remoteUrl];
+
+    let phase = 0 as 0 | 1 | 2 | 3;
+    let settled = false;
+    const callDone = (err?: Error) => {
+      if (settled) return;
+      settled = true;
+      done(err, tile);
+    };
+
+    tile.onload = () => callDone();
     tile.onerror = () => {
-      if (!fellBack) {
-        fellBack = true;
-        tile.src = remoteUrl;
+      phase++;
+      if (phase >= candidates.length) {
+        callDone(new Error(`tile ${key} failed after ${candidates.length} tries`));
         return;
       }
-      done(new Error(`tile ${key} failed`), tile);
+      // 已走到远端 → 不再换源
+      tile.src = candidates[phase];
     };
-    tile.src = this.localTiles.has(key) ? `/tiles/${key}.png` : remoteUrl;
+    tile.src = candidates[0];
     return tile;
   }
 }

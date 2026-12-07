@@ -103,6 +103,22 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
       },
       {
+        // 本地地图瓦片：客户端 7 天强缓存，CDN 24h 异步更新
+        // 不使用 immutable — z/x/y 文件名不带版本号，若批量更新瓦片需让浏览器能发现变化
+        source: '/tiles/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
+        // 瓦片清单：小体积，走协商缓存即可，改动后能及时生效
+        source: '/tiles/manifest.json',
+        headers: [{ key: 'Cache-Control', value: 'no-cache' }],
+      },
+      {
         // dev 下 chunk 文件名不带 hash，若长缓存会导致浏览器执行旧 chunk 报错
         source: '/_next/static/:path*',
         headers: [

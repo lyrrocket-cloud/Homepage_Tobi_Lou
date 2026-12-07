@@ -825,6 +825,98 @@ function TripSettingsDialog({
   );
 }
 
+// ===================== 图片尺寸 helper =====================
+// 允许的尺寸档位（与 Trip 封面代理接口对齐）
+const ALLOWED_WIDTHS = [400, 900, 1600] as const;
+type AllowedWidth = (typeof ALLOWED_WIDTHS)[number];
+
+/**
+ * 给图片 URL 追加 ?w=<width>（或 &w=，若已有 query）。
+ * 只在 src 不含 width 参数时追加；已带 w= 的地址直接返回。
+ * 不调用 tripImageUrl：调用方应提前把 Supabase 裸 key 转成 /api/image/<key>。
+ */
+function withImageWidth(src: string, width: AllowedWidth): string {
+  if (!src) return src;
+  if (!ALLOWED_WIDTHS.includes(width)) {
+    // 兜底：找最接近的档位
+    const nearest = ALLOWED_WIDTHS.reduce((prev, cur) =>
+      Math.abs(cur - width) < Math.abs(prev - width) ? cur : prev,
+    );
+    width = nearest;
+  }
+  // 已有 w= 参数 → 直接返回
+  if ([/[?&]w=\d+/, /[?&]width=\d+/].some(re => re.test(src))) return src;
+  const sep = src.includes('?') ? '&' : '?';
+  return `${src}${sep}w=${width}`;
+}
+
+// ===================== <picture> 全屏背景组件 =====================
+interface PictureBgProps {
+  src: string;
+  alt?: string;
+  ariaHidden?: boolean;
+  loading?: 'lazy' | 'eager';
+  fetchPriority?: 'high' | 'low' | 'auto';
+  style?: CSSProperties;
+  className?: string;
+  /** 额外包裹层（mask/transform），供 TripDayView / OverviewBackground 复用 */
+  wrapperClassName?: string;
+  /** 非当前背景：不预加载 1600 版本，只用 900 作为单一 src */
+  current?: boolean;
+}
+
+/**
+ * 全屏封面用 <picture>：手机用 900，桌面 1600。
+ * 默认 img src 回退 900，保证不支持 picture 时仍有图。
+ * 非当前背景（current=false）时只出 900，不预加载 1600。
+ */
+function PictureBg({
+  src,
+  alt = '',
+  ariaHidden = true,
+  loading = 'lazy',
+  fetchPriority = 'auto',
+  style,
+  className,
+  wrapperClassName,
+  current = true,
+}: PictureBgProps) {
+  if (!src) return null;
+  const src900 = withImageWidth(src, 900);
+  const src1600 = withImageWidth(src, 1600);
+  const imgWidth = current ? 1600 : 900; // 当前背景走 1600，非当前只加载 900
+
+  const img = (
+    <img
+      key={src900}
+      src={withImageWidth(src, imgWidth)}
+      alt={alt}
+      aria-hidden={ariaHidden}
+      loading={loading}
+      fetchPriority={fetchPriority}
+      decoding="async"
+      className={className}
+      style={style}
+    />
+  );
+
+  if (!current) {
+    // 非当前背景：不 <picture>，只用单一 src，避免预加载 1600
+    return wrapperClassName ? <div className={wrapperClassName}>{img}</div> : img;
+  }
+
+  return (
+    <picture>
+      {/* 手机窄屏：只选 900 */}
+      <source media="(max-width: 767px)" srcSet={src900} />
+      {/* 桌面：1600 */}
+      <source media="(min-width: 768px)" srcSet={src1600} />
+      {/* 兜底：浏览器不支持 picture 时走 900 */}
+      {wrapperClassName ? <div className={wrapperClassName}>{img}</div> : img}
+    </picture>
+  );
+}
+
 // ===================== 共用轮播组件 =====================
 interface CarouselItem {
   image: string;
@@ -1025,7 +1117,13 @@ function TripCarousel({
               }}
             >
               {item.image && (
-                <img src={item.image} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                <img
+                  src={withImageWidth(item.image, 400)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent" />
               <div
@@ -1094,6 +1192,40 @@ function OverviewBackground({
   hidden: boolean;
 }) {
   const fallback = trip.cover ? tripImageUrl(trip.cover) : '';
+  const currentDay = trip.days[activeDay] ?? trip.days[0];
+  const currentSrc = currentDay
+    ? currentDay.cover || (currentDay.photos && currentDay.photos[0]) || fallback
+    : fallback;
+
+  // TripDayView 同款双轨：保留上一张用于 cross-fade，1.1s 后卸载
+  const lastSrcRef = useRef<string>(currentSrc);
+  const [previousSrc, setPreviousSrc] = useState<string | null>(null);
+  useEffect(() => {
+    if (currentSrc && currentSrc !== lastSrcRef.current) {
+      setPreviousSrc(lastSrcRef.current || null);
+      lastSrcRef.current = currentSrc;
+      const t = setTimeout(() => setPreviousSrc(null), 1100);
+      return () => clearTimeout(t);
+    }
+  }, [currentSrc]);
+
+  // 首屏第一张 → eager + high；其余一律 lazy + auto
+  const isFirstDay = activeDay === 0;
+
+  const maskStyle: CSSProperties = {
+    maskImage: 'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+    WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+  };
+
+  const imgStyle: CSSProperties = {
+    pointerEvents: 'none',
+    position: 'absolute',
+    left: 0,
+    top: 'calc(50% - 50px)',
+    width: '100%',
+    transform: 'translateY(-50%)',
+    ...maskStyle,
+  };
 
   return (
     <div
@@ -1102,27 +1234,30 @@ function OverviewBackground({
       }`}
     >
       <div className="trip-enter-bg absolute inset-0">
-        {trip.days.map((day, i) => {
-          const src = day.cover || (day.photos && day.photos[0]) || fallback;
-          if (!src) return null;
-          return (
-            <img
-              key={day.index}
-              src={src}
-              alt=""
-              aria-hidden="true"
-              className={`pointer-events-none absolute left-0 top-[calc(50%-50px)] w-full -translate-y-1/2 transition-opacity duration-1000 ease-out ${
-                i === activeDay ? 'opacity-100' : 'opacity-0'
-              }`}
-              style={{
-                maskImage:
-                  'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
-                WebkitMaskImage:
-                  'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
-              }}
-            />
-          );
-        })}
+        {/* 上一张（过渡淡出，1.1s 后卸载） — 单 src 900，不给 1600 预加载 */}
+        {previousSrc && previousSrc !== currentSrc && (
+          <PictureBg
+            key={`prev-${previousSrc}`}
+            src={previousSrc}
+            className="transition-opacity duration-1000 ease-out opacity-0"
+            style={imgStyle}
+            loading="lazy"
+            fetchPriority="low"
+            current={false}
+          />
+        )}
+        {/* 当前 Day — picture 元素，手机 900 / 桌面 1600；首屏 eager + high */}
+        {currentSrc && (
+          <PictureBg
+            key={`cur-${activeDay}`}
+            src={currentSrc}
+            className="transition-opacity duration-1000 ease-out opacity-100"
+            style={imgStyle}
+            loading={isFirstDay ? 'eager' : 'lazy'}
+            fetchPriority={isFirstDay ? 'high' : 'auto'}
+            current
+          />
+        )}
         {/* 蒙版：顶部压暗让导航清晰，底部压暗让文字可读（与视频页一致） */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/20" />
@@ -1267,38 +1402,29 @@ function TripDayView({
     ),
   }));
 
+  const maskWrap =
+    'pointer-events-none absolute left-0 top-[calc(50%-50px)] w-full -translate-y-1/2 overflow-hidden';
+  const maskStyle: CSSProperties = {
+    maskImage: 'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+    WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+  };
+
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#0a0a0f]">
       {/* 背景：当前轮播照片横向铺满，上下留黑并羽化（与视频页一致） */}
       {prevPhoto && (
-        <div
-          className="pointer-events-none absolute left-0 top-[calc(50%-50px)] w-full -translate-y-1/2 overflow-hidden"
-          style={{
-            maskImage:
-              'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
-            WebkitMaskImage:
-              'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
-          }}
-        >
-          <img src={prevPhoto} alt="" aria-hidden="true" className="w-full" />
+        <div className={maskWrap} style={maskStyle}>
+          <PictureBg src={prevPhoto} className="w-full" loading="lazy" fetchPriority="low" current={false} />
         </div>
       )}
       {currentPhoto && (
-        <div
-          className="pointer-events-none absolute left-0 top-[calc(50%-50px)] w-full -translate-y-1/2 overflow-hidden"
-          style={{
-            maskImage:
-              'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
-            WebkitMaskImage:
-              'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
-          }}
-        >
-          <img
-            key={currentPhoto}
+        <div className={maskWrap} style={maskStyle}>
+          <PictureBg
             src={currentPhoto}
-            alt=""
-            aria-hidden="true"
             className="w-full"
+            loading="lazy"
+            fetchPriority="auto"
+            current
             style={{ animation: 'day-bg-fade 1s ease-out both' }}
           />
         </div>

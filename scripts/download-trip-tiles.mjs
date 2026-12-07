@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
+import sharp from 'sharp';
 
 const ROOT = process.cwd();
 const UA = 'tobi-trip-tiles/1.0 (+https://tobilou.top)';
@@ -169,6 +170,28 @@ async function main() {
   let skipped = 0;
   let failed = 0;
   let bytes = 0;
+  let webpConverted = 0;
+  let webpBytes = 0;
+
+  // 质量可配置（默认 75，与独立转换脚本一致）
+  const webpQuality = Number(args['webp-quality'] ?? 75);
+
+  const maybeWebp = async (pngFile, forceConvert = false) => {
+    const webpFile = pngFile.replace(/\.png$/i, '.webp');
+    let stWebp;
+    try { stWebp = await fsp.stat(webpFile); } catch { stWebp = null; }
+    if (!forceConvert && stWebp && stWebp.size > 0) return stWebp.size;
+    try {
+      const tmp = `${webpFile}.tmp-${process.pid}`;
+      await sharp(pngFile).webp({ quality: webpQuality }).toFile(tmp);
+      await fsp.rename(tmp, webpFile);
+      const st = await fsp.stat(webpFile);
+      webpConverted++;
+      return st.size;
+    } catch {
+      return 0;
+    }
+  };
 
   const worker = async key => {
     const [z, x, y] = key.split('/');
@@ -179,6 +202,9 @@ async function main() {
       if (!force && st && st.size > 0) {
         skipped++;
         bytes += st.size;
+        // PNG 已存在 → 补 WebP（若缺失）
+        const wbSize = await maybeWebp(file);
+        if (wbSize > 0) webpBytes += wbSize;
         return;
       }
       await fsp.mkdir(dir, { recursive: true });
@@ -198,6 +224,9 @@ async function main() {
           await fsp.rename(tmp, file);
           bytes += buf.length;
           done++;
+          // 下载完立刻生成 WebP
+          const wbSize = await maybeWebp(file, true);
+          if (wbSize > 0) webpBytes += wbSize;
           return;
         } catch (e) {
           lastErr = e;
@@ -251,7 +280,16 @@ async function main() {
     generatedAt: new Date().toISOString(),
     total: allTiles.size,
     bytes: totalBytes,
-    lastRun: { tiles: tiles.length, downloaded: done, skipped, failed, bytes },
+    webpQuality,
+    lastRun: {
+      tiles: tiles.length,
+      downloaded: done,
+      skipped,
+      failed,
+      bytes,
+      webpConverted,
+      webpBytes,
+    },
     tiles: [...allTiles].sort(),
   };
   await fsp.mkdir(outRoot, { recursive: true });
@@ -265,8 +303,9 @@ async function main() {
   );
 
   console.log(`完成：新下载 ${done}，跳过 ${skipped}，失败 ${failed}`);
-  console.log(`本次新增体积：${(bytes / 1024 / 1024).toFixed(1)} MB`);
-  console.log(`本地瓦片累计：${allTiles.size} 张，${(totalBytes / 1024 / 1024).toFixed(1)} MB，目录：${outRoot}`);
+  console.log(`本次新增 PNG 体积：${(bytes / 1024 / 1024).toFixed(1)} MB`);
+  console.log(`本次生成 WebP：${webpConverted} 张，${(webpBytes / 1024 / 1024).toFixed(2)} MB（q${webpQuality}）`);
+  console.log(`本地瓦片累计：${allTiles.size} 张 PNG，${(totalBytes / 1024 / 1024).toFixed(1)} MB，目录：${outRoot}`);
   console.log(`清单：${manifestPath}`);
 }
 
