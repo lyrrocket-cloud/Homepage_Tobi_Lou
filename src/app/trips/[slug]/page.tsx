@@ -1,23 +1,14 @@
 import { TripPageClient } from '@/components/trip-page-client';
-import type { TripData } from '@/lib/trips';
 import { readTripSettings } from '@/lib/trip-settings-server';
 import { readTripGps, readTripTrack } from '@/lib/trip-gps-server';
-import icelandData from '@/content/trips/iceland.json';
-import csHkData from '@/content/trips/202610CSHK.json';
-import dlData from '@/content/trips/202610DL.json';
-
-const trips: Record<string, TripData> = {
-  iceland: icelandData as unknown as TripData,
-  '202610CSHK': csHkData as unknown as TripData,
-  '202610DL': dlData as unknown as TripData,
-};
+import { tripsBySlug } from '@/lib/trips-generated';
 
 // 设置保存在 data/ 下，需按请求读取
 export const dynamic = 'force-dynamic';
 
 export default async function TripSlugPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const trip = trips[slug];
+  const trip = tripsBySlug[slug];
 
   if (!trip) {
     return (

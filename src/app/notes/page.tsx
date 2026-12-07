@@ -4,11 +4,9 @@ import type { Metadata } from 'next';
 import { MapPin, Calendar } from 'lucide-react';
 import { notes } from '@/lib/notes';
 import { NoteCard } from '@/components/note-card';
-import type { TripData } from '@/lib/trips';
 import { applyTripSettings, tripImageUrl } from '@/lib/trip-settings';
 import { readTripSettings } from '@/lib/trip-settings-server';
-import csHkData from '@/content/trips/202610CSHK.json';
-import dlData from '@/content/trips/202610DL.json';
+import { tripEntries } from '@/lib/trips-generated';
 
 export const metadata: Metadata = {
   title: '旅行集 | Tobi Lou',
@@ -19,14 +17,15 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function NotesPage() {
-  const trips = await Promise.all([
-    readTripSettings('202610DL').then(settings =>
-      applyTripSettings(dlData as unknown as TripData, settings),
-    ),
-    readTripSettings('202610CSHK').then(settings =>
-      applyTripSettings(csHkData as unknown as TripData, settings),
-    ),
-  ]);
+  // 行程卡片由 src/content/trips/*.json 自动派生；已有同名游记的行程不重复展示
+  const noteSlugs = new Set(notes.map(note => note.slug));
+  const trips = await Promise.all(
+    tripEntries
+      .filter(entry => !noteSlugs.has(entry.slug))
+      .map(entry =>
+        readTripSettings(entry.slug).then(settings => applyTripSettings(entry.trip, settings)),
+      ),
+  );
 
   return (
     <main className="relative z-10 min-h-screen pt-28 pb-24 px-4">

@@ -3,71 +3,86 @@
 import { useEffect, useMemo, useState } from 'react';
 import { notesIndex, formatNoteDate } from '@/lib/notes-index';
 import { PhotoCarousel, type Photo } from '@/components/photo-carousel';
-import type { TripData } from '@/lib/trips';
 import { formatTripDate } from '@/lib/trips';
 import {
   applyTripSettings,
   tripImageUrl,
   type TripSettings,
 } from '@/lib/trip-settings';
-import csHkData from '@/content/trips/202610CSHK.json';
+import { tripEntries } from '@/lib/trips-generated';
 
 interface CarouselEntry {
   date: string;
   photo: Photo;
 }
 
-const tripData = csHkData as unknown as TripData;
+// 行程列表由 src/content/trips/*.json 自动派生；已有同名游记的行程不重复展示
+const noteSlugs = new Set(notesIndex.map(note => note.slug));
+const tripList = tripEntries.filter(entry => !noteSlugs.has(entry.slug));
 
 export function NotesSection() {
-  // 首页的 Trip 卡片也跟随设置实时更新
-  const [settings, setSettings] = useState<TripSettings>({});
+  // 首页 Trip 卡片也跟随设置实时更新（每个行程独立读取）
+  const [settingsMap, setSettingsMap] = useState<Record<string, TripSettings>>({});
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/trips/${tripData.slug}/settings`)
-      .then(res => res.json())
-      .then((result: { success?: boolean; settings?: TripSettings }) => {
-        if (!cancelled && result.success && result.settings) setSettings(result.settings);
-      })
-      .catch(() => {});
+    Promise.all(
+      tripList.map(entry =>
+        fetch(`/api/trips/${entry.slug}/settings`)
+          .then(res => res.json())
+          .then(
+            (result: { success?: boolean; settings?: TripSettings }) =>
+              [entry.slug, result.success && result.settings ? result.settings : {}] as const,
+          )
+          .catch(() => [entry.slug, {}] as const),
+      ),
+    ).then(pairs => {
+      if (!cancelled) setSettingsMap(Object.fromEntries(pairs));
+    });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const tripEntry = useMemo<CarouselEntry>(() => {
-    const trip = applyTripSettings(tripData, settings);
-    return {
-      date: trip.date,
-      photo: {
-        id: 0,
-        title: trip.title,
-        location: trip.destination || '',
-        date: formatTripDate(trip.date),
-        image_url: tripImageUrl(trip.cover),
-        url: `/trips/${trip.slug}`,
-      },
-    };
-  }, [settings]);
+  const tripCarouselEntries = useMemo<CarouselEntry[]>(
+    () =>
+      tripList.map(entry => {
+        const trip = applyTripSettings(entry.trip, settingsMap[entry.slug] ?? {});
+        return {
+          date: trip.date,
+          photo: {
+            id: 0,
+            title: trip.title,
+            location: trip.destination || '',
+            date: formatTripDate(trip.date),
+            image_url: tripImageUrl(trip.cover),
+            url: `/trips/${trip.slug}`,
+          },
+        };
+      }),
+    [settingsMap],
+  );
 
   const photos = useMemo<Photo[]>(
     () =>
-      [tripEntry, ...notesIndex.map(note => ({
-        date: note.date,
-        photo: {
-          id: note.order,
-          title: note.title,
-          location: note.destination,
-          date: formatNoteDate(note.date),
-          image_url: note.cover,
-          url: `/notes/${note.slug}`,
-        },
-      }))]
+      [
+        ...tripCarouselEntries,
+        ...notesIndex.map(note => ({
+          date: note.date,
+          photo: {
+            id: note.order,
+            title: note.title,
+            location: note.destination,
+            date: formatNoteDate(note.date),
+            image_url: note.cover,
+            url: `/notes/${note.slug}`,
+          },
+        })),
+      ]
         .sort((a, b) => b.date.localeCompare(a.date))
         .slice(0, 5)
         .map(entry => entry.photo),
-    [tripEntry],
+    [tripCarouselEntries],
   );
 
   return (
