@@ -39,7 +39,7 @@ description: Create a complete trip in this Next.js site with photos, Bilibili v
 - 活动页点位排除：`src/components/trip-page-client.tsx` 里 `TripActivitiesView` 的 `dropByDay`；只影响活动页，不影响照片页。
 - GPS 工具链：XMP sidecar → exifr 内嵌 EXIF IFD → exiftool 权威回退。exiftool 用独立版 13.x（本次验证 13.65），不要只靠 exifr。
 - 徒步说明：`settings.json` 的 `hikingNotes`，按天配置 `{day,kicker,title,stats.distance,stats.ascent}`；样式与地图顶部预留见第 5 步。
-- 视频页卡片：桌面 5 张/屏、手机 3 张/屏，按可用宽度等分并保持 16:9；不超过一屏容量时整屏居中铺开且无翻页控件，超出才分页轮播（同照片 Day 卡的控件位置/过渡/自动播放），不横滑；1 条最大 28rem、2 条最大 44rem。
+- 视频页卡片：桌面 5 张/屏、手机 3 张/屏，按可用宽度等分并保持 16:9，尺寸不随条数变化（1 条与多条一致）；整组居中、单张步进、首尾循环（同照片 Day 卡），底部计数显示「当前条 / 总条数」，不横滑。
 - 本地瓦片：`public/tiles/`，由 [download-trip-tiles.mjs](file:///Users/louyiren/TRAE/Home_Tobi_Lou/scripts/download-trip-tiles.mjs) 生成，已在 `.gitignore` 中忽略。**该脚本会覆盖 `public/tiles/manifest.json`**，新 slug 必须先备份/合并。
 - 部署：`docker compose` 服务名 `home-tobi`，映射 `3002:3000`，`./data:/app/data`，容器只读根文件系统；`data/` 属主需为 `100:101`。
 
@@ -148,7 +148,7 @@ node .trae/skills/new-trip/scripts/parse-bilibili.mjs \
 
 **校验点**：每条视频 `stream.ok === true`；封面 URL 可访问；多 P 视频确认 P 号。当前 stream 接口只按 bvid 取默认 cid，多 P 背景流需要扩展接口或使用 embedUrl；不要假装支持。
 
-视频页卡片按屏分页：桌面一屏 5 张、手机一屏 3 张，卡片按可用宽度等分并保持 16:9；总条数不超过容量时用 `grid` 居中铺开、不出现翻页控件，超出时按页轮播（`translateX(-page*100%)`，500ms ease-out，控件与照片 Day 卡一致）。1 条最大 28rem、2 条最大 44rem。验收时用 1 条和多条各看一次，并检查 375/390/414/1440 无横向溢出、封面加载、点击可播放。
+视频页卡片固定按一屏容量等分：桌面 5 张、手机 3 张，卡片宽度只由可用宽度决定并保持 16:9，单条视频和 5 条视频的单卡尺寸一致。轮播与照片 Day 卡同款：整组居中、高亮最前一张、左右箭头/自动播放均单张步进、首尾循环（`origin` 不取模），底部计数为「当前条 / 总条数」。验收时用 1 条和多条各看一次，并检查 375/390/414/1440 卡片尺寸一致、无横向溢出、封面加载、点击可播放。
 
 ### 5. 组装内容 JSON 与设置
 
@@ -267,7 +267,7 @@ node .trae/skills/new-trip/scripts/verify-trip.mjs --slug "<slug>" --base-url ht
 
 用浏览器打开 `/trips/<slug>`，依次检查三个视图：
 - 照片：Day 轮播、封面、每日照片数量。
-- 视频：首条视频能播放/显示封面，条数与解析结果一致；桌面一屏 5 张、手机 3 张，卡片等分并保持 16:9，超出容量才出现翻页控件，无横向滚动。
+- 视频：首条视频能播放/显示封面，条数与解析结果一致；桌面一屏 5 张、手机 3 张，卡片尺寸不随条数变化，计数为「当前条 / 总条数」，单张步进轮播，无横向滚动。
 - 活动：点位数量与验收一致；被排除的照片不出现；当天轨迹显示金色线；有配置的 Day 显示徒步说明卡片（左上角、无背景、与标题左对齐）；Day 切换取景不被说明卡片遮挡（顶部预留 212/214）。
 
 ## 失败时怎么告知用户
