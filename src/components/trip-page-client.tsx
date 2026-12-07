@@ -859,16 +859,12 @@ interface PictureBgProps {
   fetchPriority?: 'high' | 'low' | 'auto';
   style?: CSSProperties;
   className?: string;
-  /** 额外包裹层（mask/transform），供 TripDayView / OverviewBackground 复用 */
-  wrapperClassName?: string;
-  /** 非当前背景：不预加载 1600 版本，只用 900 作为单一 src */
-  current?: boolean;
 }
 
 /**
- * 全屏封面用 <picture>：手机用 900，桌面 1600。
- * 默认 img src 回退 900，保证不支持 picture 时仍有图。
- * 非当前背景（current=false）时只出 900，不预加载 1600。
+ * 全屏封面统一走 <picture>：手机 900，桌面 1600。
+ * 当前帧与上一帧使用同一套 URL，上一帧复用刚切换前的 1600 缓存，
+ * 不会额外请求 900。浏览器不支持 <picture> 时由 img src={src1600} 兜底。
  */
 function PictureBg({
   src,
@@ -878,18 +874,15 @@ function PictureBg({
   fetchPriority = 'auto',
   style,
   className,
-  wrapperClassName,
-  current = true,
 }: PictureBgProps) {
   if (!src) return null;
   const src900 = withImageWidth(src, 900);
   const src1600 = withImageWidth(src, 1600);
-  const imgWidth = current ? 1600 : 900; // 当前背景走 1600，非当前只加载 900
 
   const img = (
     <img
-      key={src900}
-      src={withImageWidth(src, imgWidth)}
+      key={src1600}
+      src={src1600}
       alt={alt}
       aria-hidden={ariaHidden}
       loading={loading}
@@ -900,19 +893,11 @@ function PictureBg({
     />
   );
 
-  if (!current) {
-    // 非当前背景：不 <picture>，只用单一 src，避免预加载 1600
-    return wrapperClassName ? <div className={wrapperClassName}>{img}</div> : img;
-  }
-
   return (
     <picture>
-      {/* 手机窄屏：只选 900 */}
       <source media="(max-width: 767px)" srcSet={src900} />
-      {/* 桌面：1600 */}
       <source media="(min-width: 768px)" srcSet={src1600} />
-      {/* 兜底：浏览器不支持 picture 时走 900 */}
-      {wrapperClassName ? <div className={wrapperClassName}>{img}</div> : img}
+      {img}
     </picture>
   );
 }
@@ -1234,28 +1219,26 @@ function OverviewBackground({
       }`}
     >
       <div className="trip-enter-bg absolute inset-0">
-        {/* 上一张（过渡淡出，1.1s 后卸载） — 单 src 900，不给 1600 预加载 */}
+        {/* 上一张：稳定垫底 1.1s，新帧淡入后自动卸载 */}
         {previousSrc && previousSrc !== currentSrc && (
           <PictureBg
             key={`prev-${previousSrc}`}
             src={previousSrc}
-            className="transition-opacity duration-1000 ease-out opacity-0"
+            className="opacity-100"
             style={imgStyle}
             loading="lazy"
             fetchPriority="low"
-            current={false}
           />
         )}
-        {/* 当前 Day — picture 元素，手机 900 / 桌面 1600；首屏 eager + high */}
+        {/* 当前 Day：day-bg-fade 从透明淡入覆盖旧帧；首屏 eager + high */}
         {currentSrc && (
           <PictureBg
             key={`cur-${activeDay}`}
             src={currentSrc}
-            className="transition-opacity duration-1000 ease-out opacity-100"
-            style={imgStyle}
+            className="opacity-100"
+            style={{ ...imgStyle, animation: 'day-bg-fade 1s ease-out both' }}
             loading={isFirstDay ? 'eager' : 'lazy'}
             fetchPriority={isFirstDay ? 'high' : 'auto'}
-            current
           />
         )}
         {/* 蒙版：顶部压暗让导航清晰，底部压暗让文字可读（与视频页一致） */}
@@ -1414,7 +1397,7 @@ function TripDayView({
       {/* 背景：当前轮播照片横向铺满，上下留黑并羽化（与视频页一致） */}
       {prevPhoto && (
         <div className={maskWrap} style={maskStyle}>
-          <PictureBg src={prevPhoto} className="w-full" loading="lazy" fetchPriority="low" current={false} />
+          <PictureBg src={prevPhoto} className="w-full" loading="lazy" fetchPriority="low" />
         </div>
       )}
       {currentPhoto && (
@@ -1424,7 +1407,6 @@ function TripDayView({
             className="w-full"
             loading="lazy"
             fetchPriority="auto"
-            current
             style={{ animation: 'day-bg-fade 1s ease-out both' }}
           />
         </div>
