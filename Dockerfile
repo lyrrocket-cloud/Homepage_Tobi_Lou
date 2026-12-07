@@ -17,6 +17,8 @@ RUN pnpm install --frozen-lockfile --registry=https://registry.npmmirror.com \
 COPY . .
 
 # 生产运行时不需要 TS 配置 → 转成纯 JS，避免启动时动态安装 typescript
+# 注意：这里是生产裁剪版（去掉 output=standalone、保留 NAS 内网图片源），
+# 与仓库 next.config.ts 有意不同；修改缓存头时两处需同步。
 RUN rm -f next.config.ts && cat > next.config.js <<'EOF'
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -59,6 +61,12 @@ const nextConfig = {
       ] },
       { source: '/api/bilibili-stream', headers: [
         { key: 'Cache-Control', value: 'public, max-age=3600' },
+      ] },
+      { source: '/tiles/:path*', headers: [
+        { key: 'Cache-Control', value: 'public, max-age=604800, immutable' },
+      ] },
+      { source: '/tiles/manifest.json', headers: [
+        { key: 'Cache-Control', value: 'no-cache' },
       ] },
       { source: '/_next/static/:path*', headers: [
         { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },

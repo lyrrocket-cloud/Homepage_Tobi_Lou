@@ -103,13 +103,12 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
       },
       {
-        // 本地地图瓦片：客户端 7 天强缓存，CDN 24h 异步更新
-        // 不使用 immutable — z/x/y 文件名不带版本号，若批量更新瓦片需让浏览器能发现变化
+        // 本地地图瓦片：长缓存 + immutable（文件名 z/x/y 稳定，更新瓦片需换路径或让缓存自然过期）
         source: '/tiles/:path*',
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=604800, stale-while-revalidate=86400',
+            value: 'public, max-age=604800, immutable',
           },
         ],
       },
