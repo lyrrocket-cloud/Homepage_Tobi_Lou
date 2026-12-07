@@ -24,6 +24,8 @@ interface TripActivitiesMapProps {
   fallbackCenter?: [number, number];
   // 配置了徒步说明的 Day（1-based），用于给左上角文字预留取景空间
   hikingNoteDay?: number | null;
+  // 外部计算的底部安全区（像素），覆盖内部比例计算
+  bottomInset?: number | null;
 }
 
 // GeoJSON（[lng, lat]）转 Leaflet 的 [lat, lng]，按 feature.properties.day 分组
@@ -77,8 +79,9 @@ class LocalFirstTileLayer extends L.TileLayer {
 }
 
 function styleMarker(marker: L.CircleMarker, active: boolean) {
+  const compact = typeof window !== 'undefined' && window.innerWidth < 768;
   marker.setStyle({
-    radius: active ? 7 : 4,
+    radius: active ? (compact ? 6 : 7) : (compact ? 3.5 : 4),
     color: active ? GOLD_STROKE_ACTIVE : GOLD_STROKE_DIM,
     weight: active ? 1.5 : 0.8,
     fillColor: active ? GOLD_BRIGHT : GOLD_DIM,
@@ -88,6 +91,7 @@ function styleMarker(marker: L.CircleMarker, active: boolean) {
   if (el) {
     el.classList.add('trip-marker-gold');
     el.classList.toggle('trip-marker-gold-active', active);
+    el.classList.toggle('trip-marker-compact', compact);
   }
   if (active) marker.bringToFront();
 }
@@ -116,6 +120,7 @@ export function TripActivitiesMap({
   onSelectDay,
   fallbackCenter,
   hikingNoteDay,
+  bottomInset,
 }: TripActivitiesMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -132,7 +137,8 @@ export function TripActivitiesMap({
   const pointsRef = useRef(points);
   const fallbackCenterRef = useRef(fallbackCenter);
   const localTilesRef = useRef<Set<string>>(new Set());
-  const prefetchedRef = useRef<Set<string>>(new Set());
+  const bottomInsetRef = useRef<number | null>(bottomInset ?? null);
+  const isCompactRef = useRef(false);
   const [mapReady, setMapReady] = useState(false);
 
   useEffect(() => {
@@ -155,6 +161,12 @@ export function TripActivitiesMap({
     trackSegmentsByDayRef.current = trackSegmentsByDay(track);
   }, [track]);
 
+  useEffect(() => {
+    bottomInsetRef.current = bottomInset ?? null;
+    // bottomInset 变化时重新取景
+    if (mapReady) refitRef.current();
+  }, [bottomInset, mapReady]);
+
   // 初始化地图：先读本地瓦片清单；清单不可用时全部走远端
   useEffect(() => {
     const el = containerRef.current;
@@ -163,6 +175,22 @@ export function TripActivitiesMap({
     let map: L.Map | null = null;
     let observer: ResizeObserver | null = null;
     let abort: AbortController | null = null;
+
+    // 浅色 OSM 瓦片做深色化处理，贴合站点深色风格
+    // 小屏提高不透明度到 0.75 + 微调亮度对比度，让地名可读；桌面保持 0.55
+    let tilePane: HTMLElement | undefined = undefined;
+    const applyTileStyle = () => {
+      const compact = window.innerWidth < 768;
+      isCompactRef.current = compact;
+      if (!tilePane) return;
+      if (compact) {
+        tilePane.style.filter = 'invert(1) grayscale(0.85) brightness(1.08) contrast(0.95)';
+        tilePane.style.opacity = '0.75';
+      } else {
+        tilePane.style.filter = 'invert(1) grayscale(0.9) brightness(1.02) contrast(0.9)';
+        tilePane.style.opacity = '0.55';
+      }
+    };
 
     (async () => {
       const localTiles = new Set<string>();
@@ -212,43 +240,25 @@ export function TripActivitiesMap({
       trackPane.style.zIndex = '380';
       trackPane.style.pointerEvents = 'none';
 
-      // 低一级 zoom 占位层：先显示粗瓦片，主层加载完成后覆盖
-      const placeholder = new LocalFirstTileLayer(localTiles, {
-        minZoom: 3,
-        maxZoom: 19,
-        maxNativeZoom: 12,
-        detectRetina: false,
-        updateWhenIdle: false,
-        keepBuffer: 2,
-        opacity: 1,
-        zIndex: 0,
-        className: 'trip-tile-placeholder',
-      });
-      placeholder.addTo(map);
-
-      const main = new LocalFirstTileLayer(localTiles, {
+      // 单层 LocalFirstTileLayer，避免 placeholder + main 双瓦片同 z/x/y 重复请求
+      new LocalFirstTileLayer(localTiles, {
         minZoom: 3,
         maxZoom: 19,
         detectRetina: false,
-        updateWhenIdle: false,
+        updateWhenIdle: true,
         keepBuffer: 4,
-        zIndex: 1,
-      });
-      main.addTo(map);
+      }).addTo(map);
 
-      // 浅色 OSM 瓦片做深色化处理，贴合站点深色风格
-      const tilePane = map.getPane('tilePane');
-      if (tilePane) {
-        tilePane.style.filter = 'invert(1) grayscale(0.9) brightness(1.02) contrast(0.9)';
-        // 半透明压暗：与底色 #08080a 混合 ≈ rgba(8,8,10,0.45) 的蒙层
-        tilePane.style.opacity = '0.55';
-      }
+      tilePane = map.getPane('tilePane');
+      applyTileStyle();
 
       observer = new ResizeObserver(() => {
         map?.invalidateSize();
+        applyTileStyle();
         refitRef.current();
       });
       observer.observe(el);
+      window.addEventListener('resize', applyTileStyle);
 
       setMapReady(true);
     })();
@@ -257,6 +267,7 @@ export function TripActivitiesMap({
       cancelled = true;
       abort?.abort();
       observer?.disconnect();
+      window.removeEventListener('resize', applyTileStyle);
       map?.remove();
       mapRef.current = null;
       markersRef.current = [];
@@ -308,14 +319,17 @@ export function TripActivitiesMap({
       const { minLat, maxLat, minLng, maxLng } = boundsOfDay(fitPoints);
 
       const size = map.getSize();
-      const isCompact = size.x < 768;
+      const isCompact = isCompactRef.current;
       const padX = isCompact ? 24 : 64;
       // 配置了徒步说明的当天，左上角文字需要预留到文字底部以下；其他天不占这块
       const hasNote = hikingNoteDayRef.current === day;
       const topInset = hasNote ? (isCompact ? 212 : 214) : isCompact ? 96 : 72;
-      // 底部留出标题与 Day 轮播的高度
-      const rawBottom = Math.round(size.y * (isCompact ? 0.46 : 0.3));
-      const bottomInset = Math.min(rawBottom, Math.max(40, size.y - topInset - 120));
+      // 底部：外部计算的安全区优先，否则按比例 + 最小兜底
+      let bottomInset = bottomInsetRef.current;
+      if (bottomInset == null) {
+        const rawBottom = Math.round(size.y * (isCompact ? 0.46 : 0.3));
+        bottomInset = Math.min(rawBottom, Math.max(40, size.y - topInset - 120));
+      }
 
       if (dayPoints.length === 1 || (maxLng - minLng < 0.002 && maxLat - minLat < 0.002)) {
         const center: [number, number] = [(minLat + maxLat) / 2, (minLng + maxLng) / 2];
@@ -381,7 +395,7 @@ export function TripActivitiesMap({
     return clearTrack;
   }, [activeDay, mapReady, track]);
 
-  // Day 高亮联动 + 缩放到当天范围
+  // Day 高亮联动 + 缩放到当天范围（手动触发，不自动取景）
   useEffect(() => {
     markersRef.current.forEach(({ marker, day }) => {
       styleMarker(marker, day === activeDay);
@@ -389,7 +403,10 @@ export function TripActivitiesMap({
     if (lastFitDayRef.current !== activeDay) {
       if (fitTimerRef.current) window.clearTimeout(fitTimerRef.current);
       fitTimerRef.current = window.setTimeout(() => {
-        fitDayRef.current(activeDay, true);
+        const reduced =
+          typeof window !== 'undefined' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        fitDayRef.current(activeDay, !reduced);
         lastFitDayRef.current = activeDay;
         fitTimerRef.current = null;
       }, 100);
@@ -402,69 +419,6 @@ export function TripActivitiesMap({
     };
   }, [activeDay]);
 
-  // 进入活动页/切换 Day 时，预取当天及相邻 Day 的本地瓦片（目标 zoom + 低一级占位）
-  useEffect(() => {
-    if (!mapReady) return;
-    const map = mapRef.current;
-    if (!map) return;
-
-    const valid = points.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
-    const days = [...new Set(valid.map(p => p.day))].sort((a, b) => a - b);
-    const idx = days.indexOf(activeDay);
-    if (idx < 0) return;
-
-    const prefetchDay = (day: number) => {
-      const dayPoints = valid.filter(p => p.day === day);
-      if (!dayPoints.length) return;
-      const { bounds } = boundsOfDay(dayPoints);
-      const size = map.getSize();
-      const isCompact = size.x < 768;
-      const padX = isCompact ? 24 : 64;
-      const topInset = isCompact ? 96 : 72;
-      const rawBottom = Math.round(size.y * (isCompact ? 0.46 : 0.3));
-      const bottomInset = Math.min(rawBottom, Math.max(40, size.y - topInset - 120));
-      const fitZoom = Math.max(
-        3,
-        Math.min(15, Math.floor(map.getBoundsZoom(bounds, false, L.point(padX * 2, topInset + bottomInset))))
-      );
-      const zooms = fitZoom > 8 ? [fitZoom, fitZoom - 1] : [fitZoom];
-      const queue: string[] = [];
-      for (const z of zooms) {
-        const nw = map.project(bounds.getNorthWest(), z);
-        const se = map.project(bounds.getSouthEast(), z);
-        const x0 = Math.max(0, Math.floor(Math.min(nw.x, se.x) / 256) - 1);
-        const x1 = Math.min(2 ** z - 1, Math.floor(Math.max(nw.x, se.x) / 256) + 1);
-        const y0 = Math.max(0, Math.floor(Math.min(nw.y, se.y) / 256) - 1);
-        const y1 = Math.min(2 ** z - 1, Math.floor(Math.max(nw.y, se.y) / 256) + 1);
-        for (let x = x0; x <= x1; x++) {
-          for (let y = y0; y <= y1; y++) queue.push(`${z}/${x}/${y}`);
-        }
-      }
-
-      let cursor = 0;
-      const run = () => {
-        while (cursor < queue.length) {
-          const key = queue[cursor++];
-          if (!localTilesRef.current.has(key) || prefetchedRef.current.has(key)) continue;
-          prefetchedRef.current.add(key);
-          const img = new Image();
-          img.decoding = 'async';
-          img.onload = img.onerror = () => window.setTimeout(run, 0);
-          img.src = `/tiles/${key}.png`;
-          return;
-        }
-      };
-      for (let w = 0; w < 4; w++) run();
-    };
-
-    const timers = [
-      window.setTimeout(() => prefetchDay(activeDay), 0),
-      idx + 1 < days.length ? window.setTimeout(() => prefetchDay(days[idx + 1]), 350) : 0,
-      idx - 1 >= 0 ? window.setTimeout(() => prefetchDay(days[idx - 1]), 700) : 0,
-    ];
-    return () => timers.forEach(t => window.clearTimeout(t));
-  }, [points, mapReady, activeDay]);
-
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0a0a0f]">
       <style>{`
@@ -472,6 +426,8 @@ export function TripActivitiesMap({
         .trip-activities-map .leaflet-interactive { pointer-events: auto; cursor: pointer; }
         .trip-marker-gold { filter: drop-shadow(0 0 3px rgba(232,200,122,0.8)) drop-shadow(0 0 9px rgba(232,200,122,0.35)); }
         .trip-marker-gold-active { filter: drop-shadow(0 0 5px rgba(255,238,180,0.95)) drop-shadow(0 0 14px rgba(232,200,122,0.65)); }
+        .trip-marker-gold.trip-marker-compact { filter: drop-shadow(0 0 2px rgba(232,200,122,0.5)) drop-shadow(0 0 5px rgba(232,200,122,0.25)); }
+        .trip-marker-gold-active.trip-marker-compact { filter: drop-shadow(0 0 3px rgba(255,238,180,0.7)) drop-shadow(0 0 8px rgba(232,200,122,0.4)); }
         .trip-track-gold { filter: drop-shadow(0 0 3px rgba(232,200,122,0.65)) drop-shadow(0 0 9px rgba(232,200,122,0.3)); }
       `}</style>
       <div ref={containerRef} className="trip-activities-map absolute inset-0 z-0" style={{ isolation: 'isolate' }} />

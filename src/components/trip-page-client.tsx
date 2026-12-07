@@ -149,7 +149,9 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
     const fallback = fullTrip.cover ? tripImageUrl(fullTrip.cover) : '';
     return fullTrip.days.map(day => ({
       image: day.cover || (day.photos && day.photos[0]) || fallback,
-      ariaLabel: `查看 Day ${day.index} 点位`,
+      ariaLabel: tab === 'activities'
+        ? `查看 Day ${day.index} 点位`
+        : `查看 Day ${day.index} 照片`,
       label: (
         <>
           <div className="text-[8px] uppercase tracking-wider text-[#CEA472] md:text-[10px]">
@@ -161,7 +163,7 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
         </>
       ),
     }));
-  }, [fullTrip]);
+  }, [fullTrip, tab]);
 
   // 读取已保存的设置（公开数据）
   useEffect(() => {
@@ -270,6 +272,8 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
     <div className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden text-white">
       {/* 照片层（当前页面内容） */}
       <div
+        inert={tab !== 'photos' || viewDay !== null}
+        aria-hidden={tab !== 'photos'}
         className={`absolute inset-0 transition-all duration-700 ease-out ${
           tab === 'photos' ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
         }`}
@@ -279,6 +283,8 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
 
         {/* 日期详情层 */}
         <div
+          inert={viewDay === null}
+          aria-hidden={viewDay === null}
           className={`absolute inset-0 transition-all duration-700 ease-out ${
             viewDay !== null ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'
           }`}
@@ -295,19 +301,26 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
         </div>
       </div>
 
-      {/* 视频层：容器始终挂载，保证首次切换也有过渡动效；视频内容首次进入才挂载 */}
+      {/* 视频层：容器始终挂载，保证首次切换也有过渡动效；视频内容首次进入才挂载，不因 tab 切换卸载 */}
       <div
+        inert={tab !== 'videos'}
+        aria-hidden={tab !== 'videos'}
         className={`absolute inset-0 transition-all duration-700 ease-out ${
           tab === 'videos' ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
         }`}
       >
-        {videoMounted && tab === 'videos' && (
-          <TripVideoView videos={TRIP_VIDEOS[trip.slug] ?? []} />
+        {videoMounted && (
+          <TripVideoView
+            videos={TRIP_VIDEOS[trip.slug] ?? []}
+            active={tab === 'videos'}
+          />
         )}
       </div>
 
       {/* 活动层：真实 OSM 瓦片地图；Day 轮播由页面级共享实例渲染 */}
       <div
+        inert={tab !== 'activities'}
+        aria-hidden={tab !== 'activities'}
         className={`absolute inset-0 bg-[#0a0a0f] transition-all duration-700 ease-out ${
           tab === 'activities' ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
         }`}
@@ -348,6 +361,7 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
                 onActivate={handleDayCarouselActivate}
                 focusIndex={tab === 'activities' ? activeDay : undefined}
                 enabled={showDayCarousel}
+                autoPlay={tab !== 'activities'}
               />
             </div>
           </div>
@@ -391,8 +405,7 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
                 </div>
               )}
               <h1
-                className="mb-4 truncate text-4xl font-black leading-[0.95] tracking-tight text-white md:text-5xl lg:text-6xl xl:text-7xl"
-                style={{ fontFamily: "'Playfair Display', 'Times New Roman', serif" }}
+                className="font-serif mb-4 truncate text-4xl font-black leading-[0.95] tracking-tight text-white md:text-5xl lg:text-6xl xl:text-7xl"
               >
                 {fullTrip.title}
               </h1>
@@ -846,6 +859,25 @@ function TripCarousel({
     setAutoReset(n => n + 1);
   }, [focusIndex, total]);
 
+  // reduced-motion + 页面可见性：统一暂停自动播放
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [pageHidden, setPageHidden] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    const onVis = () => setPageHidden(document.hidden);
+    onVis();
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
   // 轮播停用（切换到另一视图）时清空悬停/暂停状态
   useEffect(() => {
     if (!enabled) {
@@ -856,12 +888,13 @@ function TripCarousel({
   }, [enabled, onHoverChange]);
 
   // 自动播放：悬停时暂停，每次整组向左滑动一格，高亮始终停在最左侧。
-  // 手动操作（autoReset）后重新开始计时，避免操作完立刻被自动轮播抢走
+  // 手动操作（autoReset）后重新开始计时，避免操作完立刻被自动轮播抢走；
+  // reduced-motion 或页面隐藏时完全停止。
   useEffect(() => {
-    if (!enabled || !autoPlay || paused || total <= 1) return;
+    if (!enabled || !autoPlay || paused || total <= 1 || reducedMotion || pageHidden) return;
     const timer = window.setTimeout(() => setOrigin(o => o + 1), CAROUSEL_INTERVAL);
     return () => window.clearTimeout(timer);
-  }, [enabled, autoPlay, paused, total, origin, autoReset]);
+  }, [enabled, autoPlay, paused, total, origin, autoReset, reducedMotion, pageHidden]);
 
   // 翻页：整组滑动一格，可无限前进/后退
   const step = (direction: number) => {
@@ -910,6 +943,8 @@ function TripCarousel({
             <button
               key={virtualIndex}
               type="button"
+              tabIndex={visible && enabled ? 0 : -1}
+              aria-hidden={!visible}
               onClick={() => {
                 setHovered(null);
                 onHoverChange?.(null);
@@ -1238,8 +1273,7 @@ function TripDayView({
               style={{ bottom: 'calc(clamp(59px, 15.6vw, 78px) * 1.7 + 84px)' }}
             >
               <div
-                className="mb-4 whitespace-nowrap text-4xl font-black leading-[0.95] tracking-tight text-white md:text-5xl lg:text-6xl xl:text-7xl"
-                style={{ fontFamily: "'Playfair Display', 'Times New Roman', serif" }}
+                className="font-serif mb-4 whitespace-nowrap text-4xl font-black leading-[0.95] tracking-tight text-white md:text-5xl lg:text-6xl xl:text-7xl"
               >
                 Day {String(day.index).padStart(2, '0')}
               </div>
@@ -1265,10 +1299,11 @@ function TripDayView({
 
 // ===================== 内容切换 =====================
 // ===================== 视频详情 =====================
-function TripVideoView({ videos }: { videos: TripVideo[] }) {
+function TripVideoView({ videos, active = true }: { videos: TripVideo[]; active?: boolean }) {
   const [index, setIndex] = useState(0);
   // 声音状态：false = 静音；true = 当前背景视频取消静音
   const [soundOn, setSoundOn] = useState(false);
+  const [videoError, setVideoError] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
   const total = videos.length;
@@ -1276,28 +1311,61 @@ function TripVideoView({ videos }: { videos: TripVideo[] }) {
 
   const step = (direction: number) => setIndex(i => (i + direction + total) % total);
 
-  // 只改 muted 属性，不换 src，因此取消/恢复静音不会重播
+  // 隐藏时暂停视频，避免后台出声；恢复可见时尝试续播
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (!active) {
+      video.pause();
+    } else if (video.paused) {
+      void video.play().catch(() => {});
+    }
+  }, [active, index]);
+
+  // 切换 index 或声音时：更新 muted + 清除错误 + 触发加载
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
     video.muted = !soundOn;
-    // 已在播放时不要重复 play()，避免浏览器把它当成新的自动播放请求
+    setVideoError(false);
+    if (!active) return;
     if (!video.paused) return;
     void video.play().catch(() => {
-      // 浏览器拒绝带声自动播放时退回静音，避免黑屏
       if (!video.muted) {
         video.muted = true;
         setSoundOn(false);
         void video.play().catch(() => {});
       }
     });
-  }, [soundOn, index]);
+  }, [soundOn, index, active]);
 
   // 让当前视频卡片滚动到可视区域中央；1 条时保持居中，多条溢出时跟随选中项
   useEffect(() => {
     const card = cardsRef.current?.querySelector<HTMLElement>(`[data-video-index="${index}"]`);
     card?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   }, [index]);
+
+  const handleRetry = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    setVideoError(false);
+    video.load();
+    void video.play().catch(() => {});
+  }, []);
+
+  // 缩略图 onError 回退：黑金占位，防止无限循环
+  const handleCoverError = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
+    const img = e.currentTarget;
+    if (img.dataset.fallbackShown) return;
+    img.dataset.fallbackShown = '1';
+    img.style.display = 'none';
+    const parent = img.parentElement;
+    if (!parent) return;
+    const placeholder = document.createElement('div');
+    placeholder.className = 'absolute inset-0 flex items-center justify-center bg-[#0a0a0f] text-[10px] tracking-wider text-[#CEA472]/60';
+    placeholder.textContent = 'COVER';
+    parent.appendChild(placeholder);
+  }, []);
 
   if (!current) {
     return (
@@ -1308,7 +1376,7 @@ function TripVideoView({ videos }: { videos: TripVideo[] }) {
   }
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[#0a0a0f]">
+    <div className={`absolute inset-0 overflow-hidden bg-[#0a0a0f] ${active ? '' : 'pointer-events-none'}`}>
       {/* 背景：原生 video 播放代理流。
           统一按 16:9 满宽居中，避免横竖屏下过度裁剪 */}
       <video
@@ -1322,6 +1390,7 @@ function TripVideoView({ videos }: { videos: TripVideo[] }) {
         playsInline
         muted={!soundOn}
         preload="auto"
+        onError={() => setVideoError(true)}
         className="pointer-events-none absolute left-0 top-[calc(50%-50px)] aspect-video w-full -translate-y-1/2 object-cover"
         style={{
           maskImage:
@@ -1335,6 +1404,20 @@ function TripVideoView({ videos }: { videos: TripVideo[] }) {
       {/* 压暗顶部/底部，遮住播放器自带控件，保证标题与卡片可读 */}
       <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0a0a0f] via-[#0a0a0f]/80 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/70 to-transparent" />
+
+      {/* 视频错误态：覆盖层 + 重试按钮 */}
+      {videoError && (
+        <div className="absolute left-1/2 top-1/3 z-10 -translate-x-1/2 -translate-y-1/2 text-center">
+          <p className="mb-3 text-sm text-white/70">视频暂时无法加载</p>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="inline-flex items-center gap-2 rounded-full border border-[#CEA472]/40 px-4 py-1.5 text-xs text-[#CEA472] transition-colors hover:bg-[#CEA472]/10"
+          >
+            重试
+          </button>
+        </div>
+      )}
 
       {/* 底部：左侧留给固定标题 + 右侧视频帧轮播；手机端卡片贴底 */}
       <div className="absolute inset-x-0 bottom-0 z-20">
@@ -1377,12 +1460,13 @@ function TripVideoView({ videos }: { videos: TripVideo[] }) {
                           : 'opacity-60 hover:opacity-90'
                       }`}
                     >
-                    <div className="relative aspect-video w-full">
+                    <div className="relative aspect-video w-full bg-[#0a0a0f]">
                       <img
                         src={item.cover}
                         alt=""
                         referrerPolicy="no-referrer"
                         loading="lazy"
+                        onError={handleCoverError}
                         className="absolute inset-0 h-full w-full object-cover"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent" />
