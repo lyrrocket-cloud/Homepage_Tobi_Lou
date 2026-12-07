@@ -69,8 +69,8 @@ const nextConfig = {
 module.exports = nextConfig;
 EOF
 
-# 构建生产产物
-RUN npx next build
+# 构建生产产物（pnpm build 会先执行 prebuild 生成行程注册表）
+RUN pnpm build
 
 # 裁剪 devDependencies
 RUN pnpm prune --prod
