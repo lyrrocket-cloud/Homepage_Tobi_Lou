@@ -411,7 +411,6 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
                 onActivate={handleDayCarouselActivate}
                 focusIndex={tab === 'activities' ? activeDay : undefined}
                 enabled={showDayCarousel}
-                autoPlay={tab !== 'activities'}
               />
             </div>
           </div>
@@ -1208,7 +1207,10 @@ function OverviewBackground({
     left: 0,
     top: 'calc(50% - 50px)',
     width: '100%',
-    transform: 'translateY(-50%)',
+    // 用独立 translate 做垂直居中：day-bg-fade 动画会写 transform，
+    // 若把 translateY 放进 transform 会被动画末帧的 scale(1) 覆盖，
+    // 导致封面顶边落在屏幕中线、上半截空白。
+    translate: '0 -50%',
     ...maskStyle,
   };
 
@@ -1360,6 +1362,8 @@ function TripDayView({
   const day = trip.days[dayIndex];
   const photos = day.photos ?? [];
   const [activePhoto, setActivePhoto] = useState(0);
+  // 仅在点击/点按缩略图时更新，用于把轮播真正切到该张（悬停预览不改变轮播位置）
+  const [pickedPhoto, setPickedPhoto] = useState(0);
 
   // 背景跟随当前轮播照片切换：保留上一张做交叉淡入，避免闪黑
   const fallback = trip.cover ? tripImageUrl(trip.cover) : '';
@@ -1454,6 +1458,8 @@ function TripDayView({
               <TripCarousel
                 items={items}
                 onActiveChange={setActivePhoto}
+                onActivate={setPickedPhoto}
+                focusIndex={pickedPhoto}
                 enabled={active}
               />
             </div>
@@ -1479,11 +1485,70 @@ function TripVideoView({
   const [soundOn, setSoundOn] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const cardsRef = useRef<HTMLDivElement>(null);
   const total = videos.length;
   const current = videos[index];
 
-  const step = (direction: number) => setIndex(i => (i + direction + total) % total);
+  // 卡片分页：桌面一屏 5 张、手机一屏 3 张；超出容量才启用翻页
+  const [visible, setVisible] = useState(5);
+  const [page, setPage] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [autoReset, setAutoReset] = useState(0);
+  const [pageHidden, setPageHidden] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [canHover, setCanHover] = useState(false);
+  const pageCount = Math.ceil(total / visible);
+  const paged = total > visible;
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const update = () => setVisible(mq.matches ? 5 : 3);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const update = () => setCanHover(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    const onVis = () => setPageHidden(document.hidden);
+    onVis();
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
+  // 断点切换或视频数变化后把页码收回有效范围
+  useEffect(() => {
+    setPage(p => Math.min(p, Math.max(pageCount - 1, 0)));
+  }, [pageCount]);
+
+  // 自动播放：与照片 Day 轮播同一规则（3.6s、悬停/隐藏/减弱动画时暂停、手动后重新计时）
+  useEffect(() => {
+    if (!active || !paged || hovered || reducedMotion || pageHidden) return;
+    const timer = window.setTimeout(() => {
+      setPage(p => (p + 1) % pageCount);
+    }, CAROUSEL_INTERVAL);
+    return () => window.clearTimeout(timer);
+  }, [active, paged, pageCount, page, hovered, autoReset, reducedMotion, pageHidden]);
+
+  const stepPage = (direction: number) => {
+    setHovered(false);
+    setAutoReset(n => n + 1);
+    setPage(p => (p + direction + pageCount) % pageCount);
+  };
 
   // 仅切换视频时清除上一轮失败标记（不随 tab 切换清）
   useEffect(() => { setVideoError(false); }, [index]);
@@ -1503,12 +1568,6 @@ function TripVideoView({
     if (video.error) { setVideoError(true); return; }
     if (video.paused) void video.play().catch(() => {});
   }, [active, index]);
-
-  // 让当前视频卡片滚动到可视区域中央
-  useEffect(() => {
-    const card = cardsRef.current?.querySelector<HTMLElement>(`[data-video-index="${index}"]`);
-    card?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-  }, [index]);
 
   const handleRetry = useCallback(() => {
     const video = videoRef.current;
@@ -1538,6 +1597,52 @@ function TripVideoView({
       parent.appendChild(placeholder);
     },
     [coverFallback],
+  );
+
+  const renderVideoCard = (item: TripVideo, i: number) => (
+    <button
+      key={item.bvid}
+      type="button"
+      data-video-index={i}
+      onClick={() => {
+        setIndex(i);
+        setAutoReset(n => n + 1);
+      }}
+      aria-label={`播放 ${item.title}`}
+      aria-pressed={i === index}
+      className={`group relative w-full min-w-0 overflow-hidden transition-all duration-500 ease-out ${
+        i === index
+          ? 'opacity-100 shadow-[0_18px_45px_-12px_rgba(206,164,114,0.55)]'
+          : 'opacity-60 hover:opacity-90'
+      }`}
+    >
+      <div className="relative aspect-video w-full bg-[#0a0a0f]">
+        <img
+          src={item.cover}
+          alt=""
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          onError={handleCoverError}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 p-2 text-left md:p-2.5">
+          <div className="text-[10px] uppercase tracking-wider text-[#CEA472] md:text-[11px]">
+            VIDEO {String(i + 1).padStart(2, '0')}
+          </div>
+          <div className="truncate text-[10px] text-white/80 md:text-[11px]">
+            {item.short}
+          </div>
+        </div>
+      </div>
+      {/* 选中指示：与照片卡片同款的金色下划线 */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[2px] bg-[#CEA472] shadow-[0_0_12px_rgba(206,164,114,0.8)] transition-opacity duration-300 ${
+          i === index ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+    </button>
   );
 
   if (!current) {
@@ -1613,79 +1718,80 @@ function TripVideoView({
                 </button>
               </div>
 
-              {/* 视频帧卡片：固定卡片宽高与间距，数量变化时只增减卡片，不拉伸/压缩 */}
+              {/* 视频帧卡片：桌面一屏 5 张、手机一屏 3 张，按可用宽度等分并保持 16:9。
+                  超出容量才按页轮播（同照片 Day 卡的控件/过渡/自动播放），不横滑 */}
               <div
-                ref={cardsRef}
-                className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="w-full overflow-hidden"
+                onMouseEnter={() => {
+                  if (canHover) setHovered(true);
+                }}
+                onMouseLeave={() => {
+                  if (canHover) setHovered(false);
+                }}
               >
-                <div className="mx-auto flex w-max items-end gap-3 md:gap-4">
-                  {videos.map((item, i) => (
-                    <button
-                      key={item.bvid}
-                      type="button"
-                      data-video-index={i}
-                      onClick={() => setIndex(i)}
-                      aria-label={`播放 ${item.title}`}
-                      aria-pressed={i === index}
-                      className={`group relative w-[160px] shrink-0 overflow-hidden transition-all duration-500 ease-out md:w-[200px] ${
-                        i === index
-                          ? 'opacity-100 shadow-[0_18px_45px_-12px_rgba(206,164,114,0.55)]'
-                          : 'opacity-60 hover:opacity-90'
-                      }`}
-                    >
-                    <div className="relative aspect-video w-full bg-[#0a0a0f]">
-                      <img
-                        src={item.cover}
-                        alt=""
-                        referrerPolicy="no-referrer"
-                        loading="lazy"
-                        onError={handleCoverError}
-                        className="absolute inset-0 h-full w-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent" />
-                      <div className="absolute inset-x-0 bottom-0 p-2 text-left md:p-2.5">
-                        <div className="text-[8px] uppercase tracking-wider text-[#CEA472] md:text-[10px]">
-                          VIDEO {String(i + 1).padStart(2, '0')}
+                {paged ? (
+                  <div
+                    className={`flex w-full ${reducedMotion ? '' : 'transition-transform duration-500 ease-out'}`}
+                    style={{ transform: `translateX(-${page * 100}%)` }}
+                  >
+                    {Array.from({ length: pageCount }, (_, pageIndex) => {
+                      const group = videos.slice(pageIndex * visible, pageIndex * visible + visible);
+                      return (
+                        <div key={pageIndex} className="w-full shrink-0">
+                          <div className="flex justify-center gap-3 md:gap-4">
+                            {group.map((item, slot) => (
+                              <div
+                                key={item.bvid}
+                                className="shrink-0"
+                                style={{
+                                  width: `calc((100% - ${(visible - 1) * (visible === 3 ? 12 : 16)}px) / ${visible})`,
+                                }}
+                              >
+                                {renderVideoCard(item, pageIndex * visible + slot)}
+                              </div>
+                            ))}
+                          </div>
                         </div>
-                        <div className="truncate text-[8px] text-white/80 md:text-[10px]">
-                          {item.short}
-                        </div>
-                      </div>
-                    </div>
-                    {/* 选中指示：与照片卡片同款的金色下划线 */}
-                    <div
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[2px] bg-[#CEA472] shadow-[0_0_12px_rgba(206,164,114,0.8)] transition-opacity duration-300 ${
-                        i === index ? 'opacity-100' : 'opacity-0'
-                      }`}
-                    />
-                  </button>
-                ))}
-                </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div
+                    className="mx-auto grid w-full items-end gap-3 md:gap-4"
+                    style={{
+                      gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))`,
+                      maxWidth: total === 1 ? '28rem' : total === 2 ? '44rem' : undefined,
+                    }}
+                  >
+                    {videos.map(renderVideoCard)}
+                  </div>
+                )}
               </div>
 
-              {/* 底部翻页：与照片轮播统一使用紧凑计数 */}
-              <div className="mt-2 flex items-center justify-center gap-4 md:mt-3">
-                <button
-                  type="button"
-                  onClick={() => step(-1)}
-                  aria-label="上一个视频"
-                  className="-my-2.5 px-3 py-2.5 text-sm text-white/40 transition-colors hover:text-[#CEA472]"
-                >
-                  ←
-                </button>
-                <span className="min-w-20 text-center text-xs tabular-nums tracking-wider text-[#CEA472]/80">
-                  {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => step(1)}
-                  aria-label="下一个视频"
-                  className="-my-2.5 px-3 py-2.5 text-sm text-white/40 transition-colors hover:text-[#CEA472]"
-                >
-                  →
-                </button>
-              </div>
+              {/* 底部翻页：仅超出容量时出现，位置/计数样式与照片轮播一致 */}
+              {paged && (
+                <div className="mt-2 flex items-center justify-center gap-4 md:mt-3">
+                  <button
+                    type="button"
+                    onClick={() => stepPage(-1)}
+                    aria-label="上一页视频"
+                    className="-my-2.5 px-3 py-2.5 text-sm text-white/40 transition-colors hover:text-[#CEA472]"
+                  >
+                    ←
+                  </button>
+                  <span className="min-w-20 text-center text-xs tabular-nums tracking-wider text-[#CEA472]/80">
+                    {String(page + 1).padStart(2, '0')} / {String(pageCount).padStart(2, '0')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => stepPage(1)}
+                    aria-label="下一页视频"
+                    className="-my-2.5 px-3 py-2.5 text-sm text-white/40 transition-colors hover:text-[#CEA472]"
+                  >
+                    →
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
