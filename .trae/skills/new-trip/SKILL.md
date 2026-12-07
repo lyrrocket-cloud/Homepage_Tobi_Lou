@@ -29,7 +29,7 @@ description: Create a complete trip in this Next.js site with photos, Bilibili v
 ## 本项目的固定事实
 
 - 行程 slug：`YYYYMM` + 标题拼音首字母大写，例如「潮汕 香港」2026-10 → `202610CSHK`。必须匹配 `[A-Za-z0-9_-]{1,64}`。
-- 行程页：`/trips/<slug>`，由 [page.tsx](file:///Users/louyiren/TRAE/Home_Tobi_Lou/src/app/trips/[slug]/page.tsx) 的 `trips` 映射加载。
+- 行程页：`/trips/<slug>`，由 `src/lib/trips-generated.ts` 自动派生（`pnpm gen:trips` 扫描 `src/content/trips/*.json`，`pnpm dev` 会自动执行）。
 - 内容数据：`src/content/trips/<slug>.json`，结构见 [trips.ts](file:///Users/louyiren/TRAE/Home_Tobi_Lou/src/lib/trips.ts)。
 - 运行时数据：`data/trips/<slug>/settings.json`、`gps.json`、`track-dayN.json`、`manifest.json`。
 - 照片存储 key 相对 `data` 根目录，例如 `trips/guangdong-hk/001.webp`；照片目录可以不同于 slug，但 settings/content/gps 必须一致。
@@ -39,7 +39,7 @@ description: Create a complete trip in this Next.js site with photos, Bilibili v
 - 活动页点位排除：`src/components/trip-page-client.tsx` 里 `TripActivitiesView` 的 `dropByDay`；只影响活动页，不影响照片页。
 - GPS 工具链：XMP sidecar → exifr 内嵌 EXIF IFD → exiftool 权威回退。exiftool 用独立版 13.x（本次验证 13.65），不要只靠 exifr。
 - 徒步说明：`settings.json` 的 `hikingNotes`，按天配置 `{day,kicker,title,stats.distance,stats.ascent}`；样式与地图顶部预留见第 5 步。
-- 视频页卡片：手机 `160×90`、桌面 `200×112.5`，间距 `12/16`；1 条居中、多条不压缩、可横滑并自动滚到选中项。
+- 视频页卡片：桌面 5 张/屏、手机 3 张/屏，按可用宽度等分并保持 16:9；不超过一屏容量时整屏居中铺开且无翻页控件，超出才分页轮播（同照片 Day 卡的控件位置/过渡/自动播放），不横滑；1 条最大 28rem、2 条最大 44rem。
 - 本地瓦片：`public/tiles/`，由 [download-trip-tiles.mjs](file:///Users/louyiren/TRAE/Home_Tobi_Lou/scripts/download-trip-tiles.mjs) 生成，已在 `.gitignore` 中忽略。**该脚本会覆盖 `public/tiles/manifest.json`**，新 slug 必须先备份/合并。
 - 部署：`docker compose` 服务名 `home-tobi`，映射 `3002:3000`，`./data:/app/data`，容器只读根文件系统；`data/` 属主需为 `100:101`。
 
@@ -148,7 +148,7 @@ node .trae/skills/new-trip/scripts/parse-bilibili.mjs \
 
 **校验点**：每条视频 `stream.ok === true`；封面 URL 可访问；多 P 视频确认 P 号。当前 stream 接口只按 bvid 取默认 cid，多 P 背景流需要扩展接口或使用 embedUrl；不要假装支持。
 
-视频页卡片尺寸已固化，新增行程不要改样式：手机 `160×90`、桌面 `200×112.5`（`w-[160px] md:w-[200px]` + `aspect-video`），间距 `gap-3 md:gap-4`（12/16px）。1 条时居中不放大，多条时不压缩，容器可横滑，`scrollIntoView({inline:'center'})` 自动滚到选中项。验收时用 1 条和多条各看一次。
+视频页卡片按屏分页：桌面一屏 5 张、手机一屏 3 张，卡片按可用宽度等分并保持 16:9；总条数不超过容量时用 `grid` 居中铺开、不出现翻页控件，超出时按页轮播（`translateX(-page*100%)`，500ms ease-out，控件与照片 Day 卡一致）。1 条最大 28rem、2 条最大 44rem。验收时用 1 条和多条各看一次，并检查 375/390/414/1440 无横向溢出、封面加载、点击可播放。
 
 ### 5. 组装内容 JSON 与设置
 
@@ -164,7 +164,7 @@ node .trae/skills/new-trip/scripts/build-trip-content.mjs \
 
 输出 `src/content/trips/<slug>.json`，并在 `data/trips/<slug>/settings.json` 不存在、指定了 hikingNotes 参数、或加 `--force-settings` 时写入/合并标题、地点、起止日期、主封面、每日封面与徒步说明。设置读取/清洗逻辑在 [trip-settings.ts](file:///Users/louyiren/TRAE/Home_Tobi_Lou/src/lib/trip-settings.ts) 与 [trip-settings-server.ts](file:///Users/louyiren/TRAE/Home_Tobi_Lou/src/lib/trip-settings-server.ts)。
 
-**校验点**：每天照片数之和 = manifest 总数；`projection.center` 不是 `[0,0]`；`days[].photos` 均为真实存在的 key。
+**校验点**：每天照片数之和 = manifest 总数；`projection.center` 不是 `[0,0]`；`days[].photos` 均为真实存在的 key。生成后运行 `pnpm gen:trips` 刷新自动注册表（`pnpm dev` 也会执行），首页与旅行集会自动出现新行程。
 
 #### 徒步说明卡片 hikingNotes
 
@@ -267,7 +267,7 @@ node .trae/skills/new-trip/scripts/verify-trip.mjs --slug "<slug>" --base-url ht
 
 用浏览器打开 `/trips/<slug>`，依次检查三个视图：
 - 照片：Day 轮播、封面、每日照片数量。
-- 视频：首条视频能播放/显示封面，条数与解析结果一致；手机 160×90、桌面 200×112.5，1 条居中、多条不压缩、可横滑并自动滚到选中项。
+- 视频：首条视频能播放/显示封面，条数与解析结果一致；桌面一屏 5 张、手机 3 张，卡片等分并保持 16:9，超出容量才出现翻页控件，无横向滚动。
 - 活动：点位数量与验收一致；被排除的照片不出现；当天轨迹显示金色线；有配置的 Day 显示徒步说明卡片（左上角、无背景、与标题左对齐）；Day 切换取景不被说明卡片遮挡（顶部预留 212/214）。
 
 ## 失败时怎么告知用户
