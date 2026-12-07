@@ -26,6 +26,7 @@ logs
 # macOS
 .DS_Store
 ._*
+**/._*
 
 # IDE
 .vscode

@@ -9,7 +9,7 @@ const dir = path.join(root, 'src', 'content', 'trips');
 const out = path.join(root, 'src', 'lib', 'trips-generated.ts');
 
 const entries = [];
-for (const file of (await fs.readdir(dir)).filter(f => f.endsWith('.json'))) {
+for (const file of (await fs.readdir(dir)).filter(f => f.endsWith('.json') && !f.startsWith('.'))) {
   const raw = await fs.readFile(path.join(dir, file), 'utf8');
   let trip;
   try {
