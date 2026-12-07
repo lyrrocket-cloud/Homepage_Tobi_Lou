@@ -858,6 +858,11 @@ interface PictureBgProps {
   fetchPriority?: 'high' | 'low' | 'auto';
   style?: CSSProperties;
   className?: string;
+  // 等图片解码完成后再淡入，避免首帧没有固有尺寸导致背景只铺一半/跳动
+  fadeIn?: boolean;
+  // 已解码图片的固有尺寸：上一张重新挂载时用它预留高度，首帧也不会塌成 0
+  intrinsicSize?: { w: number; h: number } | null;
+  onReady?: (size: { w: number; h: number }) => void;
 }
 
 /**
@@ -873,22 +878,50 @@ function PictureBg({
   fetchPriority = 'auto',
   style,
   className,
+  fadeIn = false,
+  intrinsicSize,
+  onReady,
 }: PictureBgProps) {
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  // 记录「已完成解码的 src」：换图时 ready 立即变 false，不会用旧状态先播动画
+  const [readySrc, setReadySrc] = useState<string | null>(null);
+  const ready = readySrc === src;
+
+  useEffect(() => {
+    const el = imgRef.current;
+    if (el?.complete && el.naturalWidth > 0) setReadySrc(src);
+  }, [src]);
+
+  useEffect(() => {
+    if (!fadeIn || !ready) return;
+    const el = imgRef.current;
+    if (el?.naturalWidth) onReady?.({ w: el.naturalWidth, h: el.naturalHeight });
+  }, [fadeIn, ready, onReady]);
+
   if (!src) return null;
   const src900 = withImageWidth(src, 900);
   const src1600 = withImageWidth(src, 1600);
+  const mergedStyle: CSSProperties = fadeIn
+    ? ready
+      ? { ...style, animation: 'day-bg-fade 1s ease-out both' }
+      : { ...style, opacity: 0, animation: 'none' }
+    : (style ?? {});
 
   const img = (
     <img
       key={src1600}
+      ref={imgRef}
       src={src1600}
+      width={intrinsicSize?.w}
+      height={intrinsicSize?.h}
       alt={alt}
       aria-hidden={ariaHidden}
       loading={loading}
       fetchPriority={fetchPriority}
       decoding="async"
+      onLoad={fadeIn ? () => setReadySrc(src) : undefined}
       className={className}
-      style={style}
+      style={mergedStyle}
     />
   );
 
@@ -1181,17 +1214,31 @@ function OverviewBackground({
     ? currentDay.cover || (currentDay.photos && currentDay.photos[0]) || fallback
     : fallback;
 
-  // TripDayView 同款双轨：保留上一张用于 cross-fade，1.1s 后卸载
+  // TripDayView 同款双轨：保留上一张用于 cross-fade，新图解码完成后 1.1s 再卸载
   const lastSrcRef = useRef<string>(currentSrc);
   const [previousSrc, setPreviousSrc] = useState<string | null>(null);
+  // 上一张的固有尺寸：重新挂载时用它预留高度，避免慢网/无缓存时塌成 0
+  const [previousSize, setPreviousSize] = useState<{ w: number; h: number } | null>(null);
+  const [lastSize, setLastSize] = useState<{ w: number; h: number } | null>(null);
+  // 在渲染期同步上一张，保证新旧两张出现在同一帧，不会闪一帧黑/半张
+  if (currentSrc && currentSrc !== lastSrcRef.current) {
+    setPreviousSrc(lastSrcRef.current || null);
+    setPreviousSize(lastSize);
+    lastSrcRef.current = currentSrc;
+  }
+
+  // 新帧解码完成后再开始计时卸载旧帧；慢网下旧帧会一直垫底
+  const [currentReady, setCurrentReady] = useState(false);
+  const handleCurrentReady = useCallback((size: { w: number; h: number }) => {
+    setLastSize(size);
+    setCurrentReady(true);
+  }, []);
+  useEffect(() => { setCurrentReady(false); }, [currentSrc]);
   useEffect(() => {
-    if (currentSrc && currentSrc !== lastSrcRef.current) {
-      setPreviousSrc(lastSrcRef.current || null);
-      lastSrcRef.current = currentSrc;
-      const t = setTimeout(() => setPreviousSrc(null), 1100);
-      return () => clearTimeout(t);
-    }
-  }, [currentSrc]);
+    if (!currentReady) return;
+    const t = setTimeout(() => setPreviousSrc(null), 1100);
+    return () => clearTimeout(t);
+  }, [currentReady]);
 
   // 首屏第一张 → eager + high；其余一律 lazy + auto
   const isFirstDay = activeDay === 0;
@@ -1228,6 +1275,7 @@ function OverviewBackground({
             src={previousSrc}
             className="opacity-100"
             style={imgStyle}
+            intrinsicSize={previousSize}
             loading="lazy"
             fetchPriority="low"
           />
@@ -1238,7 +1286,9 @@ function OverviewBackground({
             key={`cur-${activeDay}`}
             src={currentSrc}
             className="opacity-100"
-            style={{ ...imgStyle, animation: 'day-bg-fade 1s ease-out both' }}
+            style={imgStyle}
+            fadeIn
+            onReady={handleCurrentReady}
             loading={isFirstDay ? 'eager' : 'lazy'}
             fetchPriority={isFirstDay ? 'high' : 'auto'}
           />
@@ -1370,13 +1420,14 @@ function TripDayView({
   const currentPhoto = photos[activePhoto] || fallback;
   const lastPhotoRef = useRef(currentPhoto);
   const [prevPhoto, setPrevPhoto] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (currentPhoto && currentPhoto !== lastPhotoRef.current) {
-      setPrevPhoto(lastPhotoRef.current || null);
-      lastPhotoRef.current = currentPhoto;
-    }
-  }, [currentPhoto]);
+  const [prevSize, setPrevSize] = useState<{ w: number; h: number } | null>(null);
+  const [lastSize, setLastSize] = useState<{ w: number; h: number } | null>(null);
+  // 渲染期同步上一张：新旧两张同帧挂载，新图解码前旧图始终完整垫底
+  if (currentPhoto && currentPhoto !== lastPhotoRef.current) {
+    setPrevPhoto(lastPhotoRef.current || null);
+    setPrevSize(lastSize);
+    lastPhotoRef.current = currentPhoto;
+  }
 
   const items: CarouselItem[] = photos.map((src, i) => ({
     image: src,
@@ -1401,7 +1452,13 @@ function TripDayView({
       {/* 背景：当前轮播照片横向铺满，上下留黑并羽化（与视频页一致） */}
       {prevPhoto && (
         <div className={maskWrap} style={maskStyle}>
-          <PictureBg src={prevPhoto} className="w-full" loading="lazy" fetchPriority="low" />
+          <PictureBg
+            src={prevPhoto}
+            className="w-full"
+            intrinsicSize={prevSize}
+            loading="lazy"
+            fetchPriority="low"
+          />
         </div>
       )}
       {currentPhoto && (
@@ -1411,7 +1468,8 @@ function TripDayView({
             className="w-full"
             loading="lazy"
             fetchPriority="auto"
-            style={{ animation: 'day-bg-fade 1s ease-out both' }}
+            fadeIn
+            onReady={setLastSize}
           />
         </div>
       )}
