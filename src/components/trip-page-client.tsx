@@ -858,11 +858,6 @@ interface PictureBgProps {
   fetchPriority?: 'high' | 'low' | 'auto';
   style?: CSSProperties;
   className?: string;
-  // 等图片解码完成后再淡入，避免首帧没有固有尺寸导致背景只铺一半/跳动
-  fadeIn?: boolean;
-  // 已解码图片的固有尺寸：上一张重新挂载时用它预留高度，首帧也不会塌成 0
-  intrinsicSize?: { w: number; h: number } | null;
-  onReady?: (size: { w: number; h: number }) => void;
 }
 
 /**
@@ -878,50 +873,22 @@ function PictureBg({
   fetchPriority = 'auto',
   style,
   className,
-  fadeIn = false,
-  intrinsicSize,
-  onReady,
 }: PictureBgProps) {
-  const imgRef = useRef<HTMLImageElement | null>(null);
-  // 记录「已完成解码的 src」：换图时 ready 立即变 false，不会用旧状态先播动画
-  const [readySrc, setReadySrc] = useState<string | null>(null);
-  const ready = readySrc === src;
-
-  useEffect(() => {
-    const el = imgRef.current;
-    if (el?.complete && el.naturalWidth > 0) setReadySrc(src);
-  }, [src]);
-
-  useEffect(() => {
-    if (!fadeIn || !ready) return;
-    const el = imgRef.current;
-    if (el?.naturalWidth) onReady?.({ w: el.naturalWidth, h: el.naturalHeight });
-  }, [fadeIn, ready, onReady]);
-
   if (!src) return null;
   const src900 = withImageWidth(src, 900);
   const src1600 = withImageWidth(src, 1600);
-  const mergedStyle: CSSProperties = fadeIn
-    ? ready
-      ? { ...style, animation: 'day-bg-fade 1s ease-out both' }
-      : { ...style, opacity: 0, animation: 'none' }
-    : (style ?? {});
 
   const img = (
     <img
       key={src1600}
-      ref={imgRef}
       src={src1600}
-      width={intrinsicSize?.w}
-      height={intrinsicSize?.h}
       alt={alt}
       aria-hidden={ariaHidden}
       loading={loading}
       fetchPriority={fetchPriority}
       decoding="async"
-      onLoad={fadeIn ? () => setReadySrc(src) : undefined}
       className={className}
-      style={mergedStyle}
+      style={style}
     />
   );
 
@@ -932,6 +899,135 @@ function PictureBg({
       {img}
     </picture>
   );
+}
+
+// ===================== 照片交叉淡入 =====================
+const PHOTO_FADE_MS = 700;
+const photoPreloadCache = new Map<string, Promise<void>>();
+
+// 提前把图片下载并 decode 好，切图时不再等 onLoad
+function preloadPhoto(src: string): Promise<void> {
+  if (typeof window === 'undefined' || !src) return Promise.resolve();
+  const width = window.matchMedia('(min-width: 768px)').matches ? 1600 : 900;
+  const url = withImageWidth(src, width);
+  let job = photoPreloadCache.get(url);
+  if (!job) {
+    job = new Promise<void>((resolve, reject) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        if (img.decode) img.decode().then(() => resolve(), () => resolve());
+        else resolve();
+      };
+      img.onerror = () => reject(new Error(`image preload failed: ${url}`));
+      img.src = url;
+    });
+    photoPreloadCache.set(url, job);
+    job.catch(() => photoPreloadCache.delete(url));
+  }
+  return job;
+}
+
+function usePreloadPhotos(sources: string[]) {
+  const key = sources.filter(Boolean).join('\n');
+  useEffect(() => {
+    key.split('\n').forEach(src => {
+      if (src) void preloadPhoto(src);
+    });
+  }, [key]);
+}
+
+// 双层交叉淡入：底图始终保持 opacity 1，新图在顶层从 0→1，
+// 亮度权重全程相加为 1，不会出现中途变暗/闪黑；双 rAF 保证 transition 一定触发。
+function usePhotoCrossfade(src: string, duration = PHOTO_FADE_MS) {
+  const [base, setBase] = useState(src);
+  const [top, setTop] = useState<{ id: number; src: string } | null>(null);
+  const [topVisible, setTopVisible] = useState(false);
+  const baseRef = useRef(src);
+  const topRef = useRef<{ id: number; src: string } | null>(null);
+  const topVisibleRef = useRef(false);
+  const seq = useRef(0);
+
+  useEffect(() => {
+    if (!src) return;
+    if (src === baseRef.current) {
+      // 目标回到当前底图：撤销尚未完成的过渡，避免顶层卡住
+      if (topRef.current) {
+        topRef.current = null;
+        topVisibleRef.current = false;
+        setTop(null);
+        setTopVisible(false);
+      }
+      return;
+    }
+
+    // 上一次过渡还没结束时，先把已完整显示的顶层落为底图
+    if (topRef.current && topVisibleRef.current) {
+      baseRef.current = topRef.current.src;
+      setBase(topRef.current.src);
+    }
+
+    const layer = { id: ++seq.current, src };
+    topRef.current = layer;
+    topVisibleRef.current = false;
+    setTop(layer);
+    setTopVisible(false);
+
+    let cancelled = false;
+    let raf1 = 0;
+    let raf2 = 0;
+    let raf3 = 0;
+    let raf4 = 0;
+    let timer = 0;
+
+    const run = async () => {
+      try {
+        await preloadPhoto(src);
+      } catch {
+        if (!cancelled) {
+          topRef.current = null;
+          setTop(null);
+        }
+        return;
+      }
+      if (cancelled) return;
+      // 第一帧先把 opacity:0 上屏，第二帧再切到 1，避免浏览器合并成一帧跳过过渡
+      raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          if (cancelled) return;
+          topVisibleRef.current = true;
+          setTopVisible(true);
+        });
+      });
+      timer = window.setTimeout(() => {
+        if (cancelled) return;
+        // 顶层已完全不透明：先把底图换成同一张并绘制，再移除顶层，切换瞬间无变化
+        baseRef.current = src;
+        setBase(src);
+        raf3 = requestAnimationFrame(() => {
+          raf4 = requestAnimationFrame(() => {
+            if (cancelled) return;
+            topRef.current = null;
+            topVisibleRef.current = false;
+            setTop(null);
+            setTopVisible(false);
+          });
+        });
+      }, duration + 40);
+    };
+    void run();
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      cancelAnimationFrame(raf3);
+      cancelAnimationFrame(raf4);
+      clearTimeout(timer);
+    };
+  }, [src, duration]);
+
+  return { base, top, topVisible, duration };
 }
 
 // ===================== 共用轮播组件 =====================
@@ -1214,31 +1310,12 @@ function OverviewBackground({
     ? currentDay.cover || (currentDay.photos && currentDay.photos[0]) || fallback
     : fallback;
 
-  // TripDayView 同款双轨：保留上一张用于 cross-fade，新图解码完成后 1.1s 再卸载
-  const lastSrcRef = useRef<string>(currentSrc);
-  const [previousSrc, setPreviousSrc] = useState<string | null>(null);
-  // 上一张的固有尺寸：重新挂载时用它预留高度，避免慢网/无缓存时塌成 0
-  const [previousSize, setPreviousSize] = useState<{ w: number; h: number } | null>(null);
-  const [lastSize, setLastSize] = useState<{ w: number; h: number } | null>(null);
-  // 在渲染期同步上一张，保证新旧两张出现在同一帧，不会闪一帧黑/半张
-  if (currentSrc && currentSrc !== lastSrcRef.current) {
-    setPreviousSrc(lastSrcRef.current || null);
-    setPreviousSize(lastSize);
-    lastSrcRef.current = currentSrc;
-  }
-
-  // 新帧解码完成后再开始计时卸载旧帧；慢网下旧帧会一直垫底
-  const [currentReady, setCurrentReady] = useState(false);
-  const handleCurrentReady = useCallback((size: { w: number; h: number }) => {
-    setLastSize(size);
-    setCurrentReady(true);
-  }, []);
-  useEffect(() => { setCurrentReady(false); }, [currentSrc]);
-  useEffect(() => {
-    if (!currentReady) return;
-    const t = setTimeout(() => setPreviousSrc(null), 1100);
-    return () => clearTimeout(t);
-  }, [currentReady]);
+  const { base, top, topVisible, duration } = usePhotoCrossfade(currentSrc);
+  const daySources = useMemo(
+    () => trip.days.map(day => day.cover || (day.photos && day.photos[0]) || fallback),
+    [trip, fallback],
+  );
+  usePreloadPhotos(daySources);
 
   // 首屏第一张 → eager + high；其余一律 lazy + auto
   const isFirstDay = activeDay === 0;
@@ -1268,30 +1345,29 @@ function OverviewBackground({
       }`}
     >
       <div className="trip-enter-bg absolute inset-0">
-        {/* 上一张：稳定垫底 1.1s，新帧淡入后自动卸载 */}
-        {previousSrc && previousSrc !== currentSrc && (
-          <PictureBg
-            key={`prev-${previousSrc}`}
-            src={previousSrc}
-            className="opacity-100"
-            style={imgStyle}
-            intrinsicSize={previousSize}
-            loading="lazy"
-            fetchPriority="low"
-          />
+        {/* 底图常驻；新图在顶层淡入，过渡结束后底图无缝换到同一张 */}
+        {base && (
+          <div className="absolute inset-0" data-photo-layer="base">
+            <PictureBg
+              src={base}
+              className="opacity-100"
+              style={imgStyle}
+              loading={isFirstDay ? 'eager' : 'lazy'}
+              fetchPriority={isFirstDay ? 'high' : 'auto'}
+            />
+          </div>
         )}
-        {/* 当前 Day：day-bg-fade 从透明淡入覆盖旧帧；首屏 eager + high */}
-        {currentSrc && (
-          <PictureBg
-            key={`cur-${activeDay}`}
-            src={currentSrc}
-            className="opacity-100"
-            style={imgStyle}
-            fadeIn
-            onReady={handleCurrentReady}
-            loading={isFirstDay ? 'eager' : 'lazy'}
-            fetchPriority={isFirstDay ? 'high' : 'auto'}
-          />
+        {top && (
+          <div
+            className="absolute inset-0"
+            data-photo-layer="top"
+            style={{
+              opacity: topVisible ? 1 : 0,
+              transition: `opacity ${duration}ms cubic-bezier(0.4, 0, 0.2, 1)`,
+            }}
+          >
+            <PictureBg src={top.src} className="opacity-100" style={imgStyle} loading="eager" fetchPriority="auto" />
+          </div>
         )}
         {/* 蒙版：顶部压暗让导航清晰，底部压暗让文字可读（与视频页一致） */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
@@ -1415,19 +1491,11 @@ function TripDayView({
   // 仅在点击/点按缩略图时更新，用于把轮播真正切到该张（悬停预览不改变轮播位置）
   const [pickedPhoto, setPickedPhoto] = useState(0);
 
-  // 背景跟随当前轮播照片切换：保留上一张做交叉淡入，避免闪黑
+  // 背景跟随当前轮播照片切换：双层交叉淡入，提前预加载当日所有照片
   const fallback = trip.cover ? tripImageUrl(trip.cover) : '';
   const currentPhoto = photos[activePhoto] || fallback;
-  const lastPhotoRef = useRef(currentPhoto);
-  const [prevPhoto, setPrevPhoto] = useState<string | null>(null);
-  const [prevSize, setPrevSize] = useState<{ w: number; h: number } | null>(null);
-  const [lastSize, setLastSize] = useState<{ w: number; h: number } | null>(null);
-  // 渲染期同步上一张：新旧两张同帧挂载，新图解码前旧图始终完整垫底
-  if (currentPhoto && currentPhoto !== lastPhotoRef.current) {
-    setPrevPhoto(lastPhotoRef.current || null);
-    setPrevSize(lastSize);
-    lastPhotoRef.current = currentPhoto;
-  }
+  const { base, top, topVisible, duration } = usePhotoCrossfade(currentPhoto);
+  usePreloadPhotos(photos.length ? photos : fallback ? [fallback] : []);
 
   const items: CarouselItem[] = photos.map((src, i) => ({
     image: src,
@@ -1450,27 +1518,22 @@ function TripDayView({
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#0a0a0f]">
       {/* 背景：当前轮播照片横向铺满，上下留黑并羽化（与视频页一致） */}
-      {prevPhoto && (
-        <div className={maskWrap} style={maskStyle}>
-          <PictureBg
-            src={prevPhoto}
-            className="w-full"
-            intrinsicSize={prevSize}
-            loading="lazy"
-            fetchPriority="low"
-          />
+      {base && (
+        <div className={maskWrap} style={maskStyle} data-photo-layer="base">
+          <PictureBg src={base} className="w-full" loading="lazy" fetchPriority="auto" />
         </div>
       )}
-      {currentPhoto && (
-        <div className={maskWrap} style={maskStyle}>
-          <PictureBg
-            src={currentPhoto}
-            className="w-full"
-            loading="lazy"
-            fetchPriority="auto"
-            fadeIn
-            onReady={setLastSize}
-          />
+      {top && (
+        <div
+          className={maskWrap}
+          data-photo-layer="top"
+          style={{
+            ...maskStyle,
+            opacity: topVisible ? 1 : 0,
+            transition: `opacity ${duration}ms cubic-bezier(0.4, 0, 0.2, 1)`,
+          }}
+        >
+          <PictureBg src={top.src} className="w-full" loading="eager" fetchPriority="auto" />
         </div>
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
@@ -1550,11 +1613,6 @@ function TripVideoView({
 
   // 卡片尺寸固定按一屏容量等分：桌面 5 张、手机 3 张，不随视频条数变化
   const [visible, setVisible] = useState(5);
-  const [hovered, setHovered] = useState(false);
-  const [autoReset, setAutoReset] = useState(0);
-  const [pageHidden, setPageHidden] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [canHover, setCanHover] = useState(false);
   const stripRef = useRef<HTMLDivElement>(null);
   const [stripWidth, setStripWidth] = useState(0);
   const shownCount = Math.min(visible, total);
@@ -1582,42 +1640,28 @@ function TripVideoView({
     return () => mq.removeEventListener('change', update);
   }, []);
 
-  useEffect(() => {
-    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const update = () => setCanHover(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReducedMotion(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
-
-  useEffect(() => {
-    const onVis = () => setPageHidden(document.hidden);
-    onVis();
-    document.addEventListener('visibilitychange', onVis);
-    return () => document.removeEventListener('visibilitychange', onVis);
-  }, []);
-
-  // 自动播放：与照片 Day 轮播同一规则（单张步进、3.6s、悬停/隐藏/减弱动画时暂停、手动后重新计时）
-  useEffect(() => {
-    if (!active || total <= 1 || hovered || reducedMotion || pageHidden) return;
-    const timer = window.setTimeout(() => setOrigin(o => o + 1), CAROUSEL_INTERVAL);
-    return () => window.clearTimeout(timer);
-  }, [active, total, origin, hovered, autoReset, reducedMotion, pageHidden]);
-
-  // 左右箭头 / 点击卡片：单张步进，origin 不取模，首尾自然循环
+  // 手动轮播：左右箭头 / 方向键，单张步进，origin 不取模，首尾自然循环
   const step = (direction: number) => {
-    setHovered(false);
-    setAutoReset(n => n + 1);
     setOrigin(o => o + direction);
   };
+
+  // 视频页支持 ← → 方向键切换（仅当前 tab 激活时生效）
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setOrigin(o => o - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setOrigin(o => o + 1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [active]);
 
   // 仅切换视频时清除上一轮失败标记（不随 tab 切换清）
   useEffect(() => { setVideoError(false); }, [activeIndex]);
@@ -1679,8 +1723,6 @@ function TripVideoView({
         data-video-index={itemIndex}
         data-slot={slot}
         onClick={() => {
-          setHovered(false);
-          setAutoReset(n => n + 1);
           setOrigin(o => o + slot);
         }}
         aria-label={`播放 ${item.title}`}
@@ -1807,16 +1849,7 @@ function TripVideoView({
 
               {/* 视频帧卡片：桌面一屏 5 张、手机一屏 3 张，按可用宽度等分并保持 16:9。
                   尺寸只由一屏容量决定，不随视频条数变化；整组居中，单张步进、首尾循环 */}
-              <div
-                ref={stripRef}
-                className="relative w-full overflow-hidden"
-                onMouseEnter={() => {
-                  if (canHover) setHovered(true);
-                }}
-                onMouseLeave={() => {
-                  if (canHover) setHovered(false);
-                }}
-              >
+              <div ref={stripRef} className="relative w-full overflow-hidden">
                 <div className="relative w-full" style={{ height: cardHeight || undefined }}>
                   {Array.from({ length: shownCount + 2 }, (_, idx) => idx - 1).map(slot => {
                     const virtualIndex = origin + slot;
