@@ -166,7 +166,8 @@ export function TripActivitiesMap({
 
   useEffect(() => {
     hikingNoteDayRef.current = hikingNoteDay;
-  }, [hikingNoteDay]);
+    if (mapReady) refitRef.current();
+  }, [hikingNoteDay, mapReady]);
 
   useEffect(() => {
     pointsRef.current = points;
@@ -338,13 +339,38 @@ export function TripActivitiesMap({
       const padX = isCompact ? 24 : 64;
       // 配置了徒步说明的当天，左上角文字需要预留到文字底部以下；其他天不占这块
       const hasNote = hikingNoteDayRef.current === day;
-      const topInset = hasNote ? (isCompact ? 212 : 214) : isCompact ? 96 : 72;
+      let topInset = hasNote ? (isCompact ? 212 : 214) : isCompact ? 96 : 72;
       // 底部：外部计算的安全区优先，否则按比例 + 最小兜底
       let bottomInset = bottomInsetRef.current;
       if (bottomInset == null) {
         const rawBottom = Math.round(size.y * (isCompact ? 0.46 : 0.3));
         bottomInset = Math.min(rawBottom, Math.max(40, size.y - topInset - 120));
       }
+
+      // 手机端：按真实文字占位计算上下安全区，避免轨迹被徒步说明或标题块盖住。
+      // 桌面端标题在左下 34% 栅格内、轨迹居中，保持原有取景不变。
+      if (isCompact && typeof document !== 'undefined') {
+        if (hasNote) {
+          const note = document.querySelector('[data-hiking-note-content]');
+          if (note) {
+            const rect = note.getBoundingClientRect();
+            if (rect.height > 0) topInset = Math.max(topInset, Math.round(rect.bottom + 16));
+          }
+        }
+        const title = document.querySelector('.trip-enter-title');
+        if (title) {
+          const textRects = [...title.querySelectorAll('h1, .truncate, button')]
+            .map(el => el.getBoundingClientRect())
+            .filter(r => r.width > 1 && r.height > 1);
+          if (textRects.length) {
+            const textTop = Math.min(...textRects.map(r => r.top));
+            bottomInset = Math.max(bottomInset, Math.round(size.y - textTop + 16));
+          }
+        }
+      }
+      // 兜底：上下安全区之和不能吃掉整块地图
+      topInset = Math.min(topInset, Math.max(0, size.y - 120));
+      bottomInset = Math.min(bottomInset, Math.max(40, size.y - topInset - 120));
 
       if (dayPoints.length === 1 || (maxLng - minLng < 0.002 && maxLat - minLat < 0.002)) {
         const center: [number, number] = [(minLat + maxLat) / 2, (minLng + maxLng) / 2];
