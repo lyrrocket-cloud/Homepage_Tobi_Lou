@@ -50,15 +50,25 @@ const tilesManifestPath = path.join(ROOT, 'public', 'tiles', 'manifest.json');
 const tiles = (await exists(tilesManifestPath)) ? await readJson(tilesManifestPath) : null;
 if (!tiles) warnings.push('未找到 public/tiles/manifest.json：活动页会回退远端 OSM 瓦片');
 
-// 解析活动页排除清单（dropByDay）
+// 解析活动页排除清单（dropByTrip[slug]，兼容旧的全局 dropByDay）
 let dropByDay = {};
 if (await exists(clientPath)) {
   const source = await fs.readFile(clientPath, 'utf8');
-  const block = source.match(/const\s+dropByDay\s*:\s*Record<number,\s*Set<string>>\s*=\s*\{([\s\S]*?)\n\s*\};/);
-  if (block) {
+  let blockBody = null;
+  const tripBlock = source.match(/const\s+dropByTrip\s*:\s*Record<[\s\S]*?>\s*=\s*\{([\s\S]*?)\n\s*\};/);
+  if (tripBlock) {
+    const sections = [...tripBlock[1].matchAll(/(['"])([\w-]+)\1\s*:\s*\{([\s\S]*?)\n\s*\},?/g)];
+    const section = sections.find(item => item[2] === slug);
+    if (section) blockBody = section[3];
+  }
+  if (blockBody === null) {
+    const legacy = source.match(/const\s+dropByDay\s*:\s*Record<number,\s*Set<string>>\s*=\s*\{([\s\S]*?)\n\s*\};/);
+    if (legacy) blockBody = legacy[1];
+  }
+  if (blockBody) {
     const re = /(\d+)\s*:\s*new\s+Set\(\[([^\]]*)\]\)/g;
     let match;
-    while ((match = re.exec(block[1]))) {
+    while ((match = re.exec(blockBody))) {
       const day = Number(match[1]);
       dropByDay[day] = [...match[2].matchAll(/['"]([^'"]+)['"]/g)].map(item => item[1]);
     }

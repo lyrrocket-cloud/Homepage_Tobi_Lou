@@ -1,0 +1,209 @@
+{
+  "slug": "202606JEJU",
+  "title": "济州岛",
+  "subtitle": "124 photos · 4 days",
+  "date": "2026-06",
+  "destination": "Jeju Island · Korea",
+  "cover": "trips/jeju/096.webp",
+  "stats": {
+    "days": 4,
+    "photos": 124
+  },
+  "projection": {
+    "center": [
+      126.546667,
+      33.370336
+    ],
+    "scale": 1600
+  },
+  "days": [
+    {
+      "index": 1,
+      "title": "Day 01",
+      "subtitle": "2026-06-17",
+      "date": "2026-06-17",
+      "coords": [
+        126.310556,
+        33.461964
+      ],
+      "stats": {
+        "photos": 15
+      },
+      "cover": "trips/jeju/001.webp",
+      "photos": [
+        "trips/jeju/001.webp",
+        "trips/jeju/002.webp",
+        "trips/jeju/003.webp",
+        "trips/jeju/004.webp",
+        "trips/jeju/005.webp",
+        "trips/jeju/006.webp",
+        "trips/jeju/007.webp",
+        "trips/jeju/008.webp",
+        "trips/jeju/009.webp",
+        "trips/jeju/010.webp",
+        "trips/jeju/011.webp",
+        "trips/jeju/012.webp",
+        "trips/jeju/013.webp",
+        "trips/jeju/014.webp",
+        "trips/jeju/015.webp"
+      ]
+    },
+    {
+      "index": 2,
+      "title": "Day 02",
+      "subtitle": "2026-06-18",
+      "date": "2026-06-18",
+      "coords": [
+        126.538047,
+        33.372475
+      ],
+      "stats": {
+        "photos": 45
+      },
+      "cover": "trips/jeju/016.webp",
+      "photos": [
+        "trips/jeju/016.webp",
+        "trips/jeju/017.webp",
+        "trips/jeju/018.webp",
+        "trips/jeju/019.webp",
+        "trips/jeju/020.webp",
+        "trips/jeju/021.webp",
+        "trips/jeju/022.webp",
+        "trips/jeju/023.webp",
+        "trips/jeju/024.webp",
+        "trips/jeju/025.webp",
+        "trips/jeju/026.webp",
+        "trips/jeju/027.webp",
+        "trips/jeju/028.webp",
+        "trips/jeju/029.webp",
+        "trips/jeju/030.webp",
+        "trips/jeju/031.webp",
+        "trips/jeju/032.webp",
+        "trips/jeju/033.webp",
+        "trips/jeju/034.webp",
+        "trips/jeju/035.webp",
+        "trips/jeju/036.webp",
+        "trips/jeju/037.webp",
+        "trips/jeju/038.webp",
+        "trips/jeju/039.webp",
+        "trips/jeju/040.webp",
+        "trips/jeju/041.webp",
+        "trips/jeju/042.webp",
+        "trips/jeju/043.webp",
+        "trips/jeju/044.webp",
+        "trips/jeju/045.webp",
+        "trips/jeju/046.webp",
+        "trips/jeju/047.webp",
+        "trips/jeju/048.webp",
+        "trips/jeju/049.webp",
+        "trips/jeju/050.webp",
+        "trips/jeju/051.webp",
+        "trips/jeju/052.webp",
+        "trips/jeju/053.webp",
+        "trips/jeju/054.webp",
+        "trips/jeju/055.webp",
+        "trips/jeju/056.webp",
+        "trips/jeju/057.webp",
+        "trips/jeju/058.webp",
+        "trips/jeju/059.webp",
+        "trips/jeju/060.webp"
+      ]
+    },
+    {
+      "index": 3,
+      "title": "Day 03",
+      "subtitle": "2026-06-19",
+      "date": "2026-06-19",
+      "coords": [
+        126.948364,
+        33.49815
+      ],
+      "stats": {
+        "photos": 27
+      },
+      "cover": "trips/jeju/061.webp",
+      "photos": [
+        "trips/jeju/061.webp",
+        "trips/jeju/062.webp",
+        "trips/jeju/063.webp",
+        "trips/jeju/064.webp",
+        "trips/jeju/065.webp",
+        "trips/jeju/066.webp",
+        "trips/jeju/067.webp",
+        "trips/jeju/068.webp",
+        "trips/jeju/069.webp",
+        "trips/jeju/070.webp",
+        "trips/jeju/071.webp",
+        "trips/jeju/072.webp",
+        "trips/jeju/073.webp",
+        "trips/jeju/074.webp",
+        "trips/jeju/075.webp",
+        "trips/jeju/076.webp",
+        "trips/jeju/077.webp",
+        "trips/jeju/078.webp",
+        "trips/jeju/079.webp",
+        "trips/jeju/080.webp",
+        "trips/jeju/081.webp",
+        "trips/jeju/082.webp",
+        "trips/jeju/083.webp",
+        "trips/jeju/084.webp",
+        "trips/jeju/085.webp",
+        "trips/jeju/086.webp",
+        "trips/jeju/087.webp"
+      ]
+    },
+    {
+      "index": 4,
+      "title": "Day 04",
+      "subtitle": "2026-06-20",
+      "date": "2026-06-20",
+      "coords": [
+        126.548214,
+        33.240056
+      ],
+      "stats": {
+        "photos": 37
+      },
+      "cover": "trips/jeju/088.webp",
+      "photos": [
+        "trips/jeju/088.webp",
+        "trips/jeju/089.webp",
+        "trips/jeju/090.webp",
+        "trips/jeju/091.webp",
+        "trips/jeju/092.webp",
+        "trips/jeju/093.webp",
+        "trips/jeju/094.webp",
+        "trips/jeju/095.webp",
+        "trips/jeju/096.webp",
+        "trips/jeju/097.webp",
+        "trips/jeju/098.webp",
+        "trips/jeju/099.webp",
+        "trips/jeju/100.webp",
+        "trips/jeju/101.webp",
+        "trips/jeju/102.webp",
+        "trips/jeju/103.webp",
+        "trips/jeju/104.webp",
+        "trips/jeju/105.webp",
+        "trips/jeju/106.webp",
+        "trips/jeju/107.webp",
+        "trips/jeju/108.webp",
+        "trips/jeju/109.webp",
+        "trips/jeju/110.webp",
+        "trips/jeju/111.webp",
+        "trips/jeju/112.webp",
+        "trips/jeju/113.webp",
+        "trips/jeju/114.webp",
+        "trips/jeju/115.webp",
+        "trips/jeju/116.webp",
+        "trips/jeju/117.webp",
+        "trips/jeju/118.webp",
+        "trips/jeju/119.webp",
+        "trips/jeju/120.webp",
+        "trips/jeju/121.webp",
+        "trips/jeju/122.webp",
+        "trips/jeju/123.webp",
+        "trips/jeju/124.webp"
+      ]
+    }
+  ]
+}

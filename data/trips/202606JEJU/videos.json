@@ -1,0 +1,54 @@
+{
+  "slug": "202606JEJU",
+  "generatedAt": "2026-12-08T23:12:58",
+  "videos": [
+    {
+      "bvid": "BV15eJt6pE8K",
+      "page": 1,
+      "cid": 42795860248,
+      "title": "济州岛偶来小路7段｜用脚步收藏一片海",
+      "short": "济州岛偶来小路7段｜用脚",
+      "cover": "https://i2.hdslb.com/bfs/archive/20f57ea061a3bcd224f1a323a003dd3b40883a10.jpg@480w_270h_1c.webp",
+      "embedUrl": "//player.bilibili.com/player.html?bvid=BV15eJt6pE8K&page=1&high_quality=1&danmaku=0&muted=0&autoplay=0",
+      "stream": {
+        "checked": true,
+        "ok": true,
+        "quality": 64,
+        "note": "host=upos-sz-mirrorhw.bilivideo.com"
+      },
+      "note": ""
+    },
+    {
+      "bvid": "BV1fbH96BEpj",
+      "page": 1,
+      "cid": 42568976983,
+      "title": "骑车环牛岛，撞见一片果冻海",
+      "short": "骑车环牛岛，撞见一片果冻",
+      "cover": "https://i0.hdslb.com/bfs/archive/ce5556ffbf3cc9a5fc318beae7a6d1e27828e498.jpg@480w_270h_1c.webp",
+      "embedUrl": "//player.bilibili.com/player.html?bvid=BV1fbH96BEpj&page=1&high_quality=1&danmaku=0&muted=0&autoplay=0",
+      "stream": {
+        "checked": true,
+        "ok": true,
+        "quality": 64,
+        "note": "host=upos-sz-mirrorbd.bilivideo.com"
+      },
+      "note": ""
+    },
+    {
+      "bvid": "BV1doYP6xEdr",
+      "page": 1,
+      "cid": 42358472859,
+      "title": "穿过一场雨雾，登顶济州汉拿山",
+      "short": "穿过一场雨雾，登顶济州汉",
+      "cover": "https://i0.hdslb.com/bfs/archive/dc07be1b2d5da16819d12844692b13c3dd316c69.jpg@480w_270h_1c.webp",
+      "embedUrl": "//player.bilibili.com/player.html?bvid=BV1doYP6xEdr&page=1&high_quality=1&danmaku=0&muted=0&autoplay=0",
+      "stream": {
+        "checked": true,
+        "ok": true,
+        "quality": 64,
+        "note": "host=upos-sz-estgcos.bilivideo.com"
+      },
+      "note": ""
+    }
+  ]
+}

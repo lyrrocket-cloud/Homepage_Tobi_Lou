@@ -97,6 +97,29 @@ const TRIP_VIDEOS: Record<string, TripVideo[]> = {
         'https://i0.hdslb.com/bfs/archive/4f7b2ea29726372205603fa1df7f78e2246a2854.jpg@480w_270h_1c.webp',
     },
   ],
+  '202606JEJU': [
+    {
+      bvid: 'BV15eJt6pE8K',
+      title: '济州岛偶来小路7段｜用脚步收藏一片海',
+      short: '偶来小路 7 段',
+      cover:
+        'https://i2.hdslb.com/bfs/archive/20f57ea061a3bcd224f1a323a003dd3b40883a10.jpg@480w_270h_1c.webp',
+    },
+    {
+      bvid: 'BV1fbH96BEpj',
+      title: '骑车环牛岛，撞见一片果冻海',
+      short: '骑车环牛岛',
+      cover:
+        'https://i0.hdslb.com/bfs/archive/ce5556ffbf3cc9a5fc318beae7a6d1e27828e498.jpg@480w_270h_1c.webp',
+    },
+    {
+      bvid: 'BV1doYP6xEdr',
+      title: '穿过一场雨雾，登顶济州汉拿山',
+      short: '登顶汉拿山',
+      cover:
+        'https://i0.hdslb.com/bfs/archive/dc07be1b2d5da16819d12844692b13c3dd316c69.jpg@480w_270h_1c.webp',
+    },
+  ],
 };
 
 // 背景播放：走服务端代理的原生 video，muted 可直接控制且不触发重载
@@ -375,6 +398,7 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
       >
         {tab === 'activities' && (
           <TripActivitiesView
+            slug={trip.slug}
             gps={gps}
             track={track}
             activeDay={previewDay ?? activeDay}
@@ -1422,6 +1446,7 @@ function OverviewBackground({
 
 // ===================== 活动（真实瓦片地图） =====================
 function TripActivitiesView({
+  slug,
   gps,
   track,
   activeDay,
@@ -1430,6 +1455,7 @@ function TripActivitiesView({
   hikingNote,
   bottomInset,
 }: {
+  slug: string;
   gps?: TripGpsData | null;
   track?: TripTrackData | null;
   activeDay: number;
@@ -1439,13 +1465,19 @@ function TripActivitiesView({
   bottomInset?: number | null;
 }) {
   const points = useMemo(() => {
-    // 活动页按天移除指定描点；照片页数据不动
-    // Day3: 063/064/065（064/065 为按拍摄时间排序的最后两条）
-    // Day5: 098（市区远点），移除后取景可聚焦徒步轨迹
-    const dropByDay: Record<number, Set<string>> = {
-      3: new Set(['063.webp', '064.webp', '065.webp']),
-      5: new Set(['098.webp']),
+    // 活动页按天移除指定描点；照片页数据不动；按行程 slug 隔离，避免跨行程误删
+    // 202610CSHK Day3: 063/064/065；Day5: 098（市区远点），移除后取景可聚焦徒步轨迹
+    const dropByTrip: Record<string, Record<number, Set<string>>> = {
+      '202610CSHK': {
+        3: new Set(['063.webp', '064.webp', '065.webp']),
+        5: new Set(['098.webp']),
+      },
+      // 001/007/014 为机上航拍/机舱照，GPS 在海上或上海；仅从活动页移除，照片页保留
+      '202606JEJU': {
+        1: new Set(['001.webp', '007.webp', '014.webp']),
+      },
     };
+    const dropByDay = dropByTrip[slug] ?? {};
     return (gps?.days ?? []).flatMap(day => {
       const dropped = dropByDay[day.index];
       const dayPoints = dropped
@@ -1453,7 +1485,7 @@ function TripActivitiesView({
         : day.points;
       return dayPoints.map(point => ({ ...point, day: day.index }));
     });
-  }, [gps]);
+  }, [gps, slug]);
 
   return (
     <div className="absolute inset-0 overflow-hidden">

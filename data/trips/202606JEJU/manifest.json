@@ -1,0 +1,2527 @@
+{
+  "slug": "202606JEJU",
+  "generatedAt": "2026-12-08T23:10:21",
+  "sourceDir": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国",
+  "rawDir": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-06 韩国",
+  "photoDir": "trips/jeju",
+  "startDate": "2026-06-17",
+  "mapping": {
+    "method": "manifest target→raw source + sequential webp; verified by dHash",
+    "dhash": {
+      "pairs": 124,
+      "avgHamming": 6,
+      "maxHamming": 13,
+      "threshold": 6,
+      "conflicts": 49
+    }
+  },
+  "stats": {
+    "total": 124,
+    "byDay": [
+      {
+        "day": 1,
+        "date": "2026-06-17",
+        "count": 15
+      },
+      {
+        "day": 2,
+        "date": "2026-06-18",
+        "count": 45
+      },
+      {
+        "day": 3,
+        "date": "2026-06-19",
+        "count": 27
+      },
+      {
+        "day": 4,
+        "date": "2026-06-20",
+        "count": 37
+      }
+    ]
+  },
+  "targetToSource": {
+    "trips/jeju/001.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-001.jpg",
+    "trips/jeju/002.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-002.jpg",
+    "trips/jeju/003.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-003.jpg",
+    "trips/jeju/004.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-004.jpg",
+    "trips/jeju/005.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-005.jpg",
+    "trips/jeju/006.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-006.jpg",
+    "trips/jeju/007.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-007.jpg",
+    "trips/jeju/008.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-008.jpg",
+    "trips/jeju/009.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-009.jpg",
+    "trips/jeju/010.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-010.jpg",
+    "trips/jeju/011.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-011.jpg",
+    "trips/jeju/012.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-012.jpg",
+    "trips/jeju/013.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-013.jpg",
+    "trips/jeju/014.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-014.jpg",
+    "trips/jeju/015.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-015.jpg",
+    "trips/jeju/016.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-016.jpg",
+    "trips/jeju/017.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-017.jpg",
+    "trips/jeju/018.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-018.jpg",
+    "trips/jeju/019.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-019.jpg",
+    "trips/jeju/020.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-020.jpg",
+    "trips/jeju/021.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-021.jpg",
+    "trips/jeju/022.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-022.jpg",
+    "trips/jeju/023.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-023.jpg",
+    "trips/jeju/024.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-024.jpg",
+    "trips/jeju/025.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-025.jpg",
+    "trips/jeju/026.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-026.jpg",
+    "trips/jeju/027.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-027.jpg",
+    "trips/jeju/028.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-028.jpg",
+    "trips/jeju/029.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-029.jpg",
+    "trips/jeju/030.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-030.jpg",
+    "trips/jeju/031.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-031.jpg",
+    "trips/jeju/032.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-032.jpg",
+    "trips/jeju/033.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-033.jpg",
+    "trips/jeju/034.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-034.jpg",
+    "trips/jeju/035.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-035.jpg",
+    "trips/jeju/036.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-036.jpg",
+    "trips/jeju/037.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-037.jpg",
+    "trips/jeju/038.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-038.jpg",
+    "trips/jeju/039.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-039.jpg",
+    "trips/jeju/040.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-040.jpg",
+    "trips/jeju/041.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-041.jpg",
+    "trips/jeju/042.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-042.jpg",
+    "trips/jeju/043.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-043.jpg",
+    "trips/jeju/044.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-044.jpg",
+    "trips/jeju/045.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-045.jpg",
+    "trips/jeju/046.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-046.jpg",
+    "trips/jeju/047.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-047.jpg",
+    "trips/jeju/048.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-048.jpg",
+    "trips/jeju/049.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-049.jpg",
+    "trips/jeju/050.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-050.jpg",
+    "trips/jeju/051.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-051.jpg",
+    "trips/jeju/052.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-052.jpg",
+    "trips/jeju/053.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-053.jpg",
+    "trips/jeju/054.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-054.jpg",
+    "trips/jeju/055.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-055.jpg",
+    "trips/jeju/056.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-056.jpg",
+    "trips/jeju/057.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-057.jpg",
+    "trips/jeju/058.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-058.jpg",
+    "trips/jeju/059.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-059.jpg",
+    "trips/jeju/060.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-060.jpg",
+    "trips/jeju/061.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-061.jpg",
+    "trips/jeju/062.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-062.jpg",
+    "trips/jeju/063.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-063.jpg",
+    "trips/jeju/064.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-064.jpg",
+    "trips/jeju/065.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-065.jpg",
+    "trips/jeju/066.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-066.jpg",
+    "trips/jeju/067.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-067.jpg",
+    "trips/jeju/068.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-068.jpg",
+    "trips/jeju/069.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-069.jpg",
+    "trips/jeju/070.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-070.jpg",
+    "trips/jeju/071.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-071.jpg",
+    "trips/jeju/072.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-072.jpg",
+    "trips/jeju/073.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-073.jpg",
+    "trips/jeju/074.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-074.jpg",
+    "trips/jeju/075.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-075.jpg",
+    "trips/jeju/076.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-076.jpg",
+    "trips/jeju/077.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-077.jpg",
+    "trips/jeju/078.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-078.jpg",
+    "trips/jeju/079.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-079.jpg",
+    "trips/jeju/080.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-080.jpg",
+    "trips/jeju/081.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-081.jpg",
+    "trips/jeju/082.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-082.jpg",
+    "trips/jeju/083.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-083.jpg",
+    "trips/jeju/084.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-084.jpg",
+    "trips/jeju/085.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-085.jpg",
+    "trips/jeju/086.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-086.jpg",
+    "trips/jeju/087.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-087.jpg",
+    "trips/jeju/088.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-088.jpg",
+    "trips/jeju/089.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-089.jpg",
+    "trips/jeju/090.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-090.jpg",
+    "trips/jeju/091.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-091.jpg",
+    "trips/jeju/092.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-092.jpg",
+    "trips/jeju/093.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-093.jpg",
+    "trips/jeju/094.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-094.jpg",
+    "trips/jeju/095.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-095.jpg",
+    "trips/jeju/096.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-096.jpg",
+    "trips/jeju/097.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-097.jpg",
+    "trips/jeju/098.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-098.jpg",
+    "trips/jeju/099.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-099.jpg",
+    "trips/jeju/100.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-100.jpg",
+    "trips/jeju/101.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-101.jpg",
+    "trips/jeju/102.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-102.jpg",
+    "trips/jeju/103.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-103.jpg",
+    "trips/jeju/104.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-104.jpg",
+    "trips/jeju/105.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-105.jpg",
+    "trips/jeju/106.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-106.jpg",
+    "trips/jeju/107.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-107.jpg",
+    "trips/jeju/108.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-108.jpg",
+    "trips/jeju/109.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-109.jpg",
+    "trips/jeju/110.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-110.jpg",
+    "trips/jeju/111.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-111.jpg",
+    "trips/jeju/112.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-112.jpg",
+    "trips/jeju/113.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-113.jpg",
+    "trips/jeju/114.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-114.jpg",
+    "trips/jeju/115.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-115.jpg",
+    "trips/jeju/116.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-116.jpg",
+    "trips/jeju/117.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-117.jpg",
+    "trips/jeju/118.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-118.jpg",
+    "trips/jeju/119.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-119.jpg",
+    "trips/jeju/120.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-120.jpg",
+    "trips/jeju/121.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-121.jpg",
+    "trips/jeju/122.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-122.jpg",
+    "trips/jeju/123.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-123.jpg",
+    "trips/jeju/124.webp": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-124.jpg"
+  },
+  "photos": [
+    {
+      "target": "trips/jeju/001.webp",
+      "name": "001.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-001.jpg",
+      "rawName": "韩国-001.jpg",
+      "time": "2026-06-17T09:34:00",
+      "timeSource": "exif",
+      "date": "2026-06-17",
+      "day": 1,
+      "width": 2160,
+      "height": 3240,
+      "size": 1340546,
+      "dhash": {
+        "target": "90e1ee29198f25cc",
+        "source": "91f1ef0919af2d8c",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/002.webp",
+      "name": "002.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-002.jpg",
+      "rawName": "韩国-002.jpg",
+      "time": "2026-06-17T12:01:22",
+      "timeSource": "exif",
+      "date": "2026-06-17",
+      "day": 1,
+      "width": 2160,
+      "height": 3240,
+      "size": 1200740,
+      "dhash": {
+        "target": "a8ea83abce5ea6e6",
+        "source": "c8ca838bce4ce6e6",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/003.webp",
+      "name": "003.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-003.jpg",
+      "rawName": "韩国-003.jpg",
+      "time": "2026-06-17T13:36:43",
+      "timeSource": "exif",
+      "date": "2026-06-17",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 446988,
+      "dhash": {
+        "target": "7c3800c080e0a331",
+        "source": "7c1800c080c2a030",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/004.webp",
+      "name": "004.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-004.jpg",
+      "rawName": "韩国-004.jpg",
+      "time": "2026-06-17T13:58:41",
+      "timeSource": "exif",
+      "date": "2026-06-17",
+      "day": 1,
+      "width": 2160,
+      "height": 3240,
+      "size": 388580,
+      "dhash": {
+        "target": "60113648e1644d49",
+        "source": "6021364861646d49",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/005.webp",
+      "name": "005.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-005.jpg",
+      "rawName": "韩国-005.jpg",
+      "time": "2026-06-17T14:11:57",
+      "timeSource": "exif",
+      "date": "2026-06-17",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 413932,
+      "dhash": {
+        "target": "0b113839dafa6a6a",
+        "source": "0b013839dafa6a6a",
+        "distance": 1
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/006.webp",
+      "name": "006.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-006.jpg",
+      "rawName": "韩国-006.jpg",
+      "time": "2026-06-17T15:04:08",
+      "timeSource": "exif",
+      "date": "2026-06-17",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 786898,
+      "dhash": {
+        "target": "3f0e34f7f64f2b66",
+        "source": "3e1e82fdf6cf3b66",
+        "distance": 11
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/007.webp",
+      "name": "007.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-007.jpg",
+      "rawName": "韩国-007.jpg",
+      "time": "2026-06-17T15:11:09",
+      "timeSource": "exif",
+      "date": "2026-06-17",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 270340,
+      "dhash": {
+        "target": "6623212361e17123",
+        "source": "6223212361e16123",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/008.webp",
+      "name": "008.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-008.jpg",
+      "rawName": "韩国-008.jpg",
+      "time": "2026-06-17T15:11:21",
+      "timeSource": "exif",
+      "date": "2026-06-17",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 466756,
+      "dhash": {
+        "target": "a0707878f8d8f098",
+        "source": "a0707878f8f8f838",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/009.webp",
+      "name": "009.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-009.jpg",
+      "rawName": "韩国-009.jpg",
+      "time": "2026-06-17T15:25:58",
+      "timeSource": "exif",
+      "date": "2026-06-17",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 1108584,
+      "dhash": {
+        "target": "e8c1e040d35b5187",
+        "source": "e9c1c0c0d35b5187",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/010.webp",
+      "name": "010.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-010.jpg",
+      "rawName": "韩国-010.jpg",
+      "time": "2026-06-17T15:39:45",
+      "timeSource": "exif",
+      "date": "2026-06-17",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 581572,
+      "dhash": {
+        "target": "1baefe7e7ffff3d2",
+        "source": "9b2efc7efffe73d2",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/011.webp",
+      "name": "011.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-011.jpg",
+      "rawName": "韩国-011.jpg",
+      "time": "2026-06-17T15:41:56",
+      "timeSource": "exif",
+      "date": "2026-06-17",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 623088,
+      "dhash": {
+        "target": "82f660e6820b60c0",
+        "source": "d2e620e6020b60d0",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/012.webp",
+      "name": "012.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-012.jpg",
+      "rawName": "韩国-012.jpg",
+      "time": "2026-06-17T16:11:28",
+      "timeSource": "exif",
+      "date": "2026-06-17",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 1043288,
+      "dhash": {
+        "target": "096696ff17ef3fef",
+        "source": "594796fe37e72f6f",
+        "distance": 9
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/013.webp",
+      "name": "013.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-013.jpg",
+      "rawName": "韩国-013.jpg",
+      "time": "2026-06-17T16:33:20",
+      "timeSource": "exif",
+      "date": "2026-06-17",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 463696,
+      "dhash": {
+        "target": "00200080205a7ab3",
+        "source": "00200180045a72b3",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/014.webp",
+      "name": "014.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-014.jpg",
+      "rawName": "韩国-014.jpg",
+      "time": "2026-06-17T16:37:53",
+      "timeSource": "exif",
+      "date": "2026-06-17",
+      "day": 1,
+      "width": 2560,
+      "height": 2560,
+      "size": 152662,
+      "dhash": {
+        "target": "c4e0f38783c0e4e0",
+        "source": "80e0a1878180c4e0",
+        "distance": 8
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/015.webp",
+      "name": "015.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-015.jpg",
+      "rawName": "韩国-015.jpg",
+      "time": "2026-06-17T19:29:26",
+      "timeSource": "exif",
+      "date": "2026-06-17",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 1103026,
+      "dhash": {
+        "target": "eb61c99288a4d879",
+        "source": "e3618992a8a4d879",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/016.webp",
+      "name": "016.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-016.jpg",
+      "rawName": "韩国-016.jpg",
+      "time": "2026-06-18T06:36:13",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 1378858,
+      "dhash": {
+        "target": "ec3838b85858983c",
+        "source": "f87838b8785898bc",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/017.webp",
+      "name": "017.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-017.jpg",
+      "rawName": "韩国-017.jpg",
+      "time": "2026-06-18T06:56:05",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 1402020,
+      "dhash": {
+        "target": "e0f0f8d8d890e0f0",
+        "source": "e0f0f8f8f8d0e0f0",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/018.webp",
+      "name": "018.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-018.jpg",
+      "rawName": "韩国-018.jpg",
+      "time": "2026-06-18T07:03:03",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 2676428,
+      "dhash": {
+        "target": "652dca949cd2e9cb",
+        "source": "258dc99898faf1ca",
+        "distance": 13
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/019.webp",
+      "name": "019.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-019.jpg",
+      "rawName": "韩国-019.jpg",
+      "time": "2026-06-18T07:03:40",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 2355316,
+      "dhash": {
+        "target": "79f2f2b8f8e8703b",
+        "source": "79faf298d8e8f039",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/020.webp",
+      "name": "020.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-020.jpg",
+      "rawName": "韩国-020.jpg",
+      "time": "2026-06-18T07:07:24",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1960328,
+      "dhash": {
+        "target": "4632babbb978f093",
+        "source": "4632b2b39978f093",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/021.webp",
+      "name": "021.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-021.jpg",
+      "rawName": "韩国-021.jpg",
+      "time": "2026-06-18T07:28:21",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 2559796,
+      "dhash": {
+        "target": "70646c74666662f1",
+        "source": "706c6c7c6666e2f9",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/022.webp",
+      "name": "022.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-022.jpg",
+      "rawName": "韩国-022.jpg",
+      "time": "2026-06-18T07:39:28",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1138880,
+      "dhash": {
+        "target": "68691303d684e462",
+        "source": "68691323d684a462",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/023.webp",
+      "name": "023.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-023.jpg",
+      "rawName": "韩国-023.jpg",
+      "time": "2026-06-18T08:38:37",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1951050,
+      "dhash": {
+        "target": "32dde86da4ae6ff7",
+        "source": "72dde86dacae67f7",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/024.webp",
+      "name": "024.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-024.jpg",
+      "rawName": "韩国-024.jpg",
+      "time": "2026-06-18T08:47:03",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 2030544,
+      "dhash": {
+        "target": "c4c68cc818386282",
+        "source": "c4e4ecac18386682",
+        "distance": 8
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/025.webp",
+      "name": "025.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-025.jpg",
+      "rawName": "韩国-025.jpg",
+      "time": "2026-06-18T09:31:08",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 2278258,
+      "dhash": {
+        "target": "ae3a3848edf9f0d0",
+        "source": "ae3a3848edf9f094",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/026.webp",
+      "name": "026.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-026.jpg",
+      "rawName": "韩国-026.jpg",
+      "time": "2026-06-18T09:47:26",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1219870,
+      "dhash": {
+        "target": "ff3fd7fdef502694",
+        "source": "ff3fdbfdef5826b6",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/027.webp",
+      "name": "027.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-027.jpg",
+      "rawName": "韩国-027.jpg",
+      "time": "2026-06-18T09:48:47",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 754256,
+      "dhash": {
+        "target": "8fd1c861a1a4f6ad",
+        "source": "8ed1c861a3a4e4ed",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/028.webp",
+      "name": "028.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-028.jpg",
+      "rawName": "韩国-028.jpg",
+      "time": "2026-06-18T09:49:17",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 2560,
+      "size": 1874030,
+      "dhash": {
+        "target": "18f30502e7e3f3e7",
+        "source": "1c780713e6e3f3e6",
+        "distance": 10
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/029.webp",
+      "name": "029.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-029.jpg",
+      "rawName": "韩国-029.jpg",
+      "time": "2026-06-18T10:00:28",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 576214,
+      "dhash": {
+        "target": "3cbefed8cd7fc7c7",
+        "source": "3cbcfee8edffc7c7",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/030.webp",
+      "name": "030.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-030.jpg",
+      "rawName": "韩国-030.jpg",
+      "time": "2026-06-18T10:02:32",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 261218,
+      "dhash": {
+        "target": "ecffb22c2dbb6526",
+        "source": "edffb02c25f92c2e",
+        "distance": 9
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/031.webp",
+      "name": "031.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-031.jpg",
+      "rawName": "韩国-031.jpg",
+      "time": "2026-06-18T10:15:12",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 705530,
+      "dhash": {
+        "target": "997d93373393da92",
+        "source": "89ff9337339bdb9b",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/032.webp",
+      "name": "032.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-032.jpg",
+      "rawName": "韩国-032.jpg",
+      "time": "2026-06-18T11:04:51",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 631576,
+      "dhash": {
+        "target": "e0395960694e7281",
+        "source": "e0395962492f7ac9",
+        "distance": 8
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/033.webp",
+      "name": "033.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-033.jpg",
+      "rawName": "韩国-033.jpg",
+      "time": "2026-06-18T11:05:05",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 1207434,
+      "dhash": {
+        "target": "90f8facac18570d0",
+        "source": "80f0facac18570d0",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/034.webp",
+      "name": "034.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-034.jpg",
+      "rawName": "韩国-034.jpg",
+      "time": "2026-06-18T11:05:31",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 852876,
+      "dhash": {
+        "target": "20907276cb891c54",
+        "source": "00007276cb811c54",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/035.webp",
+      "name": "035.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-035.jpg",
+      "rawName": "韩国-035.jpg",
+      "time": "2026-06-18T11:07:01",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 870934,
+      "dhash": {
+        "target": "f0e0e69eefb2c888",
+        "source": "f0e0e28e3ff2cc09",
+        "distance": 9
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/036.webp",
+      "name": "036.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-036.jpg",
+      "rawName": "韩国-036.jpg",
+      "time": "2026-06-18T11:07:13",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 875128,
+      "dhash": {
+        "target": "8000e8b94511c8c7",
+        "source": "000058b50559c8c7",
+        "distance": 9
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/037.webp",
+      "name": "037.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-037.jpg",
+      "rawName": "韩国-037.jpg",
+      "time": "2026-06-18T11:08:01",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 819350,
+      "dhash": {
+        "target": "80b890b8f7d3d190",
+        "source": "00f82060f7935990",
+        "distance": 12
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/038.webp",
+      "name": "038.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-038.jpg",
+      "rawName": "韩国-038.jpg",
+      "time": "2026-06-18T11:20:28",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1438986,
+      "dhash": {
+        "target": "88e06159da651563",
+        "source": "88e061db9a451963",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/039.webp",
+      "name": "039.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-039.jpg",
+      "rawName": "韩国-039.jpg",
+      "time": "2026-06-18T11:21:19",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 666968,
+      "dhash": {
+        "target": "947e76bd61561f98",
+        "source": "916a76b969761f9a",
+        "distance": 8
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/040.webp",
+      "name": "040.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-040.jpg",
+      "rawName": "韩国-040.jpg",
+      "time": "2026-06-18T11:22:07",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 344556,
+      "dhash": {
+        "target": "1800cc0959da5a21",
+        "source": "1810cc0959da4a21",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/041.webp",
+      "name": "041.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-041.jpg",
+      "rawName": "韩国-041.jpg",
+      "time": "2026-06-18T11:36:29",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1054828,
+      "dhash": {
+        "target": "c00000fac818bedd",
+        "source": "c00001f8dc183edd",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/042.webp",
+      "name": "042.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-042.jpg",
+      "rawName": "韩国-042.jpg",
+      "time": "2026-06-18T11:38:42",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1030884,
+      "dhash": {
+        "target": "880857eae2706bc1",
+        "source": "c00053ebe0f06be9",
+        "distance": 9
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/043.webp",
+      "name": "043.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-043.jpg",
+      "rawName": "韩国-043.jpg",
+      "time": "2026-06-18T11:40:16",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 934458,
+      "dhash": {
+        "target": "c00084f949b9c1e0",
+        "source": "c000a6d949b9c9e0",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/044.webp",
+      "name": "044.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-044.jpg",
+      "rawName": "韩国-044.jpg",
+      "time": "2026-06-18T11:44:07",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 716332,
+      "dhash": {
+        "target": "e0d08e73e3f3cb37",
+        "source": "f0e88e73e1f3cb37",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/045.webp",
+      "name": "045.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-045.jpg",
+      "rawName": "韩国-045.jpg",
+      "time": "2026-06-18T11:44:13",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 793576,
+      "dhash": {
+        "target": "800060e06c70f9c6",
+        "source": "800020e06c70e9c6",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/046.webp",
+      "name": "046.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-046.jpg",
+      "rawName": "韩国-046.jpg",
+      "time": "2026-06-18T12:17:25",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1714906,
+      "dhash": {
+        "target": "a6c3e36d3538f0f0",
+        "source": "86c7e36db530f1f0",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/047.webp",
+      "name": "047.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-047.jpg",
+      "rawName": "韩国-047.jpg",
+      "time": "2026-06-18T12:18:05",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1540362,
+      "dhash": {
+        "target": "f7b63c5e5cb072e8",
+        "source": "f6b63c5e5c3272e8",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/048.webp",
+      "name": "048.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-048.jpg",
+      "rawName": "韩国-048.jpg",
+      "time": "2026-06-18T12:46:27",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 1821678,
+      "dhash": {
+        "target": "a4a6ccd4b44e40c8",
+        "source": "a4a6cae2b86668d8",
+        "distance": 13
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/049.webp",
+      "name": "049.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-049.jpg",
+      "rawName": "韩国-049.jpg",
+      "time": "2026-06-18T12:53:26",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 1893982,
+      "dhash": {
+        "target": "b1b030321aeca481",
+        "source": "b1b030321aaca488",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/050.webp",
+      "name": "050.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-050.jpg",
+      "rawName": "韩国-050.jpg",
+      "time": "2026-06-18T13:05:19",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1504410,
+      "dhash": {
+        "target": "c345454d45a127ad",
+        "source": "e725444d65a137b5",
+        "distance": 9
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/051.webp",
+      "name": "051.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-051.jpg",
+      "rawName": "韩国-051.jpg",
+      "time": "2026-06-18T13:29:55",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 1161368,
+      "dhash": {
+        "target": "2c342331733392d1",
+        "source": "6a282b73539392d0",
+        "distance": 13
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/052.webp",
+      "name": "052.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-052.jpg",
+      "rawName": "韩国-052.jpg",
+      "time": "2026-06-18T13:58:30",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 894344,
+      "dhash": {
+        "target": "149ab0e5b594f4f4",
+        "source": "1898b0e5b594d4dc",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/053.webp",
+      "name": "053.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-053.jpg",
+      "rawName": "韩国-053.jpg",
+      "time": "2026-06-18T13:59:24",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 484646,
+      "dhash": {
+        "target": "f0f0fcf8c8989890",
+        "source": "f0f0fcf8c8989890",
+        "distance": 0
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/054.webp",
+      "name": "054.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-054.jpg",
+      "rawName": "韩国-054.jpg",
+      "time": "2026-06-18T14:24:31",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 722576,
+      "dhash": {
+        "target": "08882111b1f1e1c8",
+        "source": "08926151b0b353c8",
+        "distance": 12
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/055.webp",
+      "name": "055.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-055.jpg",
+      "rawName": "韩国-055.jpg",
+      "time": "2026-06-18T14:26:29",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 782570,
+      "dhash": {
+        "target": "01c5010386845221",
+        "source": "01c1010386045225",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/056.webp",
+      "name": "056.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-056.jpg",
+      "rawName": "韩国-056.jpg",
+      "time": "2026-06-18T14:26:45",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1345198,
+      "dhash": {
+        "target": "644104466a325105",
+        "source": "2441844266203125",
+        "distance": 10
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/057.webp",
+      "name": "057.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-057.jpg",
+      "rawName": "韩国-057.jpg",
+      "time": "2026-06-18T14:27:34",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 570744,
+      "dhash": {
+        "target": "22038989ac613103",
+        "source": "2203898964643102",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/058.webp",
+      "name": "058.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-058.jpg",
+      "rawName": "韩国-058.jpg",
+      "time": "2026-06-18T15:07:37",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 901458,
+      "dhash": {
+        "target": "92c2b6b273113168",
+        "source": "92c2b6b233133168",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/059.webp",
+      "name": "059.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-059.jpg",
+      "rawName": "韩国-059.jpg",
+      "time": "2026-06-18T15:43:15",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2560,
+      "height": 2560,
+      "size": 1156632,
+      "dhash": {
+        "target": "f8e561f0dc6c7d1e",
+        "source": "f8ec61f0d46c7c1d",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/060.webp",
+      "name": "060.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-060.jpg",
+      "rawName": "韩国-060.jpg",
+      "time": "2026-06-18T21:46:15",
+      "timeSource": "exif",
+      "date": "2026-06-18",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 628026,
+      "dhash": {
+        "target": "2ad06c782b2b63b7",
+        "source": "2a886c74af2be327",
+        "distance": 10
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/061.webp",
+      "name": "061.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-061.jpg",
+      "rawName": "韩国-061.jpg",
+      "time": "2026-06-19T11:37:25",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 280896,
+      "dhash": {
+        "target": "4e494d4d4e4d9c3c",
+        "source": "5e494d4d4d4d9c38",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/062.webp",
+      "name": "062.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-062.jpg",
+      "rawName": "韩国-062.jpg",
+      "time": "2026-06-19T11:39:37",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 341130,
+      "dhash": {
+        "target": "f8e0a2a0f0319bc5",
+        "source": "b8e0a2a0f03093cd",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/063.webp",
+      "name": "063.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-063.jpg",
+      "rawName": "韩国-063.jpg",
+      "time": "2026-06-19T11:46:05",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 410620,
+      "dhash": {
+        "target": "8000808867bba288",
+        "source": "a0408040e7a720aa",
+        "distance": 13
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/064.webp",
+      "name": "064.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-064.jpg",
+      "rawName": "韩国-064.jpg",
+      "time": "2026-06-19T11:46:11",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 372308,
+      "dhash": {
+        "target": "08c0c8e0614263c2",
+        "source": "08c0c0e0614363c2",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/065.webp",
+      "name": "065.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-065.jpg",
+      "rawName": "韩国-065.jpg",
+      "time": "2026-06-19T12:09:23",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 354388,
+      "dhash": {
+        "target": "20c1c0046c08a000",
+        "source": "20c1c1a4640aa000",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/066.webp",
+      "name": "066.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-066.jpg",
+      "rawName": "韩国-066.jpg",
+      "time": "2026-06-19T12:11:01",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 425084,
+      "dhash": {
+        "target": "a0b8d8c2ec432a76",
+        "source": "a2b8c0c2ac416a2e",
+        "distance": 9
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/067.webp",
+      "name": "067.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-067.jpg",
+      "rawName": "韩国-067.jpg",
+      "time": "2026-06-19T12:11:57",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 931888,
+      "dhash": {
+        "target": "e0c6f8f8e8b83c2d",
+        "source": "e4c6f8f8d8f03c3d",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/068.webp",
+      "name": "068.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-068.jpg",
+      "rawName": "韩国-068.jpg",
+      "time": "2026-06-19T12:12:31",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 1054412,
+      "dhash": {
+        "target": "e0e0e0cc3e32cccc",
+        "source": "e0f0c8ac3e22cc4c",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/069.webp",
+      "name": "069.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-069.jpg",
+      "rawName": "韩国-069.jpg",
+      "time": "2026-06-19T12:22:20",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 732018,
+      "dhash": {
+        "target": "85a9f3f0f0f070f2",
+        "source": "c1a9f3f0f0f070f6",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/070.webp",
+      "name": "070.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-070.jpg",
+      "rawName": "韩国-070.jpg",
+      "time": "2026-06-19T12:37:36",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2160,
+      "height": 3240,
+      "size": 245568,
+      "dhash": {
+        "target": "51699155d298c811",
+        "source": "01699315d698c859",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/071.webp",
+      "name": "071.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-071.jpg",
+      "rawName": "韩国-071.jpg",
+      "time": "2026-06-19T12:47:14",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 468062,
+      "dhash": {
+        "target": "f504e76c5b5672c6",
+        "source": "9534a7645b5676ee",
+        "distance": 9
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/072.webp",
+      "name": "072.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-072.jpg",
+      "rawName": "韩国-072.jpg",
+      "time": "2026-06-19T13:09:06",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 707382,
+      "dhash": {
+        "target": "16e6f6767eb5f5ef",
+        "source": "16e6f46436b5c5ee",
+        "distance": 8
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/073.webp",
+      "name": "073.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-073.jpg",
+      "rawName": "韩国-073.jpg",
+      "time": "2026-06-19T13:21:52",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 700252,
+      "dhash": {
+        "target": "f0f0f0e2e2c2e0e0",
+        "source": "f0f0e0f2e2c0e0e0",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/074.webp",
+      "name": "074.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-074.jpg",
+      "rawName": "韩国-074.jpg",
+      "time": "2026-06-19T13:24:26",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 676008,
+      "dhash": {
+        "target": "0800c09091d086b1",
+        "source": "0880e09899648691",
+        "distance": 9
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/075.webp",
+      "name": "075.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-075.jpg",
+      "rawName": "韩国-075.jpg",
+      "time": "2026-06-19T13:26:10",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 831794,
+      "dhash": {
+        "target": "b8a9b6ffaddfdffd",
+        "source": "b8a9f6b7ab9fdd6d",
+        "distance": 9
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/076.webp",
+      "name": "076.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-076.jpg",
+      "rawName": "韩国-076.jpg",
+      "time": "2026-06-19T13:36:28",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 812470,
+      "dhash": {
+        "target": "78e8b0d0247f38ed",
+        "source": "7968b8f0443f78f5",
+        "distance": 10
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/077.webp",
+      "name": "077.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-077.jpg",
+      "rawName": "韩国-077.jpg",
+      "time": "2026-06-19T14:07:26",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 710050,
+      "dhash": {
+        "target": "008101801005f306",
+        "source": "808102887085db06",
+        "distance": 9
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/078.webp",
+      "name": "078.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-078.jpg",
+      "rawName": "韩国-078.jpg",
+      "time": "2026-06-19T14:08:05",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 571072,
+      "dhash": {
+        "target": "40f060c19027839b",
+        "source": "87f020c39127c39b",
+        "distance": 9
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/079.webp",
+      "name": "079.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-079.jpg",
+      "rawName": "韩国-079.jpg",
+      "time": "2026-06-19T14:08:44",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 856692,
+      "dhash": {
+        "target": "080228bc7a390c83",
+        "source": "080808be78990443",
+        "distance": 10
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/080.webp",
+      "name": "080.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-080.jpg",
+      "rawName": "韩国-080.jpg",
+      "time": "2026-06-19T14:11:17",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 945494,
+      "dhash": {
+        "target": "0784c020208bce9c",
+        "source": "072c1020001bde9c",
+        "distance": 10
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/081.webp",
+      "name": "081.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-081.jpg",
+      "rawName": "韩国-081.jpg",
+      "time": "2026-06-19T14:17:10",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 832312,
+      "dhash": {
+        "target": "70f0388001407070",
+        "source": "31f4b8100040f070",
+        "distance": 8
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/082.webp",
+      "name": "082.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-082.jpg",
+      "rawName": "韩国-082.jpg",
+      "time": "2026-06-19T14:17:27",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 994978,
+      "dhash": {
+        "target": "e0f0f478fa16874d",
+        "source": "e0e0f478f8360fcd",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/083.webp",
+      "name": "083.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-083.jpg",
+      "rawName": "韩国-083.jpg",
+      "time": "2026-06-19T14:19:10",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2160,
+      "height": 3240,
+      "size": 385304,
+      "dhash": {
+        "target": "f8fea98c0726a68a",
+        "source": "f0faed8c0726a68a",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/084.webp",
+      "name": "084.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-084.jpg",
+      "rawName": "韩国-084.jpg",
+      "time": "2026-06-19T14:20:03",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 689398,
+      "dhash": {
+        "target": "84c8a044c9081b37",
+        "source": "c4c8a144c80a1b17",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/085.webp",
+      "name": "085.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-085.jpg",
+      "rawName": "韩国-085.jpg",
+      "time": "2026-06-19T15:07:03",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2160,
+      "height": 3240,
+      "size": 469142,
+      "dhash": {
+        "target": "71694bc2c472a2e6",
+        "source": "71692fc2c472a2e6",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/086.webp",
+      "name": "086.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-086.jpg",
+      "rawName": "韩国-086.jpg",
+      "time": "2026-06-19T15:22:47",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2160,
+      "height": 3240,
+      "size": 527392,
+      "dhash": {
+        "target": "f880361847c7f9f4",
+        "source": "fe80341847c7f9f4",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/087.webp",
+      "name": "087.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-087.jpg",
+      "rawName": "韩国-087.jpg",
+      "time": "2026-06-19T20:04:18",
+      "timeSource": "exif",
+      "date": "2026-06-19",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 1072470,
+      "dhash": {
+        "target": "486ce097d1d9f461",
+        "source": "4c68e0d5d1f1fd61",
+        "distance": 8
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/088.webp",
+      "name": "088.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-088.jpg",
+      "rawName": "韩国-088.jpg",
+      "time": "2026-06-20T11:23:32",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 432966,
+      "dhash": {
+        "target": "9f5fb772721261c3",
+        "source": "975b277252122143",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/089.webp",
+      "name": "089.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-089.jpg",
+      "rawName": "韩国-089.jpg",
+      "time": "2026-06-20T11:37:24",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 1306312,
+      "dhash": {
+        "target": "f4f3fc5cddf2f868",
+        "source": "b4f1eedcdbf2f068",
+        "distance": 8
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/090.webp",
+      "name": "090.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-090.jpg",
+      "rawName": "韩国-090.jpg",
+      "time": "2026-06-20T11:43:05",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 1279336,
+      "dhash": {
+        "target": "b3bd92bcececf23a",
+        "source": "a9bdb6b0ececf23a",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/091.webp",
+      "name": "091.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-091.jpg",
+      "rawName": "韩国-091.jpg",
+      "time": "2026-06-20T11:48:31",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2160,
+      "height": 3240,
+      "size": 1736130,
+      "dhash": {
+        "target": "806176af57373898",
+        "source": "906976af57373898",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/092.webp",
+      "name": "092.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-092.jpg",
+      "rawName": "韩国-092.jpg",
+      "time": "2026-06-20T12:03:15",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2160,
+      "height": 3240,
+      "size": 296354,
+      "dhash": {
+        "target": "d8dcfa631a1e34b2",
+        "source": "d8ccea6b9a0e34b2",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/093.webp",
+      "name": "093.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-093.jpg",
+      "rawName": "韩国-093.jpg",
+      "time": "2026-06-20T12:05:41",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2160,
+      "height": 3240,
+      "size": 943652,
+      "dhash": {
+        "target": "4e62551516171b23",
+        "source": "4e76555527051b23",
+        "distance": 8
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/094.webp",
+      "name": "094.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-094.jpg",
+      "rawName": "韩国-094.jpg",
+      "time": "2026-06-20T12:14:29",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 1232524,
+      "dhash": {
+        "target": "bee0ec64a0d171f4",
+        "source": "b0e4e464e5f170f4",
+        "distance": 10
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/095.webp",
+      "name": "095.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-095.jpg",
+      "rawName": "韩国-095.jpg",
+      "time": "2026-06-20T12:14:58",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 1449638,
+      "dhash": {
+        "target": "76dad05879dccc38",
+        "source": "72d8d07879dccc38",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/096.webp",
+      "name": "096.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-096.jpg",
+      "rawName": "韩国-096.jpg",
+      "time": "2026-06-20T12:15:16",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 874136,
+      "dhash": {
+        "target": "99d999a0f42f2fd8",
+        "source": "595999b4f43f2fc0",
+        "distance": 8
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/097.webp",
+      "name": "097.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-097.jpg",
+      "rawName": "韩国-097.jpg",
+      "time": "2026-06-20T12:20:26",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 812638,
+      "dhash": {
+        "target": "5d90b4f8f1d5eaa4",
+        "source": "dddb34d8f1d162a4",
+        "distance": 10
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/098.webp",
+      "name": "098.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-098.jpg",
+      "rawName": "韩国-098.jpg",
+      "time": "2026-06-20T12:24:16",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 1053166,
+      "dhash": {
+        "target": "505c0f6c44c63b32",
+        "source": "705c0f6544c65b32",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/099.webp",
+      "name": "099.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-099.jpg",
+      "rawName": "韩国-099.jpg",
+      "time": "2026-06-20T12:47:32",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 978604,
+      "dhash": {
+        "target": "2470f0f87e626154",
+        "source": "2478f0787e666554",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/100.webp",
+      "name": "100.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-100.jpg",
+      "rawName": "韩国-100.jpg",
+      "time": "2026-06-20T12:48:37",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 663530,
+      "dhash": {
+        "target": "a226cce2e4f01fd0",
+        "source": "a264cce6c4681ad8",
+        "distance": 10
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/101.webp",
+      "name": "101.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-101.jpg",
+      "rawName": "韩国-101.jpg",
+      "time": "2026-06-20T12:49:02",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 662582,
+      "dhash": {
+        "target": "b2a6e6e4e66c60e9",
+        "source": "b2a666c4e66c68ed",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/102.webp",
+      "name": "102.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-102.jpg",
+      "rawName": "韩国-102.jpg",
+      "time": "2026-06-20T12:50:34",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 914014,
+      "dhash": {
+        "target": "c58cb0cc4e8e8cb4",
+        "source": "e58cf0cc4e8e8cf4",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/103.webp",
+      "name": "103.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-103.jpg",
+      "rawName": "韩国-103.jpg",
+      "time": "2026-06-20T12:51:08",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 869178,
+      "dhash": {
+        "target": "92d6ecaee442e0c4",
+        "source": "92d6fcaef4c260e4",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/104.webp",
+      "name": "104.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-104.jpg",
+      "rawName": "韩国-104.jpg",
+      "time": "2026-06-20T12:58:19",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 767988,
+      "dhash": {
+        "target": "7b6ef19939d196db",
+        "source": "7b4ef19d399996c2",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/105.webp",
+      "name": "105.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-105.jpg",
+      "rawName": "韩国-105.jpg",
+      "time": "2026-06-20T12:58:21",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 1250750,
+      "dhash": {
+        "target": "ece1f3c8c898e4c8",
+        "source": "ece9f1c0c898ecec",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/106.webp",
+      "name": "106.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-106.jpg",
+      "rawName": "韩国-106.jpg",
+      "time": "2026-06-20T12:58:25",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 774932,
+      "dhash": {
+        "target": "80d0d0e3c84cb030",
+        "source": "80d0d2e0c01830b0",
+        "distance": 9
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/107.webp",
+      "name": "107.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-107.jpg",
+      "rawName": "韩国-107.jpg",
+      "time": "2026-06-20T13:06:06",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2160,
+      "height": 3240,
+      "size": 1277334,
+      "dhash": {
+        "target": "73a044dc3c608170",
+        "source": "73a044dc6c608174",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/108.webp",
+      "name": "108.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-108.jpg",
+      "rawName": "韩国-108.jpg",
+      "time": "2026-06-20T13:06:25",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 1349852,
+      "dhash": {
+        "target": "903870e064b43cfc",
+        "source": "9038f0e464343c7c",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/109.webp",
+      "name": "109.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-109.jpg",
+      "rawName": "韩国-109.jpg",
+      "time": "2026-06-20T13:12:14",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 1235346,
+      "dhash": {
+        "target": "f070a4c989cfe0f1",
+        "source": "f070acc9c9cde0f1",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/110.webp",
+      "name": "110.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-110.jpg",
+      "rawName": "韩国-110.jpg",
+      "time": "2026-06-20T13:13:19",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 1058806,
+      "dhash": {
+        "target": "74eca4c4c6c48e16",
+        "source": "74ec84e0e6c48e16",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/111.webp",
+      "name": "111.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-111.jpg",
+      "rawName": "韩国-111.jpg",
+      "time": "2026-06-20T13:18:16",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 1206282,
+      "dhash": {
+        "target": "f9fedced48e2d373",
+        "source": "f9fcda6d48c2d371",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/112.webp",
+      "name": "112.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-112.jpg",
+      "rawName": "韩国-112.jpg",
+      "time": "2026-06-20T13:38:09",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2160,
+      "height": 3240,
+      "size": 2163588,
+      "dhash": {
+        "target": "38c0f050c0a3e0e0",
+        "source": "38c0f050c09360c0",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/113.webp",
+      "name": "113.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-113.jpg",
+      "rawName": "韩国-113.jpg",
+      "time": "2026-06-20T13:46:56",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 939200,
+      "dhash": {
+        "target": "8f8787c764111b17",
+        "source": "8b0b834764911b17",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/114.webp",
+      "name": "114.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-114.jpg",
+      "rawName": "韩国-114.jpg",
+      "time": "2026-06-20T14:29:02",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 853,
+      "size": 365190,
+      "dhash": {
+        "target": "67f43d6cbef8f06f",
+        "source": "67f4bf6cbef0f163",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/115.webp",
+      "name": "115.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-115.jpg",
+      "rawName": "韩国-115.jpg",
+      "time": "2026-06-20T14:49:44",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2160,
+      "height": 3240,
+      "size": 490790,
+      "dhash": {
+        "target": "51d700e061203086",
+        "source": "59f700e061243086",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/116.webp",
+      "name": "116.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-116.jpg",
+      "rawName": "韩国-116.jpg",
+      "time": "2026-06-20T14:51:50",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2160,
+      "height": 3240,
+      "size": 831698,
+      "dhash": {
+        "target": "1be9fb0ab0f153b4",
+        "source": "1bfbff4ab2f25bb0",
+        "distance": 9
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/117.webp",
+      "name": "117.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-117.jpg",
+      "rawName": "韩国-117.jpg",
+      "time": "2026-06-20T15:03:29",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2160,
+      "height": 3240,
+      "size": 696434,
+      "dhash": {
+        "target": "a76e4f3f602c1f99",
+        "source": "a766cf3f602c1f99",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/118.webp",
+      "name": "118.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-118.jpg",
+      "rawName": "韩国-118.jpg",
+      "time": "2026-06-20T15:06:02",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 1007674,
+      "dhash": {
+        "target": "d930b12372a64849",
+        "source": "d8b0b3a332a64c49",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/119.webp",
+      "name": "119.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-119.jpg",
+      "rawName": "韩国-119.jpg",
+      "time": "2026-06-20T15:23:22",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 958132,
+      "dhash": {
+        "target": "f8dee3c684c6e3c5",
+        "source": "f8dce3ce844ee3c5",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/120.webp",
+      "name": "120.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-120.jpg",
+      "rawName": "韩国-120.jpg",
+      "time": "2026-06-20T15:34:41",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2160,
+      "height": 3240,
+      "size": 2381748,
+      "dhash": {
+        "target": "e3636e6f7d0b81dc",
+        "source": "e3636e6f1d0b81dc",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/121.webp",
+      "name": "121.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-121.jpg",
+      "rawName": "韩国-121.jpg",
+      "time": "2026-06-20T16:29:18",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 585626,
+      "dhash": {
+        "target": "d2d9bb307adbf474",
+        "source": "dad9bb347adbf4f4",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/122.webp",
+      "name": "122.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-122.jpg",
+      "rawName": "韩国-122.jpg",
+      "time": "2026-06-20T16:46:20",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2160,
+      "height": 3240,
+      "size": 676470,
+      "dhash": {
+        "target": "ed60fba9498986c0",
+        "source": "6d609aa9498986c0",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/123.webp",
+      "name": "123.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-123.jpg",
+      "rawName": "韩国-123.jpg",
+      "time": "2026-06-20T17:12:28",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2160,
+      "height": 3240,
+      "size": 993606,
+      "dhash": {
+        "target": "f0f0f878b9f2c1a5",
+        "source": "f0f0f87830f2c1a5",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/jeju/124.webp",
+      "name": "124.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-06 韩国/韩国-124.jpg",
+      "rawName": "韩国-124.jpg",
+      "time": "2026-06-20T17:21:35",
+      "timeSource": "exif",
+      "date": "2026-06-20",
+      "day": 4,
+      "width": 2160,
+      "height": 3240,
+      "size": 1070300,
+      "dhash": {
+        "target": "0010e6a3617e3c1c",
+        "source": "0000a6a3e17c3c3c",
+        "distance": 5
+      },
+      "reused": false
+    }
+  ]
+}
