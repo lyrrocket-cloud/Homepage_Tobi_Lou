@@ -704,3 +704,9 @@ html.lenis body {
     opacity: 1;
   }
 }
+
+/* ===== 照片顶层交叉淡入：首帧即为 0，不依赖 transition 起始时机 ===== */
+@keyframes photo-crossfade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

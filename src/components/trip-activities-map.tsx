@@ -141,6 +141,8 @@ export function TripActivitiesMap({
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef<{ marker: L.CircleMarker; day: number }[]>([]);
   const trackLayersRef = useRef<L.Polyline[]>([]);
+  // 已执行过的轨迹淡入次数：首次进入立即显示，之后等飞行动画快结束时再淡入
+  const trackFadeCountRef = useRef(0);
   const trackSegmentsByDayRef = useRef<Map<number, [number, number][][]>>(new Map());
   const refitRef = useRef<() => void>(() => {});
   const fitDayRef = useRef<(day: number, animate: boolean) => void>(() => {});
@@ -166,7 +168,14 @@ export function TripActivitiesMap({
 
   useEffect(() => {
     hikingNoteDayRef.current = hikingNoteDay;
-    if (mapReady) refitRef.current();
+    if (!mapReady) return;
+    // 只有「同一天内说明变化」（桌面悬停预览）才需要单独补一次取景；
+    // Day 切换由下面的取景 effect 统一驱动，避免这里用非动画取景把飞行动画打断。
+    if (lastFitDayRef.current == null || lastFitDayRef.current !== activeDayRef.current) return;
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    fitDayRef.current(activeDayRef.current, !reduced);
   }, [hikingNoteDay, mapReady]);
 
   useEffect(() => {
@@ -374,7 +383,7 @@ export function TripActivitiesMap({
 
       if (dayPoints.length === 1 || (maxLng - minLng < 0.002 && maxLat - minLat < 0.002)) {
         const center: [number, number] = [(minLat + maxLat) / 2, (minLng + maxLng) / 2];
-        if (animate) map.flyTo(center, 15, { duration: 1, easeLinearity: 0.25 });
+        if (animate) map.flyTo(center, 15, { duration: 0.8, easeLinearity: 0.25 });
         else map.setView(center, 15, { animate: false });
         return;
       }
@@ -396,7 +405,7 @@ export function TripActivitiesMap({
       const offsetY = (topInset - bottomInset) / 2;
       const centerPx = map.project(bounds.getCenter(), targetZoom).subtract([0, offsetY]);
       const center = map.unproject(centerPx, targetZoom);
-      map.flyTo(center, targetZoom, { duration: 1, easeLinearity: 0.25 });
+      map.flyTo(center, targetZoom, { duration: 0.8, easeLinearity: 0.25 });
     };
 
     fitDayRef.current = fitDay;
@@ -406,34 +415,66 @@ export function TripActivitiesMap({
   }, [points, mapReady]);
 
   // 当天金色轨迹：按 properties.day 自动匹配；轨迹 pane 位于压暗层之上、点位之下
+  // 切换 Day 时旧轨迹淡出、新轨迹淡入，与地图 flyTo 配合
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
 
-    const clearTrack = () => {
-      trackLayersRef.current.forEach(layer => layer.remove());
-      trackLayersRef.current = [];
-    };
-
-    clearTrack();
     const segments = trackSegmentsByDayRef.current.get(activeDay) ?? [];
-
-    segments.forEach(segment => {
+    const layers: L.Polyline[] = segments.map(segment => {
       const line = L.polyline(segment, {
         pane: 'tripTrackPane',
         color: '#E3C07E',
         weight: 3.5,
-        opacity: 0.95,
+        opacity: 0,
         lineCap: 'round',
         lineJoin: 'round',
         interactive: false,
         className: 'trip-track-gold',
       });
       line.addTo(map);
-      trackLayersRef.current.push(line);
+      return line;
     });
+    trackLayersRef.current = layers;
 
-    return clearTrack;
+    // 淡入：Leaflet 在跨 zoom 级别的飞行动画中会整体缩放矢量层，
+    // 此时轨迹坐标不可见，过早淡入会在动画尾声突然出现；等飞行接近结束再淡入。
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const firstFade = trackFadeCountRef.current === 0;
+    trackFadeCountRef.current += 1;
+    const delay = firstFade || reduced ? 0 : 950;
+    const fadeInStart = performance.now() + delay;
+    let rafIn = 0;
+    const fadeIn = (now: number) => {
+      if (now < fadeInStart) {
+        rafIn = requestAnimationFrame(fadeIn);
+        return;
+      }
+      const k = Math.min(1, (now - fadeInStart) / 420);
+      const eased = 1 - Math.pow(1 - k, 3);
+      layers.forEach(line => line.setStyle({ opacity: +(0.95 * eased).toFixed(3) }));
+      if (k < 1) rafIn = requestAnimationFrame(fadeIn);
+    };
+    rafIn = requestAnimationFrame(fadeIn);
+
+    return () => {
+      cancelAnimationFrame(rafIn);
+      // 旧轨迹不直接移除：320ms 淡出后再销毁，避免 Day 切换时轨迹硬切
+      const batch = layers;
+      if (!batch.length) return;
+      const fadeOutStart = performance.now();
+      const from = batch.map(line => Number(line.options.opacity ?? 0.95));
+      const fadeOut = (now: number) => {
+        const k = Math.min(1, (now - fadeOutStart) / 320);
+        batch.forEach((line, i) => line.setStyle({ opacity: +(from[i] * (1 - k)).toFixed(3) }));
+        if (k < 1) requestAnimationFrame(fadeOut);
+        else batch.forEach(line => line.remove());
+      };
+      requestAnimationFrame(fadeOut);
+      if (trackLayersRef.current === batch) trackLayersRef.current = [];
+    };
   }, [activeDay, mapReady, track]);
 
   // Day 高亮联动 + 缩放到当天范围（手动触发，不自动取景）

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, type AnimationEvent, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { ArrowLeft, Check, Loader2, Settings, Volume2, VolumeX } from 'lucide-react';
@@ -901,6 +901,38 @@ function PictureBg({
   );
 }
 
+// 背景图层内容：照片按原比例完整显示（object-contain），
+// 空出的区域用同图放大模糊填充，避免竖图被裁成横向或出现白边。
+function PhotoLayerContent({
+  src,
+  loading = 'lazy',
+  fetchPriority = 'auto',
+}: {
+  src: string;
+  loading?: 'lazy' | 'eager';
+  fetchPriority?: 'high' | 'auto' | 'low';
+}) {
+  if (!src) return null;
+  return (
+    <>
+      <img
+        src={withImageWidth(src, 400)}
+        alt=""
+        aria-hidden
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl"
+      />
+      <PictureBg
+        src={src}
+        loading={loading}
+        fetchPriority={fetchPriority}
+        className="absolute inset-0 h-full w-full object-contain"
+      />
+    </>
+  );
+}
+
 // ===================== 照片交叉淡入 =====================
 const PHOTO_FADE_MS = 700;
 const photoPreloadCache = new Map<string, Promise<void>>();
@@ -937,97 +969,75 @@ function usePreloadPhotos(sources: string[]) {
   }, [key]);
 }
 
-// 双层交叉淡入：底图始终保持 opacity 1，新图在顶层从 0→1，
-// 亮度权重全程相加为 1，不会出现中途变暗/闪黑；双 rAF 保证 transition 一定触发。
+// 双层交叉淡入：底图始终保持 opacity 1，新图在顶层用 CSS animation 从 0→1。
+// 用 animation 而不是 transition：元素挂载后的第一帧就是 0%，不受 React 提交时机影响，
+// 不会出现「先整张不透明再补淡入」；底图在动画结束后才替换，全程无空白帧。
 function usePhotoCrossfade(src: string, duration = PHOTO_FADE_MS) {
   const [base, setBase] = useState(src);
   const [top, setTop] = useState<{ id: number; src: string } | null>(null);
-  const [topVisible, setTopVisible] = useState(false);
   const baseRef = useRef(src);
   const topRef = useRef<{ id: number; src: string } | null>(null);
-  const topVisibleRef = useRef(false);
   const seq = useRef(0);
+  const rafRef = useRef<number[]>([]);
 
   useEffect(() => {
     if (!src) return;
+    const mySeq = ++seq.current;
     if (src === baseRef.current) {
       // 目标回到当前底图：撤销尚未完成的过渡，避免顶层卡住
       if (topRef.current) {
         topRef.current = null;
-        topVisibleRef.current = false;
         setTop(null);
-        setTopVisible(false);
       }
       return;
     }
 
-    // 上一次过渡还没结束时，先把已完整显示的顶层落为底图
-    if (topRef.current && topVisibleRef.current) {
-      baseRef.current = topRef.current.src;
-      setBase(topRef.current.src);
-    }
-
-    const layer = { id: ++seq.current, src };
-    topRef.current = layer;
-    topVisibleRef.current = false;
-    setTop(layer);
-    setTopVisible(false);
-
     let cancelled = false;
-    let raf1 = 0;
-    let raf2 = 0;
-    let raf3 = 0;
-    let raf4 = 0;
-    let timer = 0;
-
-    const run = async () => {
+    (async () => {
       try {
+        // 先解码再挂载：图未就绪时继续显示旧图，就绪后从 0 开始淡入
         await preloadPhoto(src);
       } catch {
-        if (!cancelled) {
-          topRef.current = null;
-          setTop(null);
-        }
         return;
       }
-      if (cancelled) return;
-      // 第一帧先把 opacity:0 上屏，第二帧再切到 1，避免浏览器合并成一帧跳过过渡
-      raf1 = requestAnimationFrame(() => {
-        raf2 = requestAnimationFrame(() => {
-          if (cancelled) return;
-          topVisibleRef.current = true;
-          setTopVisible(true);
-        });
-      });
-      timer = window.setTimeout(() => {
-        if (cancelled) return;
-        // 顶层已完全不透明：先把底图换成同一张并绘制，再移除顶层，切换瞬间无变化
-        baseRef.current = src;
-        setBase(src);
-        raf3 = requestAnimationFrame(() => {
-          raf4 = requestAnimationFrame(() => {
-            if (cancelled) return;
-            topRef.current = null;
-            topVisibleRef.current = false;
-            setTop(null);
-            setTopVisible(false);
-          });
-        });
-      }, duration + 40);
-    };
-    void run();
+      if (cancelled || mySeq !== seq.current) return;
+      const layer = { id: mySeq, src };
+      topRef.current = layer;
+      setTop(layer);
+    })();
 
     return () => {
       cancelled = true;
-      cancelAnimationFrame(raf1);
-      cancelAnimationFrame(raf2);
-      cancelAnimationFrame(raf3);
-      cancelAnimationFrame(raf4);
-      clearTimeout(timer);
     };
-  }, [src, duration]);
+  }, [src]);
 
-  return { base, top, topVisible, duration };
+  // 顶层淡入结束：先把同一张图落到常驻底图并绘制两帧，再移除顶层
+  const handleTopAnimationEnd = useCallback((e: AnimationEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return;
+    const layer = topRef.current;
+    if (!layer) return;
+    baseRef.current = layer.src;
+    setBase(layer.src);
+    const r1 = requestAnimationFrame(() => {
+      const r2 = requestAnimationFrame(() => {
+        if (topRef.current?.id !== layer.id) return;
+        topRef.current = null;
+        setTop(null);
+      });
+      rafRef.current.push(r2);
+    });
+    rafRef.current.push(r1);
+  }, []);
+
+  useEffect(
+    () => () => {
+      rafRef.current.forEach(id => cancelAnimationFrame(id));
+      rafRef.current = [];
+    },
+    [],
+  );
+
+  return { base, top, duration, handleTopAnimationEnd };
 }
 
 // ===================== 共用轮播组件 =====================
@@ -1310,7 +1320,7 @@ function OverviewBackground({
     ? currentDay.cover || (currentDay.photos && currentDay.photos[0]) || fallback
     : fallback;
 
-  const { base, top, topVisible, duration } = usePhotoCrossfade(currentSrc);
+  const { base, top, duration, handleTopAnimationEnd } = usePhotoCrossfade(currentSrc);
   const daySources = useMemo(
     () => trip.days.map(day => day.cover || (day.photos && day.photos[0]) || fallback),
     [trip, fallback],
@@ -1325,19 +1335,6 @@ function OverviewBackground({
     WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
   };
 
-  const imgStyle: CSSProperties = {
-    pointerEvents: 'none',
-    position: 'absolute',
-    left: 0,
-    top: 'calc(50% - 50px)',
-    width: '100%',
-    // 用独立 translate 做垂直居中：day-bg-fade 动画会写 transform，
-    // 若把 translateY 放进 transform 会被动画末帧的 scale(1) 覆盖，
-    // 导致封面顶边落在屏幕中线、上半截空白。
-    translate: '0 -50%',
-    ...maskStyle,
-  };
-
   return (
     <div
       className={`absolute inset-0 bg-[#0a0a0f] transition-opacity duration-700 ease-out ${
@@ -1345,13 +1342,11 @@ function OverviewBackground({
       }`}
     >
       <div className="trip-enter-bg absolute inset-0">
-        {/* 底图常驻；新图在顶层淡入，过渡结束后底图无缝换到同一张 */}
+        {/* 底图常驻；新图在顶层从 0 淡入，动画结束后底图无缝换到同一张 */}
         {base && (
-          <div className="absolute inset-0" data-photo-layer="base">
-            <PictureBg
+          <div className="absolute inset-0 overflow-hidden" style={maskStyle} data-photo-layer="base">
+            <PhotoLayerContent
               src={base}
-              className="opacity-100"
-              style={imgStyle}
               loading={isFirstDay ? 'eager' : 'lazy'}
               fetchPriority={isFirstDay ? 'high' : 'auto'}
             />
@@ -1359,14 +1354,16 @@ function OverviewBackground({
         )}
         {top && (
           <div
-            className="absolute inset-0"
+            key={top.id}
+            className="absolute inset-0 overflow-hidden"
             data-photo-layer="top"
             style={{
-              opacity: topVisible ? 1 : 0,
-              transition: `opacity ${duration}ms cubic-bezier(0.4, 0, 0.2, 1)`,
+              ...maskStyle,
+              animation: `photo-crossfade ${duration}ms cubic-bezier(0.4, 0, 0.2, 1) forwards`,
             }}
+            onAnimationEnd={handleTopAnimationEnd}
           >
-            <PictureBg src={top.src} className="opacity-100" style={imgStyle} loading="eager" fetchPriority="auto" />
+            <PhotoLayerContent src={top.src} loading="eager" fetchPriority="auto" />
           </div>
         )}
         {/* 蒙版：顶部压暗让导航清晰，底部压暗让文字可读（与视频页一致） */}
@@ -1494,7 +1491,7 @@ function TripDayView({
   // 背景跟随当前轮播照片切换：双层交叉淡入，提前预加载当日所有照片
   const fallback = trip.cover ? tripImageUrl(trip.cover) : '';
   const currentPhoto = photos[activePhoto] || fallback;
-  const { base, top, topVisible, duration } = usePhotoCrossfade(currentPhoto);
+  const { base, top, duration, handleTopAnimationEnd } = usePhotoCrossfade(currentPhoto);
   usePreloadPhotos(photos.length ? photos : fallback ? [fallback] : []);
 
   const items: CarouselItem[] = photos.map((src, i) => ({
@@ -1508,8 +1505,7 @@ function TripDayView({
     ),
   }));
 
-  const maskWrap =
-    'pointer-events-none absolute left-0 top-[calc(50%-50px)] w-full -translate-y-1/2 overflow-hidden';
+  const maskWrap = 'pointer-events-none absolute inset-0 w-full overflow-hidden';
   const maskStyle: CSSProperties = {
     maskImage: 'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
     WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
@@ -1517,23 +1513,24 @@ function TripDayView({
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#0a0a0f]">
-      {/* 背景：当前轮播照片横向铺满，上下留黑并羽化（与视频页一致） */}
+      {/* 背景：照片按原比例完整显示，空余区域用模糊同图填充并上下羽化 */}
       {base && (
         <div className={maskWrap} style={maskStyle} data-photo-layer="base">
-          <PictureBg src={base} className="w-full" loading="lazy" fetchPriority="auto" />
+          <PhotoLayerContent src={base} loading="lazy" fetchPriority="auto" />
         </div>
       )}
       {top && (
         <div
+          key={top.id}
           className={maskWrap}
           data-photo-layer="top"
           style={{
             ...maskStyle,
-            opacity: topVisible ? 1 : 0,
-            transition: `opacity ${duration}ms cubic-bezier(0.4, 0, 0.2, 1)`,
+            animation: `photo-crossfade ${duration}ms cubic-bezier(0.4, 0, 0.2, 1) forwards`,
           }}
+          onAnimationEnd={handleTopAnimationEnd}
         >
-          <PictureBg src={top.src} className="w-full" loading="eager" fetchPriority="auto" />
+          <PhotoLayerContent src={top.src} loading="eager" fetchPriority="auto" />
         </div>
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
