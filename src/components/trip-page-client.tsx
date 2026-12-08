@@ -908,8 +908,8 @@ function PictureBg({
 }
 
 // 背景图层内容：
-// - 横图（宽≥高）按宽度铺满、纵向裁切，不留左右黑边；
-// - 竖图按原比例完整显示（contain），空出的区域用同图放大模糊填充。
+// - 手机（<768px）：所有照片按宽度等比铺满、不裁切，空出的上下区域用同图模糊填充；
+// - 桌面（≥768px）：横图按宽度铺满、纵向裁切（不留左右黑边），竖图 contain 完整显示。
 function PhotoLayerContent({
   src,
   loading = 'lazy',
@@ -925,13 +925,23 @@ function PhotoLayerContent({
   const syncFit = useCallback(() => {
     const img = imgRef.current;
     if (!img || !img.naturalWidth || !img.naturalHeight) return;
-    setFit(img.naturalWidth >= img.naturalHeight ? 'cover' : 'contain');
+    const compact = window.matchMedia('(max-width: 767px)').matches;
+    const landscape = img.naturalWidth >= img.naturalHeight;
+    setFit(compact || !landscape ? 'contain' : 'cover');
   }, []);
 
   // 缓存命中时在绘制前就能读到 naturalWidth，避免横图先闪一帧黑边
   useLayoutEffect(() => {
     syncFit();
   }, [src, syncFit]);
+
+  // 断点切换（旋转/缩放）时重新按新规则取景
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = () => syncFit();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [syncFit]);
 
   if (!src) return null;
   return (
