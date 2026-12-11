@@ -16,7 +16,6 @@ import {
 import { OptimizedImage } from '@/components/OptimizedImage';
 import { RegionMap } from '@/components/visit-map';
 import { Region } from '@/app/api/regions/route';
-import { PhotoCarousel } from '@/components/photo-carousel';
 import { SplitTextTitle } from '@/components/split-text-title';
 import { sizedImageUrl } from '@/lib/image-url';
 import { MapLoading } from '@/components/map-loading';
@@ -31,19 +30,6 @@ function formatDate(dateStr: string): string {
   const [year, month] = dateStr.split('.');
   if (!year || !month) return dateStr;
   return `${year}年${month}月`;
-}
-
-// 照片接口定义
-interface Photo {
-  id: number;
-  title: string;
-  location: string;
-  date: string;
-  image_url: string;
-  url: string;
-  region_id?: number;
-  category?: string;
-  is_yearly?: boolean;
 }
 
 // 动态导入地图组件（SSR: false）
@@ -404,41 +390,14 @@ function useInView<T extends HTMLElement>(options?: IntersectionObserverInit) {
 }
 
 export default function Home() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [carouselPhotos, setCarouselPhotos] = useState<Photo[]>([]);
-
   // 各 section 的可见性
   const hero          = useInView<HTMLElement>();
-  const carousel      = useInView<HTMLElement>();
   const visits        = useInView<HTMLElement>();
   const visitsLegend  = useInView<HTMLDivElement>();
   const worldTracker  = useInView<HTMLDivElement>();
   const chinaTracker  = useInView<HTMLDivElement>();
   const footer        = useInView<HTMLElement>();
   const notesReveal   = useInView<HTMLElement>();
-
-  // 获取最新的9张照片用于轮播
-  useEffect(() => {
-    const fetchCarouselPhotos = async () => {
-      try {
-        const result = await cachedFetch<{ photos: Photo[] }>('/api/gallery/photos');
-        if (result.photos) {
-          // 按日期降序排列，取最新的9张
-          const latestPhotos = result.photos
-            .filter((photo: Photo) => photo.image_url && !photo.is_yearly)
-            .sort((a: Photo, b: Photo) => b.date.localeCompare(a.date))
-            .slice(0, 9);
-          setCarouselPhotos(latestPhotos);
-        }
-      } catch (error) {
-        console.error('[Home] Failed to fetch carousel photos:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchCarouselPhotos();
-  }, []);
 
   return (
     <div className="min-h-screen bg-transparent text-white relative font-sans">
@@ -488,18 +447,6 @@ export default function Home() {
         className={`relative py-12 reveal ${notesReveal.onceVisible ? 'is-visible' : ''}`}
       >
         <NotesSection />
-      </section>
-
-      {/* 照片轮播区域 */}
-      <section
-        ref={carousel.ref}
-        className={`relative py-12 reveal ${carousel.onceVisible ? 'is-visible' : ''}`}
-      >
-        <PhotoCarousel
-          photos={carouselPhotos}
-          isLoading={isLoading}
-          hrefBuilder={(photo) => photo.url || `/photos/${photo.id}`}
-        />
       </section>
 
       {/* 旅行打卡区域 */}
