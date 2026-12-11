@@ -1680,8 +1680,9 @@ function TripDayView({
             img.onerror = () => resolve();
             img.src = url;
           });
-          // 控制节奏：每张之间给一点间隔，避免并发过高
-          await new Promise<void>(r => setTimeout(r, 200));
+          // 控制节奏：每张之间留出间隔，把当天剩余照片摊到更长时间里慢慢预热，
+          // 避免进入 Day 后 10 秒内就把整天照片全部拉完（挤占当前图带宽）
+          await new Promise<void>(r => setTimeout(r, 800));
         }
       };
 
