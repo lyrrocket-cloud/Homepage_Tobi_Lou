@@ -958,24 +958,36 @@ function PhotoLayerContent({
 }) {
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [fit, setFit] = useState<'cover' | 'contain'>('contain');
+  // fit 判定完成前不挂载模糊底图：否则横图首帧会先发一次无用的 w=400 请求
+  const [fitReady, setFitReady] = useState(false);
 
   const syncFit = useCallback(() => {
+    const compact = window.matchMedia('(max-width: 767px)').matches;
+    if (compact) {
+      setFit('contain');
+      setFitReady(true);
+      return;
+    }
     const img = imgRef.current;
     if (!img || !img.naturalWidth || !img.naturalHeight) return;
-    const compact = window.matchMedia('(max-width: 767px)').matches;
     const landscape = img.naturalWidth >= img.naturalHeight;
-    setFit(compact || !landscape ? 'contain' : 'cover');
+    setFit(landscape ? 'cover' : 'contain');
+    setFitReady(true);
   }, []);
 
   // 缓存命中时在绘制前就能读到 naturalWidth，避免横图先闪一帧黑边
   useLayoutEffect(() => {
+    if (!window.matchMedia('(max-width: 767px)').matches) setFitReady(false);
     syncFit();
   }, [src, syncFit]);
 
   // 断点切换（旋转/缩放）时重新按新规则取景
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
-    const onChange = () => syncFit();
+    const onChange = () => {
+      if (!mq.matches) setFitReady(false);
+      syncFit();
+    };
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, [syncFit]);
@@ -983,8 +995,8 @@ function PhotoLayerContent({
   if (!src) return null;
   return (
     <>
-      {/* 仅 contain 场景（手机全宽、桌面竖图）渲染模糊填充；cover 时主图铺满，模糊底完全被遮住 */}
-      {fit === 'contain' && (
+      {/* 仅 contain 且判定完成时渲染模糊填充；cover 时主图铺满，模糊底既看不见也无需请求 */}
+      {fit === 'contain' && fitReady && (
         <img
           src={withImageWidth(src, 400)}
           alt=""
@@ -1031,15 +1043,6 @@ function preloadPhoto(src: string): Promise<void> {
     job.catch(() => photoPreloadCache.delete(url));
   }
   return job;
-}
-
-function usePreloadPhotos(sources: string[]) {
-  const key = sources.filter(Boolean).join('\n');
-  useEffect(() => {
-    key.split('\n').forEach(src => {
-      if (src) void preloadPhoto(src);
-    });
-  }, [key]);
 }
 
 // 双层交叉淡入：切换时新旧两层在同一帧启动动画，旧层 1→0、新层 0→1。
@@ -1451,7 +1454,14 @@ function OverviewBackground({
     return sources;
   }, [trip, fallback, activeDay, currentSrc]);
 
-  usePreloadPhotos(dayWindowSources);
+  // 首屏只依赖 usePhotoCrossfade 预取当前天（1 张 1600）；
+  // 相邻天延迟 3 秒后（空闲时）再补，避免首屏并发拉多张大图。
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      dayWindowSources.forEach(src => void preloadPhoto(src));
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [dayWindowSources]);
 
   // 首屏第一张 → eager + high；其余一律 lazy + auto
   const isFirstDay = activeDay === 0;
