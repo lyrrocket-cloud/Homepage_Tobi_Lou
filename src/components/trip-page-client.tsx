@@ -289,10 +289,21 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
       if (trigger && document.contains(trigger) && !trigger.closest('[inert]')) {
         trigger.focus();
       } else {
-        const carouselCard = document.querySelector<HTMLElement>(
-          `[data-day-card="${shownDayRef.current ?? 0}"]`,
+        // 兜底：先找 data-day-card="${shownDay}" 且 pointer-events 可用的卡片，
+        // 找不到再退回任意可见卡片（pointer-events 不为 none）
+        const shown = shownDayRef.current ?? 0;
+        let card = document.querySelector<HTMLElement>(
+          `button[data-day-card="${shown}"]:not([style*="pointer-events: none"])`,
         );
-        carouselCard?.focus();
+        if (!card) {
+          card = Array.from(
+            document.querySelectorAll<HTMLElement>('button[data-day-card]'),
+          ).find(el => {
+            const pe = el.style.pointerEvents;
+            return pe !== 'none' && el.offsetParent !== null;
+          }) ?? null;
+        }
+        card?.focus();
       }
       focusTriggerRef.current = null;
     });
@@ -435,6 +446,8 @@ export function TripPageClient({ trip, initialSettings, gps, track }: TripPageCl
                 onActivate={handleDayCarouselActivate}
                 focusIndex={tab === 'activities' ? activeDay : undefined}
                 enabled={showDayCarousel}
+                autoPlay={tab !== 'activities'}
+                stopAutoOnInteract={tab === 'activities'}
               />
             </div>
           </div>
@@ -970,14 +983,17 @@ function PhotoLayerContent({
   if (!src) return null;
   return (
     <>
-      <img
-        src={withImageWidth(src, 400)}
-        alt=""
-        aria-hidden
-        loading="lazy"
-        decoding="async"
-        className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl"
-      />
+      {/* 仅 contain 场景（手机全宽、桌面竖图）渲染模糊填充；cover 时主图铺满，模糊底完全被遮住 */}
+      {fit === 'contain' && (
+        <img
+          src={withImageWidth(src, 400)}
+          alt=""
+          aria-hidden
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl"
+        />
+      )}
       <PictureBg
         src={src}
         loading={loading}
@@ -1128,6 +1144,7 @@ function TripCarousel({
   onActivate,
   enabled = true,
   autoPlay = true,
+  stopAutoOnInteract = false,
   focusIndex,
 }: {
   items: CarouselItem[];
@@ -1137,6 +1154,7 @@ function TripCarousel({
   onActivate?: (index: number) => void;
   enabled?: boolean;
   autoPlay?: boolean;
+  stopAutoOnInteract?: boolean;
   focusIndex?: number;
 }) {
   const total = items.length;
@@ -1147,6 +1165,8 @@ function TripCarousel({
   const [paused, setPaused] = useState(false);
   // 手动操作计数：点击/翻页/地图选日后重置自动轮播倒计时，避免刚操作完就被抢走
   const [autoReset, setAutoReset] = useState(0);
+  // stopAutoOnInteract：首次用户交互后永久禁用自动播放，直到组件卸载/重置
+  const [autoPlayKilled, setAutoPlayKilled] = useState(false);
   // 仅精细指针（桌面）使用悬停暂停/预览；触摸端只走点击
   const [canHover, setCanHover] = useState(true);
   // 记录最后一次真实指针位置：卡片因轮播位移到光标下时，浏览器会补发 mouseenter，
@@ -1195,7 +1215,8 @@ function TripCarousel({
       return next === o ? o : next;
     });
     setAutoReset(n => n + 1);
-  }, [focusIndex, total]);
+    if (stopAutoOnInteract && !autoPlayKilled) setAutoPlayKilled(true);
+  }, [focusIndex, total, stopAutoOnInteract, autoPlayKilled]);
 
   // reduced-motion + 页面可见性：统一暂停自动播放
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -1227,15 +1248,25 @@ function TripCarousel({
 
   // 自动播放：悬停时暂停，每次整组向左滑动一格，高亮始终停在最左侧。
   // 手动操作（autoReset）后重新开始计时，避免操作完立刻被自动轮播抢走；
-  // reduced-motion 或页面隐藏时完全停止。
+  // reduced-motion 或页面隐藏时完全停止；stopAutoOnInteract 时首次交互后永久停止。
   useEffect(() => {
-    if (!enabled || !autoPlay || paused || total <= 1 || reducedMotion || pageHidden) return;
+    if (
+      !enabled ||
+      !autoPlay ||
+      (stopAutoOnInteract && autoPlayKilled) ||
+      paused ||
+      total <= 1 ||
+      reducedMotion ||
+      pageHidden
+    )
+      return;
     const timer = window.setTimeout(() => setOrigin(o => o + 1), CAROUSEL_INTERVAL);
     return () => window.clearTimeout(timer);
-  }, [enabled, autoPlay, paused, total, origin, autoReset, reducedMotion, pageHidden]);
+  }, [enabled, autoPlay, stopAutoOnInteract, autoPlayKilled, paused, total, origin, autoReset, reducedMotion, pageHidden]);
 
   // 翻页：整组滑动一格，可无限前进/后退
   const step = (direction: number) => {
+    if (stopAutoOnInteract && !autoPlayKilled) setAutoPlayKilled(true);
     setHovered(null);
     onHoverChange?.(null);
     setAutoReset(n => n + 1);
@@ -1281,9 +1312,11 @@ function TripCarousel({
             <button
               key={virtualIndex}
               type="button"
+              data-day-card={itemIndex}
               tabIndex={visible && enabled ? 0 : -1}
               aria-hidden={!visible}
               onClick={() => {
+                if (stopAutoOnInteract && !autoPlayKilled) setAutoPlayKilled(true);
                 setHovered(null);
                 onHoverChange?.(null);
                 setAutoReset(n => n + 1);
@@ -1394,11 +1427,31 @@ function OverviewBackground({
     : fallback;
 
   const { layers, setLayerEl } = usePhotoCrossfade(currentSrc);
-  const daySources = useMemo(
-    () => trip.days.map(day => day.cover || (day.photos && day.photos[0]) || fallback),
-    [trip, fallback],
-  );
-  usePreloadPhotos(daySources);
+
+  // 仅预取「当前天 + 前一天 + 后一天」三张（首尾循环取模），其余靠缓存命中/自然加载
+  const dayWindowSources = useMemo(() => {
+    const total = trip.days.length;
+    if (total <= 1) return [currentSrc].filter(Boolean);
+    const indices = [
+      ((activeDay - 1) % total + total) % total,
+      activeDay,
+      ((activeDay + 1) % total + total) % total,
+    ];
+    const seen = new Set<number>();
+    const sources: string[] = [];
+    for (const idx of indices) {
+      if (seen.has(idx)) continue;
+      seen.add(idx);
+      const day = trip.days[idx];
+      const src = day
+        ? day.cover || (day.photos && day.photos[0]) || fallback
+        : fallback;
+      if (src) sources.push(src);
+    }
+    return sources;
+  }, [trip, fallback, activeDay, currentSrc]);
+
+  usePreloadPhotos(dayWindowSources);
 
   // 首屏第一张 → eager + high；其余一律 lazy + auto
   const isFirstDay = activeDay === 0;
@@ -1564,11 +1617,90 @@ function TripDayView({
   // 仅在点击/点按缩略图时更新，用于把轮播真正切到该张（悬停预览不改变轮播位置）
   const [pickedPhoto, setPickedPhoto] = useState(0);
 
-  // 背景跟随当前轮播照片切换：双层交叉淡入，提前预加载当日所有照片
+  // 背景跟随当前轮播照片切换：双层交叉淡入，按需预取当前附近窗口
   const fallback = trip.cover ? tripImageUrl(trip.cover) : '';
   const currentPhoto = photos[activePhoto] || fallback;
   const { layers, setLayerEl } = usePhotoCrossfade(currentPhoto);
-  usePreloadPhotos(photos.length ? photos : fallback ? [fallback] : []);
+
+  // 滑动窗口预取：activePhoto 前后各 1 张（共 3 张，首尾循环取模）
+  useEffect(() => {
+    if (photos.length <= 1) return;
+    const total = photos.length;
+    const windowIndices = [
+      ((activePhoto - 1) % total + total) % total,
+      activePhoto,
+      ((activePhoto + 1) % total + total) % total,
+    ];
+    for (const idx of windowIndices) {
+      const src = photos[idx];
+      if (src) void preloadPhoto(src);
+    }
+    // photos 变化（Day 切换）或 activePhoto 变化时触发，仅此而已 —— 不遍历全部
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activePhoto, photos.length]);
+
+  // 空闲预取：页面挂载 3s 后，用 requestIdleCallback（无则 setTimeout）
+  // 把当天剩余照片按 900 宽度逐张预热，每次仅一张、上一张完成再取下一张
+  useEffect(() => {
+    if (photos.length === 0) return;
+    let cancelled = false;
+    let idleHandle: number | undefined;
+    let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+    let seq = 0;
+
+    const allIndices = photos.map((_, i) => i);
+
+    const preloadIdle = () => {
+      let remaining: number[] = [];
+      const tryNext = async () => {
+        if (cancelled) return;
+        // 每次调度时重新筛一遍：已在窗口预取缓存中的跳过
+        const width = 900 as const; // 空闲预取统一用 900，减轻带宽
+        while (remaining.length > 0 && !cancelled) {
+          const idx = remaining.shift()!;
+          const src = photos[idx];
+          if (!src) continue;
+          const url = withImageWidth(src, width);
+          // 已在缓存 → 跳过
+          if (photoPreloadCache.has(url)) continue;
+          // 900 预热走独立 Image，不复用 preloadPhoto（它会按视窗选 1600/900）
+          await new Promise<void>(resolve => {
+            const img = new Image();
+            img.onload = () => resolve();
+            img.onerror = () => resolve();
+            img.src = url;
+          });
+          // 控制节奏：每张之间给一点间隔，避免并发过高
+          await new Promise<void>(r => setTimeout(r, 200));
+        }
+      };
+
+      // 首帧先 try 一张，后续交给 idle callback
+      remaining = allIndices.slice();
+      void tryNext();
+    };
+
+    const start = () => {
+      if (cancelled) return;
+      if (typeof window.requestIdleCallback === 'function') {
+        idleHandle = window.requestIdleCallback(preloadIdle, { timeout: 60000 });
+      } else {
+        timeoutHandle = setTimeout(preloadIdle, 0);
+      }
+    };
+
+    const bootDelay = setTimeout(start, 3000);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(bootDelay);
+      if (idleHandle !== undefined) window.cancelIdleCallback(idleHandle);
+      if (timeoutHandle !== undefined) clearTimeout(timeoutHandle);
+      seq++;
+    };
+    // photos 变化（Day 切换） → 重置空闲预取
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [photos]);
 
   const items: CarouselItem[] = photos.map((src, i) => ({
     image: src,
@@ -1766,20 +1898,42 @@ function TripVideoView({
   const handleCoverError = useCallback(
     (e: React.SyntheticEvent<HTMLImageElement>) => {
       const img = e.currentTarget;
-      if (img.dataset.fallbackShown) return;
+      if (img.dataset.fallbackShown) {
+        // 二次失败：fallback 也挂了，落到 COVER 占位。只插一次，避免反复 onError 叠加
+        if (!img.dataset.placeholderInserted) {
+          img.dataset.placeholderInserted = '1';
+          img.style.display = 'none';
+          const parent = img.parentElement;
+          if (!parent) return;
+          if (!parent.querySelector('[data-cover-placeholder]')) {
+            const placeholder = document.createElement('div');
+            placeholder.setAttribute('data-cover-placeholder', '1');
+            placeholder.className =
+              'absolute inset-0 flex items-center justify-center bg-[#0a0a0f] text-[10px] tracking-wider text-[#CEA472]/60';
+            placeholder.textContent = 'COVER';
+            parent.appendChild(placeholder);
+          }
+        }
+        return;
+      }
+      // 第一次失败：尝试同源 trip 封面备用，标记已尝试过 fallback
       img.dataset.fallbackShown = '1';
       if (coverFallback && img.src !== coverFallback) {
         img.src = coverFallback;
         return;
       }
+      // 没有 fallback 或 fallback 就是当前 src → 直接占位
       img.style.display = 'none';
       const parent = img.parentElement;
       if (!parent) return;
-      const placeholder = document.createElement('div');
-      placeholder.className =
-        'absolute inset-0 flex items-center justify-center bg-[#0a0a0f] text-[10px] tracking-wider text-[#CEA472]/60';
-      placeholder.textContent = 'COVER';
-      parent.appendChild(placeholder);
+      if (!parent.querySelector('[data-cover-placeholder]')) {
+        const placeholder = document.createElement('div');
+        placeholder.setAttribute('data-cover-placeholder', '1');
+        placeholder.className =
+          'absolute inset-0 flex items-center justify-center bg-[#0a0a0f] text-[10px] tracking-wider text-[#CEA472]/60';
+        placeholder.textContent = 'COVER';
+        parent.appendChild(placeholder);
+      }
     },
     [coverFallback],
   );
