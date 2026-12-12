@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { Fragment, useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { ArrowLeft, Check, Loader2, Settings, Volume2, VolumeX } from 'lucide-react';
 import type { TripData } from '@/lib/trips';
-import { applyTripSettings, tripImageUrl, type TripHikingNote, type TripSettings } from '@/lib/trip-settings';
+import { applyTripSettings, tripImageUrl, type TripHikingMetric, type TripHikingNote, type TripSettings } from '@/lib/trip-settings';
 import type { TripGpsData, TripTrackData } from '@/lib/trip-gps';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -95,6 +95,29 @@ const TRIP_VIDEOS: Record<string, TripVideo[]> = {
       short: '党岭三湖反穿',
       cover:
         'https://i0.hdslb.com/bfs/archive/4f7b2ea29726372205603fa1df7f78e2246a2854.jpg@480w_270h_1c.webp',
+    },
+  ],
+  '202605WN': [
+    {
+      bvid: 'BV1jRGb6GEgH',
+      title: '【海南】琼海｜万泉河瀑降，悬在瀑布上',
+      short: '琼海瀑降',
+      cover:
+        'https://i0.hdslb.com/bfs/archive/7fc1c49c864c442a61b71a44c44a31e3062b9173.jpg@480w_270h_1c.webp',
+    },
+    {
+      bvid: 'BV1397y6dEaM',
+      title: '【海南】琼海万宁｜goofy but chill',
+      short: 'goofy but chill',
+      cover:
+        'https://i1.hdslb.com/bfs/archive/b762f6eec6addb1db0a8267392ac573e661ee4a3.jpg@480w_270h_1c.webp',
+    },
+    {
+      bvid: 'BV1XqVa65EFd',
+      title: '【海南】万宁｜追浪尖的人',
+      short: '追浪尖的人',
+      cover:
+        'https://i2.hdslb.com/bfs/archive/1d7dbae926dadcd43f7439485a7d03fa2379f697.jpg@480w_270h_1c.webp',
     },
   ],
   '202606JEJU': [
@@ -1539,6 +1562,10 @@ function TripActivitiesView({
       '202606JEJU': {
         1: new Set(['001.webp', '007.webp', '014.webp']),
       },
+      // 049 为返程航班落地前航拍，GPS 在上海；仅从活动页移除，照片页保留
+      '202605WN': {
+        5: new Set(['049.webp']),
+      },
     };
     const dropByDay = dropByTrip[slug] ?? {};
     return (gps?.days ?? []).flatMap(day => {
@@ -1549,6 +1576,14 @@ function TripActivitiesView({
       return dayPoints.map(point => ({ ...point, day: day.index }));
     });
   }, [gps, slug]);
+
+  // 统计项按配置渲染：未配置里程/爬升时不出现统计行，也不留空行
+  const noteStats = useMemo(() => {
+    const items: Array<{ label: string; metric: TripHikingMetric }> = [];
+    if (hikingNote?.stats?.distance) items.push({ label: '里程', metric: hikingNote.stats.distance });
+    if (hikingNote?.stats?.ascent) items.push({ label: '爬升', metric: hikingNote.stats.ascent });
+    return items;
+  }, [hikingNote]);
 
   return (
     <div className="absolute inset-0 overflow-hidden">
@@ -1562,7 +1597,7 @@ function TripActivitiesView({
         bottomInset={bottomInset}
       />
 
-      {/* 徒步说明：按 settings.hikingNotes 配置的 Day 显示，纯文字，与左下标题栏同一栅格左对齐 */}
+      {/* 活动说明：按 settings.hikingNotes 配置的 Day 显示（徒步/骑行/瀑降/桨板/冲浪等），纯文字，与左下标题栏同一栅格左对齐 */}
       {hikingNote && (
         <div
           data-hiking-note
@@ -1577,30 +1612,29 @@ function TripActivitiesView({
               <div className="text-sm uppercase tracking-[0.22em] text-[#CEA472]">
                 {hikingNote.kicker}
               </div>
-              <div className="mt-1 text-xl font-semibold leading-snug text-white md:text-[22px]">
+              <div className="mt-1 text-xl font-semibold leading-snug text-white">
                 {hikingNote.title}
               </div>
-              <div className="mt-2.5 flex items-center gap-2.5 text-sm text-white/80">
-                <span className="inline-flex items-baseline gap-1 whitespace-nowrap">
-                  <span className="text-white/70">里程</span>
-                  <span className="font-semibold tabular-nums text-white">
-                    {hikingNote.stats.distance.value}
-                  </span>
-                  {hikingNote.stats.distance.unit && (
-                    <span className="text-white/75">{hikingNote.stats.distance.unit}</span>
-                  )}
-                </span>
-                <span className="h-3.5 w-px flex-none bg-white/25" aria-hidden="true" />
-                <span className="inline-flex items-baseline gap-1 whitespace-nowrap">
-                  <span className="text-white/70">爬升</span>
-                  <span className="font-semibold tabular-nums text-white">
-                    {hikingNote.stats.ascent.value}
-                  </span>
-                  {hikingNote.stats.ascent.unit && (
-                    <span className="text-white/75">{hikingNote.stats.ascent.unit}</span>
-                  )}
-                </span>
-              </div>
+              {noteStats.length > 0 && (
+                <div className="mt-2.5 flex items-center gap-2.5 text-sm text-white/80">
+                  {noteStats.map((item, index) => (
+                    <Fragment key={item.label}>
+                      {index > 0 && (
+                        <span className="h-3.5 w-px flex-none bg-white/25" aria-hidden="true" />
+                      )}
+                      <span className="inline-flex items-baseline gap-1 whitespace-nowrap">
+                        <span className="text-white/70">{item.label}</span>
+                        <span className="font-semibold tabular-nums text-white">
+                          {item.metric.value}
+                        </span>
+                        {item.metric.unit && (
+                          <span className="text-white/75">{item.metric.unit}</span>
+                        )}
+                      </span>
+                    </Fragment>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>

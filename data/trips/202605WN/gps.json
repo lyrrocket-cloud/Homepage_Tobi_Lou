@@ -1,0 +1,766 @@
+{
+  "trip": "202605WN",
+  "generatedAt": "2026-12-12T20:43:19",
+  "sourceDir": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南",
+  "rawDirs": [
+    "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-05 海南"
+  ],
+  "mapping": {
+    "method": "XMP sidecar first (raw/export, crs:RawFileName), then embedded EXIF IFD; exifr with exiftool fallback",
+    "startDate": "2026-05-01",
+    "exportDir": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南",
+    "rawDirs": [
+      "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-05 海南"
+    ]
+  },
+  "stats": {
+    "totalPhotos": 49,
+    "withGps": 49,
+    "gpsRatio": 1,
+    "gpsSource": {
+      "xmp": 0,
+      "embedded": 49,
+      "exiftool": 0
+    },
+    "gpsStatus": {
+      "V": 1
+    },
+    "byDay": [
+      {
+        "day": 1,
+        "date": "2026-05-01",
+        "count": 5,
+        "bbox": [
+          110.232405,
+          19.006486,
+          110.232405,
+          19.006486
+        ]
+      },
+      {
+        "day": 2,
+        "date": "2026-05-02",
+        "count": 20,
+        "bbox": [
+          110.216863,
+          18.634647,
+          110.594628,
+          19.186598
+        ]
+      },
+      {
+        "day": 3,
+        "date": "2026-05-03",
+        "count": 19,
+        "bbox": [
+          110.26535,
+          18.659301,
+          110.26535,
+          18.659301
+        ]
+      },
+      {
+        "day": 4,
+        "date": "2026-05-04",
+        "count": 3,
+        "bbox": [
+          110.265869,
+          18.663378,
+          110.345297,
+          18.673914
+        ]
+      },
+      {
+        "day": 5,
+        "date": "2026-05-05",
+        "count": 2,
+        "bbox": [
+          110.458464,
+          19.141644,
+          121.765336,
+          31.169647
+        ]
+      }
+    ],
+    "outliers": [
+      {
+        "day": 2,
+        "km": 73.1,
+        "from": "trips/wanning/007.webp",
+        "to": "trips/wanning/008.webp",
+        "fromTime": "2026-05-02T09:05:59",
+        "toTime": "2026-05-02T16:40:43"
+      },
+      {
+        "day": 5,
+        "km": 1753.6,
+        "from": "trips/wanning/048.webp",
+        "to": "trips/wanning/049.webp",
+        "fromTime": "2026-05-05T12:55:35",
+        "toTime": "2026-05-05T13:07:24"
+      }
+    ],
+    "voidPoints": []
+  },
+  "days": [
+    {
+      "index": 1,
+      "date": "2026-05-01",
+      "count": 5,
+      "gpsCount": 5,
+      "bbox": [
+        110.232405,
+        19.006486,
+        110.232405,
+        19.006486
+      ],
+      "points": [
+        {
+          "photo": "trips/wanning/001.webp",
+          "file": "海南-001.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-001.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-001.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-01T13:53:21",
+          "lat": 19.006486,
+          "lng": 110.232405,
+          "gpsSource": "embedded",
+          "gpsStatus": "V"
+        },
+        {
+          "photo": "trips/wanning/002.webp",
+          "file": "海南-002.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-002.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-002.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-01T13:53:28",
+          "lat": 19.006486,
+          "lng": 110.232405,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/003.webp",
+          "file": "海南-003.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-003.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-003.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-01T15:23:10",
+          "lat": 19.006486,
+          "lng": 110.232405,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/004.webp",
+          "file": "海南-004.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-004.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-004.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-01T15:46:40",
+          "lat": 19.006486,
+          "lng": 110.232405,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/005.webp",
+          "file": "海南-005.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-005.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-005.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-01T15:46:40",
+          "lat": 19.006486,
+          "lng": 110.232405,
+          "gpsSource": "embedded"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "date": "2026-05-02",
+      "count": 20,
+      "gpsCount": 20,
+      "bbox": [
+        110.216863,
+        18.634647,
+        110.594628,
+        19.186598
+      ],
+      "points": [
+        {
+          "photo": "trips/wanning/006.webp",
+          "file": "海南-006.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-006.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-006.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T09:05:47",
+          "lat": 19.186598,
+          "lng": 110.594628,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/007.webp",
+          "file": "海南-007.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-007.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-007.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T09:05:59",
+          "lat": 19.186598,
+          "lng": 110.594628,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/008.webp",
+          "file": "海南-008.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-008.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-008.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T16:40:43",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/009.webp",
+          "file": "海南-009.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-009.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-009.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T16:43:49",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/010.webp",
+          "file": "海南-010.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-010.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-010.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T16:44:23",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/011.webp",
+          "file": "海南-011.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-011.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-011.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T16:46:31",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/012.webp",
+          "file": "海南-012.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-012.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-012.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T16:46:38",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/013.webp",
+          "file": "海南-013.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-013.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-013.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T16:47:20",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/014.webp",
+          "file": "海南-014.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-014.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-014.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T16:48:06",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/015.webp",
+          "file": "海南-015.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-015.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-015.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T16:52:45",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/016.webp",
+          "file": "海南-016.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-016.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-016.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T17:21:11",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/017.webp",
+          "file": "海南-017.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-017.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-017.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T17:34:10",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/018.webp",
+          "file": "海南-018.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-018.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-018.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T17:34:40",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/019.webp",
+          "file": "海南-019.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-019.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-019.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T17:35:47",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/020.webp",
+          "file": "海南-020.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-020.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-020.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T17:35:59",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/021.webp",
+          "file": "海南-021.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-021.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-021.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T17:47:05",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/022.webp",
+          "file": "海南-022.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-022.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-022.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T17:50:34",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/023.webp",
+          "file": "海南-023.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-023.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-023.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T18:23:03",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/024.webp",
+          "file": "海南-024.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-024.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-024.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T18:25:53",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/025.webp",
+          "file": "海南-025.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-025.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-025.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-02T18:29:35",
+          "lat": 18.634647,
+          "lng": 110.216863,
+          "gpsSource": "embedded"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "date": "2026-05-03",
+      "count": 19,
+      "gpsCount": 19,
+      "bbox": [
+        110.26535,
+        18.659301,
+        110.26535,
+        18.659301
+      ],
+      "points": [
+        {
+          "photo": "trips/wanning/026.webp",
+          "file": "海南-026.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-026.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-026.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:17:59",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/027.webp",
+          "file": "海南-027.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-027.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-027.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:43:55",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/028.webp",
+          "file": "海南-028.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-028.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-028.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:43:55",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/029.webp",
+          "file": "海南-029.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-029.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-029.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:43:56",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/030.webp",
+          "file": "海南-030.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-030.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-030.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:43:57",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/031.webp",
+          "file": "海南-031.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-031.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-031.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:43:57",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/032.webp",
+          "file": "海南-032.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-032.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-032.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:43:57",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/033.webp",
+          "file": "海南-033.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-033.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-033.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:43:57",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/034.webp",
+          "file": "海南-034.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-034.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-034.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:43:57",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/035.webp",
+          "file": "海南-035.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-035.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-035.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:43:58",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/036.webp",
+          "file": "海南-036.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-036.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-036.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:43:58",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/037.webp",
+          "file": "海南-037.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-037.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-037.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:43:58",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/038.webp",
+          "file": "海南-038.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-038.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-038.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:43:59",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/039.webp",
+          "file": "海南-039.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-039.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-039.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:43:59",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/040.webp",
+          "file": "海南-040.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-040.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-040.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:43:59",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/041.webp",
+          "file": "海南-041.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-041.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-041.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:43:59",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/042.webp",
+          "file": "海南-042.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-042.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-042.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:44:02",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/043.webp",
+          "file": "海南-043.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-043.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-043.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:44:03",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/044.webp",
+          "file": "海南-044.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-044.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-044.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-03T16:44:03",
+          "lat": 18.659301,
+          "lng": 110.26535,
+          "gpsSource": "embedded"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "date": "2026-05-04",
+      "count": 3,
+      "gpsCount": 3,
+      "bbox": [
+        110.265869,
+        18.663378,
+        110.345297,
+        18.673914
+      ],
+      "points": [
+        {
+          "photo": "trips/wanning/045.webp",
+          "file": "海南-045.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-045.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-045.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-04T14:37:46",
+          "lat": 18.663378,
+          "lng": 110.265869,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/046.webp",
+          "file": "海南-046.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-046.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-046.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-04T15:43:13",
+          "lat": 18.673914,
+          "lng": 110.345297,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/047.webp",
+          "file": "海南-047.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-047.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-047.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-04T18:06:01",
+          "lat": 18.673914,
+          "lng": 110.345297,
+          "gpsSource": "embedded"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "date": "2026-05-05",
+      "count": 2,
+      "gpsCount": 2,
+      "bbox": [
+        110.458464,
+        19.141644,
+        121.765336,
+        31.169647
+      ],
+      "points": [
+        {
+          "photo": "trips/wanning/048.webp",
+          "file": "海南-048.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-048.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-048.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-05T12:55:35",
+          "lat": 19.141644,
+          "lng": 110.458464,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/wanning/049.webp",
+          "file": "海南-049.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-049.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-049.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-05T13:07:24",
+          "lat": 31.169647,
+          "lng": 121.765336,
+          "gpsSource": "embedded"
+        }
+      ]
+    }
+  ]
+}

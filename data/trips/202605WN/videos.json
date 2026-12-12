@@ -1,0 +1,54 @@
+{
+  "slug": "202605WN",
+  "generatedAt": "2026-12-12T20:44:33",
+  "videos": [
+    {
+      "bvid": "BV1jRGb6GEgH",
+      "page": 1,
+      "cid": 38533989420,
+      "title": "【海南】琼海｜万泉河瀑降，悬在瀑布上",
+      "short": "【海南】琼海｜万泉河瀑降",
+      "cover": "https://i0.hdslb.com/bfs/archive/7fc1c49c864c442a61b71a44c44a31e3062b9173.jpg@480w_270h_1c.webp",
+      "embedUrl": "//player.bilibili.com/player.html?bvid=BV1jRGb6GEgH&page=1&high_quality=1&danmaku=0&muted=0&autoplay=0",
+      "stream": {
+        "checked": true,
+        "ok": true,
+        "quality": 64,
+        "note": "host=upos-sz-estgcos.bilivideo.com"
+      },
+      "note": ""
+    },
+    {
+      "bvid": "BV1397y6dEaM",
+      "page": 1,
+      "cid": 38887229807,
+      "title": "【海南】琼海万宁｜goofy but chill",
+      "short": "【海南】琼海万宁｜goo",
+      "cover": "https://i1.hdslb.com/bfs/archive/b762f6eec6addb1db0a8267392ac573e661ee4a3.jpg@480w_270h_1c.webp",
+      "embedUrl": "//player.bilibili.com/player.html?bvid=BV1397y6dEaM&page=1&high_quality=1&danmaku=0&muted=0&autoplay=0",
+      "stream": {
+        "checked": true,
+        "ok": true,
+        "quality": 64,
+        "note": "host=upos-sz-estghw.bilivideo.com"
+      },
+      "note": ""
+    },
+    {
+      "bvid": "BV1XqVa65EFd",
+      "page": 1,
+      "cid": 38705497388,
+      "title": "【海南】万宁｜追浪尖的人",
+      "short": "【海南】万宁｜追浪尖的人",
+      "cover": "https://i2.hdslb.com/bfs/archive/1d7dbae926dadcd43f7439485a7d03fa2379f697.jpg@480w_270h_1c.webp",
+      "embedUrl": "//player.bilibili.com/player.html?bvid=BV1XqVa65EFd&page=1&high_quality=1&danmaku=0&muted=0&autoplay=0",
+      "stream": {
+        "checked": true,
+        "ok": true,
+        "quality": 64,
+        "note": "host=upos-sz-estghw.bilivideo.com"
+      },
+      "note": ""
+    }
+  ]
+}

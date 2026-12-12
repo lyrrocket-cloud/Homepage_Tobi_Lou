@@ -1,0 +1,150 @@
+{
+  "slug": "202605WN",
+  "title": "万宁",
+  "subtitle": "49 photos · 5 days",
+  "date": "2026-05",
+  "destination": "Hainan · Wanning",
+  "cover": "trips/wanning/001.webp",
+  "stats": {
+    "days": 5,
+    "photos": 49
+  },
+  "projection": {
+    "center": [
+      110.26535,
+      18.659301
+    ],
+    "scale": 1600
+  },
+  "days": [
+    {
+      "index": 1,
+      "title": "Day 01",
+      "subtitle": "2026-05-01",
+      "date": "2026-05-01",
+      "coords": [
+        110.232405,
+        19.006486
+      ],
+      "stats": {
+        "photos": 5
+      },
+      "cover": "trips/wanning/001.webp",
+      "photos": [
+        "trips/wanning/001.webp",
+        "trips/wanning/002.webp",
+        "trips/wanning/003.webp",
+        "trips/wanning/004.webp",
+        "trips/wanning/005.webp"
+      ]
+    },
+    {
+      "index": 2,
+      "title": "Day 02",
+      "subtitle": "2026-05-02",
+      "date": "2026-05-02",
+      "coords": [
+        110.216863,
+        18.634647
+      ],
+      "stats": {
+        "photos": 20
+      },
+      "cover": "trips/wanning/006.webp",
+      "photos": [
+        "trips/wanning/006.webp",
+        "trips/wanning/007.webp",
+        "trips/wanning/008.webp",
+        "trips/wanning/009.webp",
+        "trips/wanning/010.webp",
+        "trips/wanning/011.webp",
+        "trips/wanning/012.webp",
+        "trips/wanning/013.webp",
+        "trips/wanning/014.webp",
+        "trips/wanning/015.webp",
+        "trips/wanning/016.webp",
+        "trips/wanning/017.webp",
+        "trips/wanning/018.webp",
+        "trips/wanning/019.webp",
+        "trips/wanning/020.webp",
+        "trips/wanning/021.webp",
+        "trips/wanning/022.webp",
+        "trips/wanning/023.webp",
+        "trips/wanning/024.webp",
+        "trips/wanning/025.webp"
+      ]
+    },
+    {
+      "index": 3,
+      "title": "Day 03",
+      "subtitle": "2026-05-03",
+      "date": "2026-05-03",
+      "coords": [
+        110.26535,
+        18.659301
+      ],
+      "stats": {
+        "photos": 19
+      },
+      "cover": "trips/wanning/026.webp",
+      "photos": [
+        "trips/wanning/026.webp",
+        "trips/wanning/027.webp",
+        "trips/wanning/028.webp",
+        "trips/wanning/029.webp",
+        "trips/wanning/030.webp",
+        "trips/wanning/031.webp",
+        "trips/wanning/032.webp",
+        "trips/wanning/033.webp",
+        "trips/wanning/034.webp",
+        "trips/wanning/035.webp",
+        "trips/wanning/036.webp",
+        "trips/wanning/037.webp",
+        "trips/wanning/038.webp",
+        "trips/wanning/039.webp",
+        "trips/wanning/040.webp",
+        "trips/wanning/041.webp",
+        "trips/wanning/042.webp",
+        "trips/wanning/043.webp",
+        "trips/wanning/044.webp"
+      ]
+    },
+    {
+      "index": 4,
+      "title": "Day 04",
+      "subtitle": "2026-05-04",
+      "date": "2026-05-04",
+      "coords": [
+        110.345297,
+        18.673914
+      ],
+      "stats": {
+        "photos": 3
+      },
+      "cover": "trips/wanning/045.webp",
+      "photos": [
+        "trips/wanning/045.webp",
+        "trips/wanning/046.webp",
+        "trips/wanning/047.webp"
+      ]
+    },
+    {
+      "index": 5,
+      "title": "Day 05",
+      "subtitle": "2026-05-05",
+      "date": "2026-05-05",
+      "coords": [
+        116.1119,
+        25.155646
+      ],
+      "stats": {
+        "photos": 2
+      },
+      "cover": "trips/wanning/048.webp",
+      "photos": [
+        "trips/wanning/048.webp",
+        "trips/wanning/049.webp"
+      ]
+    }
+  ]
+}

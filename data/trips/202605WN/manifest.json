@@ -1,0 +1,1032 @@
+{
+  "slug": "202605WN",
+  "generatedAt": "2026-12-12T20:43:01",
+  "sourceDir": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南",
+  "rawDir": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-05 海南",
+  "photoDir": "trips/wanning",
+  "startDate": "2026-05-01",
+  "mapping": {
+    "method": "manifest target→raw source + sequential webp; verified by dHash",
+    "dhash": {
+      "pairs": 49,
+      "avgHamming": 5.3,
+      "maxHamming": 13,
+      "threshold": 6,
+      "conflicts": 15
+    }
+  },
+  "stats": {
+    "total": 49,
+    "byDay": [
+      {
+        "day": 1,
+        "date": "2026-05-01",
+        "count": 5
+      },
+      {
+        "day": 2,
+        "date": "2026-05-02",
+        "count": 20
+      },
+      {
+        "day": 3,
+        "date": "2026-05-03",
+        "count": 19
+      },
+      {
+        "day": 4,
+        "date": "2026-05-04",
+        "count": 3
+      },
+      {
+        "day": 5,
+        "date": "2026-05-05",
+        "count": 2
+      }
+    ]
+  },
+  "targetToSource": {
+    "trips/wanning/001.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-001.jpg",
+    "trips/wanning/002.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-002.jpg",
+    "trips/wanning/003.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-003.jpg",
+    "trips/wanning/004.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-004.jpg",
+    "trips/wanning/005.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-005.jpg",
+    "trips/wanning/006.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-006.jpg",
+    "trips/wanning/007.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-007.jpg",
+    "trips/wanning/008.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-008.jpg",
+    "trips/wanning/009.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-009.jpg",
+    "trips/wanning/010.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-010.jpg",
+    "trips/wanning/011.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-011.jpg",
+    "trips/wanning/012.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-012.jpg",
+    "trips/wanning/013.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-013.jpg",
+    "trips/wanning/014.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-014.jpg",
+    "trips/wanning/015.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-015.jpg",
+    "trips/wanning/016.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-016.jpg",
+    "trips/wanning/017.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-017.jpg",
+    "trips/wanning/018.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-018.jpg",
+    "trips/wanning/019.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-019.jpg",
+    "trips/wanning/020.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-020.jpg",
+    "trips/wanning/021.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-021.jpg",
+    "trips/wanning/022.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-022.jpg",
+    "trips/wanning/023.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-023.jpg",
+    "trips/wanning/024.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-024.jpg",
+    "trips/wanning/025.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-025.jpg",
+    "trips/wanning/026.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-026.jpg",
+    "trips/wanning/027.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-027.jpg",
+    "trips/wanning/028.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-028.jpg",
+    "trips/wanning/029.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-029.jpg",
+    "trips/wanning/030.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-030.jpg",
+    "trips/wanning/031.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-031.jpg",
+    "trips/wanning/032.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-032.jpg",
+    "trips/wanning/033.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-033.jpg",
+    "trips/wanning/034.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-034.jpg",
+    "trips/wanning/035.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-035.jpg",
+    "trips/wanning/036.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-036.jpg",
+    "trips/wanning/037.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-037.jpg",
+    "trips/wanning/038.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-038.jpg",
+    "trips/wanning/039.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-039.jpg",
+    "trips/wanning/040.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-040.jpg",
+    "trips/wanning/041.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-041.jpg",
+    "trips/wanning/042.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-042.jpg",
+    "trips/wanning/043.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-043.jpg",
+    "trips/wanning/044.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-044.jpg",
+    "trips/wanning/045.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-045.jpg",
+    "trips/wanning/046.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-046.jpg",
+    "trips/wanning/047.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-047.jpg",
+    "trips/wanning/048.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-048.jpg",
+    "trips/wanning/049.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-049.jpg"
+  },
+  "photos": [
+    {
+      "target": "trips/wanning/001.webp",
+      "name": "001.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-001.jpg",
+      "rawName": "海南-001.jpg",
+      "time": "2026-05-01T13:53:21",
+      "timeSource": "exif",
+      "date": "2026-05-01",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 601720,
+      "dhash": {
+        "target": "3c3cbcccecece7cd",
+        "source": "3c7c9cccecece7cf",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/002.webp",
+      "name": "002.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-002.jpg",
+      "rawName": "海南-002.jpg",
+      "time": "2026-05-01T13:53:28",
+      "timeSource": "exif",
+      "date": "2026-05-01",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 988628,
+      "dhash": {
+        "target": "363f38b234343032",
+        "source": "363f38b034343a32",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/003.webp",
+      "name": "003.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-003.jpg",
+      "rawName": "海南-003.jpg",
+      "time": "2026-05-01T15:23:10",
+      "timeSource": "exif",
+      "date": "2026-05-01",
+      "day": 1,
+      "width": 2160,
+      "height": 2160,
+      "size": 415532,
+      "dhash": {
+        "target": "8e8dc7e6b2ba78dc",
+        "source": "8e8dc7e6b2ba78dc",
+        "distance": 0
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/004.webp",
+      "name": "004.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-004.jpg",
+      "rawName": "海南-004.jpg",
+      "time": "2026-05-01T15:46:40",
+      "timeSource": "exif",
+      "date": "2026-05-01",
+      "day": 1,
+      "width": 2160,
+      "height": 3240,
+      "size": 1634012,
+      "dhash": {
+        "target": "2f0fc76733bbf8fc",
+        "source": "2f0fc76733bbfcfe",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/005.webp",
+      "name": "005.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-005.jpg",
+      "rawName": "海南-005.jpg",
+      "time": "2026-05-01T15:46:40",
+      "timeSource": "exif",
+      "date": "2026-05-01",
+      "day": 1,
+      "width": 2160,
+      "height": 3240,
+      "size": 1878610,
+      "dhash": {
+        "target": "bc3b1707e3c1e9ed",
+        "source": "9c3b1707e3c1e9ed",
+        "distance": 1
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/006.webp",
+      "name": "006.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-006.jpg",
+      "rawName": "海南-006.jpg",
+      "time": "2026-05-02T09:05:47",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 846012,
+      "dhash": {
+        "target": "c0c090c065c5b98f",
+        "source": "c08090c025c1fbaf",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/007.webp",
+      "name": "007.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-007.jpg",
+      "rawName": "海南-007.jpg",
+      "time": "2026-05-02T09:05:59",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 533334,
+      "dhash": {
+        "target": "fffffeffbfe7bf86",
+        "source": "fffffefebffdff87",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/008.webp",
+      "name": "008.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-008.jpg",
+      "rawName": "海南-008.jpg",
+      "time": "2026-05-02T16:40:43",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2560,
+      "height": 2560,
+      "size": 1437810,
+      "dhash": {
+        "target": "f1bdde395b7865c9",
+        "source": "e03cde39597265c9",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/009.webp",
+      "name": "009.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-009.jpg",
+      "rawName": "海南-009.jpg",
+      "time": "2026-05-02T16:43:49",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1401122,
+      "dhash": {
+        "target": "1629a9a96437b1d8",
+        "source": "1229a9a86436b1c8",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/010.webp",
+      "name": "010.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-010.jpg",
+      "rawName": "海南-010.jpg",
+      "time": "2026-05-02T16:44:23",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 881558,
+      "dhash": {
+        "target": "ffffa94174a6ff5f",
+        "source": "ffffb96174a6ff5f",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/011.webp",
+      "name": "011.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-011.jpg",
+      "rawName": "海南-011.jpg",
+      "time": "2026-05-02T16:46:31",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 814130,
+      "dhash": {
+        "target": "a7c092d0c2e3e186",
+        "source": "e7c0b2d1c2e3e386",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/012.webp",
+      "name": "012.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-012.jpg",
+      "rawName": "海南-012.jpg",
+      "time": "2026-05-02T16:46:38",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 2018874,
+      "dhash": {
+        "target": "506d0e163c90d074",
+        "source": "606c8e163c90d050",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/013.webp",
+      "name": "013.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-013.jpg",
+      "rawName": "海南-013.jpg",
+      "time": "2026-05-02T16:47:20",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1280988,
+      "dhash": {
+        "target": "54db8cb58c5ef0c5",
+        "source": "5cdb8c94843ef0c5",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/014.webp",
+      "name": "014.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-014.jpg",
+      "rawName": "海南-014.jpg",
+      "time": "2026-05-02T16:48:06",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1126348,
+      "dhash": {
+        "target": "7064ed9d51d5d0ec",
+        "source": "7064ed9c71d1d0ec",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/015.webp",
+      "name": "015.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-015.jpg",
+      "rawName": "海南-015.jpg",
+      "time": "2026-05-02T16:52:45",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 1142008,
+      "dhash": {
+        "target": "02038e80c4888c06",
+        "source": "12038b8cc4888c06",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/016.webp",
+      "name": "016.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-016.jpg",
+      "rawName": "海南-016.jpg",
+      "time": "2026-05-02T17:21:11",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 758150,
+      "dhash": {
+        "target": "3c9d8b1e4c9e5a46",
+        "source": "3c9d9b1e0c9e5e0e",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/017.webp",
+      "name": "017.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-017.jpg",
+      "rawName": "海南-017.jpg",
+      "time": "2026-05-02T17:34:10",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1133416,
+      "dhash": {
+        "target": "614e3370f0387869",
+        "source": "61453370f0b3f869",
+        "distance": 8
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/018.webp",
+      "name": "018.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-018.jpg",
+      "rawName": "海南-018.jpg",
+      "time": "2026-05-02T17:34:40",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1237112,
+      "dhash": {
+        "target": "b0379471b2705a12",
+        "source": "b032b479b0f85812",
+        "distance": 8
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/019.webp",
+      "name": "019.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-019.jpg",
+      "rawName": "海南-019.jpg",
+      "time": "2026-05-02T17:35:47",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1776808,
+      "dhash": {
+        "target": "91d3c6e9f59d9cf4",
+        "source": "9143c6e9b79d9cfc",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/020.webp",
+      "name": "020.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-020.jpg",
+      "rawName": "海南-020.jpg",
+      "time": "2026-05-02T17:35:59",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 2092258,
+      "dhash": {
+        "target": "234751dfad8cb4e7",
+        "source": "274751dfad8cb0e7",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/021.webp",
+      "name": "021.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-021.jpg",
+      "rawName": "海南-021.jpg",
+      "time": "2026-05-02T17:47:05",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1511584,
+      "dhash": {
+        "target": "cdcb058dcdcdccc4",
+        "source": "ccdb058dcdcdccc4",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/022.webp",
+      "name": "022.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-022.jpg",
+      "rawName": "海南-022.jpg",
+      "time": "2026-05-02T17:50:34",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1598478,
+      "dhash": {
+        "target": "ad4e4ea7b426aec6",
+        "source": "2d4e46a73426ecc4",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/023.webp",
+      "name": "023.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-023.jpg",
+      "rawName": "海南-023.jpg",
+      "time": "2026-05-02T18:23:03",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 850758,
+      "dhash": {
+        "target": "d8f58c8eaeb286ce",
+        "source": "c9f5a48caeb08ace",
+        "distance": 8
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/024.webp",
+      "name": "024.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-024.jpg",
+      "rawName": "海南-024.jpg",
+      "time": "2026-05-02T18:25:53",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 736700,
+      "dhash": {
+        "target": "dadd9979657f3c70",
+        "source": "d8dd99796d7d7c70",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/025.webp",
+      "name": "025.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-025.jpg",
+      "rawName": "海南-025.jpg",
+      "time": "2026-05-02T18:29:35",
+      "timeSource": "exif",
+      "date": "2026-05-02",
+      "day": 2,
+      "width": 2160,
+      "height": 3240,
+      "size": 1041612,
+      "dhash": {
+        "target": "4c9592a2accdc9a1",
+        "source": "6cd99382accdc9e1",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/026.webp",
+      "name": "026.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-026.jpg",
+      "rawName": "海南-026.jpg",
+      "time": "2026-05-03T16:17:59",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2560,
+      "height": 1707,
+      "size": 194396,
+      "dhash": {
+        "target": "bffffef8000b970d",
+        "source": "3ffeff78100e970d",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/027.webp",
+      "name": "027.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-027.jpg",
+      "rawName": "海南-027.jpg",
+      "time": "2026-05-03T16:43:55",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 254706,
+      "dhash": {
+        "target": "d0e4cccc0c1c9ccc",
+        "source": "daa4ccc84c1c9ccc",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/028.webp",
+      "name": "028.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-028.jpg",
+      "rawName": "海南-028.jpg",
+      "time": "2026-05-03T16:43:55",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 243948,
+      "dhash": {
+        "target": "f0c8d89c969c8e18",
+        "source": "e0c8989c969c8c1a",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/029.webp",
+      "name": "029.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-029.jpg",
+      "rawName": "海南-029.jpg",
+      "time": "2026-05-03T16:43:56",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 376038,
+      "dhash": {
+        "target": "e8519998181c2c04",
+        "source": "e0119898981c2c80",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/030.webp",
+      "name": "030.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-030.jpg",
+      "rawName": "海南-030.jpg",
+      "time": "2026-05-03T16:43:57",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 273264,
+      "dhash": {
+        "target": "e250c9ce06a7a904",
+        "source": "e619c9ce2686b904",
+        "distance": 8
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/031.webp",
+      "name": "031.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-031.jpg",
+      "rawName": "海南-031.jpg",
+      "time": "2026-05-03T16:43:57",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 444186,
+      "dhash": {
+        "target": "cc54c20bcb8d6290",
+        "source": "c874ca8b838d2265",
+        "distance": 13
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/032.webp",
+      "name": "032.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-032.jpg",
+      "rawName": "海南-032.jpg",
+      "time": "2026-05-03T16:43:57",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 447742,
+      "dhash": {
+        "target": "c86467cf4e04f2f2",
+        "source": "486467cf4e04f2f2",
+        "distance": 1
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/033.webp",
+      "name": "033.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-033.jpg",
+      "rawName": "海南-033.jpg",
+      "time": "2026-05-03T16:43:57",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 492650,
+      "dhash": {
+        "target": "12cc8c1999ca28c8",
+        "source": "124e8e1199c838c8",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/034.webp",
+      "name": "034.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-034.jpg",
+      "rawName": "海南-034.jpg",
+      "time": "2026-05-03T16:43:57",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 363774,
+      "dhash": {
+        "target": "e6a1921767cf744c",
+        "source": "a6e0929767cf7004",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/035.webp",
+      "name": "035.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-035.jpg",
+      "rawName": "海南-035.jpg",
+      "time": "2026-05-03T16:43:58",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 434968,
+      "dhash": {
+        "target": "ec346d0cccc7184d",
+        "source": "ccb44d4cccc738cd",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/036.webp",
+      "name": "036.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-036.jpg",
+      "rawName": "海南-036.jpg",
+      "time": "2026-05-03T16:43:58",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 406752,
+      "dhash": {
+        "target": "8ae14c4c8c8ec8b2",
+        "source": "8aa94c4c8c8ec8b3",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/037.webp",
+      "name": "037.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-037.jpg",
+      "rawName": "海南-037.jpg",
+      "time": "2026-05-03T16:43:58",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 393516,
+      "dhash": {
+        "target": "666731b6171715dd",
+        "source": "766731379797979f",
+        "distance": 9
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/038.webp",
+      "name": "038.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-038.jpg",
+      "rawName": "海南-038.jpg",
+      "time": "2026-05-03T16:43:59",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 381960,
+      "dhash": {
+        "target": "86c4489c9f024448",
+        "source": "864448dc9b024048",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/039.webp",
+      "name": "039.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-039.jpg",
+      "rawName": "海南-039.jpg",
+      "time": "2026-05-03T16:43:59",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 375398,
+      "dhash": {
+        "target": "8a35e7a74e18e0e0",
+        "source": "da3de6a74f1ce0e0",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/040.webp",
+      "name": "040.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-040.jpg",
+      "rawName": "海南-040.jpg",
+      "time": "2026-05-03T16:43:59",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 407912,
+      "dhash": {
+        "target": "4a70af8c9c86d85c",
+        "source": "da702c8c9c86d85c",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/041.webp",
+      "name": "041.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-041.jpg",
+      "rawName": "海南-041.jpg",
+      "time": "2026-05-03T16:43:59",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 594792,
+      "dhash": {
+        "target": "aa75460e8ccc1aa0",
+        "source": "aa65660c8ccc18f0",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/042.webp",
+      "name": "042.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-042.jpg",
+      "rawName": "海南-042.jpg",
+      "time": "2026-05-03T16:44:02",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 298312,
+      "dhash": {
+        "target": "14d68ccc999be2fa",
+        "source": "5ad6acccdb93e3fa",
+        "distance": 9
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/043.webp",
+      "name": "043.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-043.jpg",
+      "rawName": "海南-043.jpg",
+      "time": "2026-05-03T16:44:03",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2160,
+      "height": 2880,
+      "size": 229128,
+      "dhash": {
+        "target": "e896cc2d2c26c609",
+        "source": "f8c68c6d2c26c62d",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/044.webp",
+      "name": "044.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-044.jpg",
+      "rawName": "海南-044.jpg",
+      "time": "2026-05-03T16:44:03",
+      "timeSource": "exif",
+      "date": "2026-05-03",
+      "day": 3,
+      "width": 2433,
+      "height": 3240,
+      "size": 371826,
+      "dhash": {
+        "target": "aaf0eacb8fcce0c2",
+        "source": "a270e9cbcdcce0c0",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/045.webp",
+      "name": "045.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-045.jpg",
+      "rawName": "海南-045.jpg",
+      "time": "2026-05-04T14:37:46",
+      "timeSource": "exif",
+      "date": "2026-05-04",
+      "day": 4,
+      "width": 2560,
+      "height": 2560,
+      "size": 386296,
+      "dhash": {
+        "target": "022128484c6d3939",
+        "source": "1284384c4c6d3939",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/046.webp",
+      "name": "046.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-046.jpg",
+      "rawName": "海南-046.jpg",
+      "time": "2026-05-04T15:43:13",
+      "timeSource": "exif",
+      "date": "2026-05-04",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 1085818,
+      "dhash": {
+        "target": "fc7cf8dceda98699",
+        "source": "b8fc60daedad8e19",
+        "distance": 11
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/047.webp",
+      "name": "047.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-047.jpg",
+      "rawName": "海南-047.jpg",
+      "time": "2026-05-04T18:06:01",
+      "timeSource": "exif",
+      "date": "2026-05-04",
+      "day": 4,
+      "width": 2560,
+      "height": 1707,
+      "size": 457602,
+      "dhash": {
+        "target": "191b3e347f3f1f09",
+        "source": "199b3e346f3f3f89",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/048.webp",
+      "name": "048.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-048.jpg",
+      "rawName": "海南-048.jpg",
+      "time": "2026-05-05T12:55:35",
+      "timeSource": "exif",
+      "date": "2026-05-05",
+      "day": 5,
+      "width": 2160,
+      "height": 3240,
+      "size": 595812,
+      "dhash": {
+        "target": "b737d86805e2ca88",
+        "source": "b72fd06805e2c288",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/wanning/049.webp",
+      "name": "049.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 海南/海南-049.jpg",
+      "rawName": "海南-049.jpg",
+      "time": "2026-05-05T13:07:24",
+      "timeSource": "exif",
+      "date": "2026-05-05",
+      "day": 5,
+      "width": 2160,
+      "height": 3240,
+      "size": 548642,
+      "dhash": {
+        "target": "0080058073298cb4",
+        "source": "80800c8033298cb4",
+        "distance": 4
+      },
+      "reused": false
+    }
+  ]
+}

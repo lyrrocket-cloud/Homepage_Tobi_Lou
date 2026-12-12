@@ -5,14 +5,17 @@ export interface TripHikingMetric {
   unit?: string;
 }
 
+export interface TripHikingNoteStats {
+  distance?: TripHikingMetric;
+  ascent?: TripHikingMetric;
+}
+
 export interface TripHikingNote {
   day: number; // 1-based，对应 Day 01
   kicker: string;
   title: string;
-  stats: {
-    distance: TripHikingMetric;
-    ascent: TripHikingMetric;
-  };
+  // 未配置（如骑行/冲浪无里程数据）时整行统计不渲染
+  stats?: TripHikingNoteStats;
 }
 
 // Trip 页可覆盖的设置（持久化到 data/trips/<slug>/settings.json）
@@ -61,19 +64,21 @@ function cleanHikingNotes(value: unknown): TripHikingNote[] | undefined {
     if (!Number.isInteger(day) || day < 1 || day > 99 || seenDays.has(day)) continue;
     const kicker = typeof raw.kicker === 'string' ? raw.kicker.trim().slice(0, 20) : '';
     const title = typeof raw.title === 'string' ? raw.title.trim().slice(0, 80) : '';
-    const stats =
+    const rawStats =
       raw.stats && typeof raw.stats === 'object' && !Array.isArray(raw.stats)
         ? (raw.stats as Record<string, unknown>)
         : null;
-    if (!stats) continue;
-    const distance = cleanMetric(stats.distance);
-    const ascent = cleanMetric(stats.ascent);
-    if (!title || !distance || !ascent) continue;
+    const distance = rawStats ? cleanMetric(rawStats.distance) : undefined;
+    const ascent = rawStats ? cleanMetric(rawStats.ascent) : undefined;
+    if (!title) continue;
+    const stats: TripHikingNoteStats = {};
+    if (distance) stats.distance = distance;
+    if (ascent) stats.ascent = ascent;
     notes.push({
       day,
       kicker: kicker || '徒步',
       title,
-      stats: { distance, ascent },
+      ...(distance || ascent ? { stats } : {}),
     });
     seenDays.add(day);
   }
