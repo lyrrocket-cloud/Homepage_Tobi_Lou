@@ -163,6 +163,26 @@ const categories = [
   { id: 'personal', name: '个人' },
 ];
 
+// 幂等写操作（删除/更新）遇到网关瞬时 404/502/503/504 时重试一次
+async function fetchWithTransientRetry(input: RequestInfo | URL, init: RequestInit) {
+  let response = await fetch(input, init);
+  for (let attempt = 0; attempt < 2 && [404, 502, 503, 504].includes(response.status); attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    response = await fetch(input, init);
+  }
+  return response;
+}
+
+async function getErrorMessage(response: Response, fallback: string) {
+  try {
+    const data = await response.json();
+    if (data?.error) return data.error;
+  } catch {
+    // 网关 404 等非 JSON 响应
+  }
+  return `${fallback}（${response.status}）`;
+}
+
 interface UnifiedPhotoManagerProps {
   onPhotoAdded?: () => void;
 }
@@ -424,7 +444,7 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
       const isSpecial = isSpecialYear(frontendValue);
       const year = parseInt(isSpecial ? frontendValue.match(/\d+/)?.[0] || yearValue : yearValue);
 
-      const response = await fetch('/api/gallery/photos', {
+      const response = await fetchWithTransientRetry('/api/gallery/photos', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -448,7 +468,7 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
         setEditingPhoto(null);
         if (onPhotoAdded) onPhotoAdded();
       } else {
-        alert('更新失败');
+        alert(await getErrorMessage(response, '更新失败'));
       }
     } catch (error) {
       console.error('更新照片失败:', error);
@@ -463,7 +483,7 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
     if (!confirm('确定要删除这张照片吗？')) return;
 
     try {
-      const response = await fetch(`/api/gallery/photos?id=${id}`, {
+      const response = await fetchWithTransientRetry(`/api/gallery/photos?id=${id}`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: activePassword }),
@@ -473,7 +493,7 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
         await loadPhotos();
         if (onPhotoAdded) onPhotoAdded();
       } else {
-        alert('删除失败');
+        alert(await getErrorMessage(response, '删除失败'));
       }
     } catch (error) {
       console.error('删除照片失败:', error);
