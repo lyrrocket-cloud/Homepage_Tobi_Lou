@@ -1,10 +1,12 @@
 'use client';
 
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { MapPin, Calendar } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { sizedImageUrl } from '@/lib/image-url';
+import type { TripVisit } from '@/lib/trip-visits';
+import { isChinaRegionId, isWorldRegionId } from '@/lib/region-mapping';
 
 // 照片类型定义（从 gallery_photos 获取）
 interface PhotoVisit {
@@ -27,24 +29,33 @@ interface PhotoVisit {
 interface VisitListProps {
   regionId: number | null;
   regionName: string;
-  onRefresh?: () => void;
+  mapType?: 'china' | 'world';
+  tripVisits?: TripVisit[];
 }
 
-export function VisitList({ regionId, regionName, onRefresh }: VisitListProps) {
+// 列表项统一结构：相册照片 → /photos/<id>，旅行集 → /trips/<slug>
+interface VisitItem {
+  key: string;
+  label: string;
+  date: string;
+  imageUrl: string;
+  href: string;
+}
+
+function formatMonth(date: string): string {
+  const [year, month] = date.split('-');
+  return year && month ? `${year}年${month}月` : date;
+}
+
+export function VisitList({
+  regionId,
+  regionName,
+  mapType = 'china',
+  tripVisits = [],
+}: VisitListProps) {
   const router = useRouter();
   const [visits, setVisits] = useState<PhotoVisit[]>([]);
   const [loading, setLoading] = useState(true);
-  const onRefreshRef = useRef(onRefresh);
-
-  // 点击进入照片详情页
-  const handleClick = (id: number) => {
-    router.push(`/photos/${id}`);
-  };
-
-  // 更新 onRefresh 的引用
-  useEffect(() => {
-    onRefreshRef.current = onRefresh;
-  }, [onRefresh]);
 
   // 获取访问记录（从 gallery_photos 表）
   const fetchVisits = useCallback(async () => {
@@ -54,36 +65,62 @@ export function VisitList({ regionId, regionName, onRefresh }: VisitListProps) {
       const result = await response.json();
 
       if (result.photos) {
-        // 只获取中国地图类型的照片，且排除年度相册
-        let chinaPhotos = result.photos.filter(
-          (photo: PhotoVisit) => photo.region?.type === 'china' && !photo.is_yearly
+        // 只取当前地图类型的照片，且排除年度相册
+        let mapPhotos = (result.photos as PhotoVisit[]).filter(
+          (photo: PhotoVisit) => photo.region?.type === mapType && !photo.is_yearly,
         );
 
         // 如果有 regionId，只显示该地区的记录
         if (regionId) {
-          chinaPhotos = chinaPhotos.filter((photo: PhotoVisit) => photo.region_id === regionId);
+          mapPhotos = mapPhotos.filter((photo: PhotoVisit) => photo.region_id === regionId);
         }
 
         // 按日期降序排列（最新的在前）
-        const sortedVisits = chinaPhotos.sort((a: PhotoVisit, b: PhotoVisit) =>
-          b.date.localeCompare(a.date)
-        );
-        setVisits(sortedVisits);
+        mapPhotos.sort((a: PhotoVisit, b: PhotoVisit) => b.date.localeCompare(a.date));
+        setVisits(mapPhotos);
       }
     } catch (error) {
       console.error('[VisitList] Failed to fetch visits:', error);
     } finally {
       setLoading(false);
-      // 数据加载完成后通知父组件刷新
-      if (onRefreshRef.current) {
-        onRefreshRef.current();
-      }
     }
-  }, [regionId]);
+  }, [regionId, mapType]);
 
   useEffect(() => {
     fetchVisits();
   }, [fetchVisits]);
+
+  // 相册记录 + 旅行集记录合并后按日期倒序
+  const items = useMemo<VisitItem[]>(() => {
+    const inThisMap = mapType === 'world' ? isWorldRegionId : isChinaRegionId;
+
+    const tripItems: VisitItem[] = tripVisits
+      .filter(trip => trip.regionIds.some(inThisMap))
+      .filter(trip => !regionId || trip.regionIds.includes(regionId))
+      .map(trip => ({
+        key: trip.key,
+        label: trip.label,
+        date: trip.date,
+        imageUrl: sizedImageUrl(trip.imageUrl, 400),
+        href: trip.href,
+      }));
+
+    const photoItems: VisitItem[] = visits.map(visit => ({
+      key: `photo-${visit.id}`,
+      label: !regionId && visit.region?.name ? visit.region.name : visit.title,
+      date: visit.date,
+      imageUrl: sizedImageUrl(visit.image_url, 400),
+      href: `/photos/${visit.id}`,
+    }));
+
+    return [...tripItems, ...photoItems].sort((a, b) => b.date.localeCompare(a.date));
+  }, [visits, tripVisits, regionId, mapType]);
+
+  const emptyText = regionId
+    ? `该${mapType === 'world' ? '国家' : '地区'}暂无记录`
+    : mapType === 'world'
+      ? '暂无世界地图记录'
+      : '暂无记录';
 
   return (
     <div className="bg-gradient-to-br from-[#CEA472]/5 to-black/40 p-4 flex flex-col h-[480px]">
@@ -97,8 +134,8 @@ export function VisitList({ regionId, regionName, onRefresh }: VisitListProps) {
         {loading ? (
           <span className="skeleton-shimmer block h-3 w-16 rounded-full" />
         ) : (
-          <span key={visits.length} className="text-xs text-[#CEA472]/60 visit-title-in">
-            共 {visits.length} 条记录
+          <span key={items.length} className="text-xs text-[#CEA472]/60 visit-title-in">
+            共 {items.length} 条记录
           </span>
         )}
       </div>
@@ -113,21 +150,19 @@ export function VisitList({ regionId, regionName, onRefresh }: VisitListProps) {
             />
           ))}
         </div>
-      ) : visits.length === 0 ? (
+      ) : items.length === 0 ? (
         <div className="flex items-center justify-center flex-1">
           <div className="text-center">
             <MapPin className="w-12 h-12 text-[#CEA472]/50 mx-auto mb-3" />
-            <p className="text-[#CEA472]/60">
-              {regionName ? '该地区暂无照片记录' : '暂无照片记录'}
-            </p>
+            <p className="text-[#CEA472]/60">{emptyText}</p>
           </div>
         </div>
       ) : (
         <div key={regionId ?? 'all'} className="flex-1 overflow-y-auto space-y-3 pr-2">
-          {visits.map((visit, index) => (
+          {items.map((item, index) => (
             <div
-              key={visit.id}
-              onClick={() => handleClick(visit.id)}
+              key={item.key}
+              onClick={() => router.push(item.href)}
               style={{ animationDelay: `${Math.min(index, 8) * 70}ms` }}
               className="visit-card-in bg-black/40 hover:bg-black/60 transition-all duration-300 flex cursor-pointer"
             >
@@ -136,23 +171,23 @@ export function VisitList({ regionId, regionName, onRefresh }: VisitListProps) {
                 <div className="flex items-center gap-2 mb-2">
                   <MapPin className="w-4 h-4 text-[#CEA472]/70 flex-shrink-0" />
                   <span className="text-[#FFFFFF] text-sm font-medium truncate">
-                    {!regionId && visit.region?.name ? visit.region.name : visit.title}
+                    {item.label}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Calendar className="w-3 h-3 text-[#CEA472]/70 flex-shrink-0" />
                   <p className="text-[#FFFFFF]/70 text-xs">
-                    {visit.date.split('-')[0]}年{visit.date.split('-')[1]}月
+                    {formatMonth(item.date)}
                   </p>
                 </div>
               </div>
-              
+
               {/* 右侧：图片 */}
-              {visit.image_url && (
+              {item.imageUrl && (
                 <div className="relative aspect-[3/2] h-[72px] flex-shrink-0">
                   <Image
-                    src={sizedImageUrl(visit.image_url, 400)}
-                    alt={visit.title}
+                    src={item.imageUrl}
+                    alt={item.label}
                     fill
                     className="object-cover"
                   />

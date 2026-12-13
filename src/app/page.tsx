@@ -1,14 +1,11 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
-  MapPin,
-  Calendar,
   Globe,
   Settings,
   ArrowUp,
@@ -17,12 +14,13 @@ import { OptimizedImage } from '@/components/OptimizedImage';
 import { RegionMap } from '@/components/visit-map';
 import { Region } from '@/app/api/regions/route';
 import { SplitTextTitle } from '@/components/split-text-title';
-import { sizedImageUrl } from '@/lib/image-url';
 import { MapLoading } from '@/components/map-loading';
 import { NotesSection } from '@/components/notes-section';
 import Link from 'next/link';
 import { Compass } from 'lucide-react';
 import { cachedFetch } from '@/lib/request-cache';
+import { isChinaRegionId, isWorldRegionId } from '@/lib/region-mapping';
+import { useTripVisits } from '@/lib/trip-visits';
 
 // 格式化日期：将 '2025.01' 转换为 '2025年01月'
 function formatDate(dateStr: string): string {
@@ -51,9 +49,27 @@ const VisitList = dynamic(() => import('@/components/visit-list').then(mod => ({
 // 世界地图打卡组件
 function WorldTracker() {
   const [selectedRegion, setSelectedRegion] = useState<{ id: number; name: string } | null>(null);
-  const [visitedRegions, setVisitedRegions] = useState<Set<number>>(new Set());
+  const [visitedFromPhotos, setVisitedFromPhotos] = useState<Set<number>>(new Set());
   const containerRef = useRef<HTMLDivElement>(null);
   const [isReady, setIsReady] = useState(false);
+  const { tripVisits } = useTripVisits();
+
+  // 旅行集中属于世界地图的国家（如济州岛 → 韩国）
+  const worldTripVisits = useMemo(
+    () => tripVisits.filter(trip => trip.regionIds.some(isWorldRegionId)),
+    [tripVisits]
+  );
+
+  // 地图高亮 = 相册记录 ∪ 旅行集国家，与右侧列表同源
+  const visitedRegions = useMemo(() => {
+    const merged = new Set(visitedFromPhotos);
+    worldTripVisits.forEach(trip => {
+      trip.regionIds.forEach(id => {
+        if (isWorldRegionId(id)) merged.add(id);
+      });
+    });
+    return merged;
+  }, [visitedFromPhotos, worldTripVisits]);
 
   // 滚动到视口后才初始化（延迟 fetch + 地图渲染）
   useEffect(() => {
@@ -83,7 +99,7 @@ function WorldTracker() {
             .filter((photo: { region?: { type: string }; region_id: number }) => photo.region?.type === 'world')
             .map((photo: { region_id: number }) => photo.region_id)
         );
-        setVisitedRegions(visitedIds);
+        setVisitedFromPhotos(visitedIds);
       }
     } catch (error) {
       console.error('[WorldTracker] Failed to fetch visited regions:', error);
@@ -121,10 +137,11 @@ function WorldTracker() {
       {/* 右侧：打卡记录列表 - 固定宽度，手机端最大高度限制 */}
       <div className="w-full md:w-[320px] flex-shrink-0">
         {isReady && (
-          <WorldVisitList
+          <VisitList
+            mapType="world"
             regionId={selectedRegion?.id || null}
             regionName={selectedRegion?.name || ''}
-            onRefresh={fetchVisitedRegions}
+            tripVisits={worldTripVisits}
           />
         )}
       </div>
@@ -132,161 +149,30 @@ function WorldTracker() {
   );
 }
 
-// 世界地图到访记录列表组件
-function WorldVisitList({ regionId, regionName, onRefresh }: { regionId: number | null; regionName: string; onRefresh?: () => void }) {
-  const [visits, setVisits] = useState<Array<{
-    id: number;
-    title: string;
-    region_id: number;
-    date: string;
-    year: number;
-    image_url: string;
-    url?: string;
-    category: string;
-    is_yearly?: boolean;
-    region?: { id: number; name: string; type: string };
-  }>>([]);
-  const [loading, setLoading] = useState(true);
-  const onRefreshRef = useRef(onRefresh);
-  const router = useRouter();
-
-  // 点击进入照片详情页
-  const handleClick = (id: number) => {
-    router.push(`/photos/${id}`);
-  };
-
-  // 更新 onRefresh 的引用
-  useEffect(() => {
-    onRefreshRef.current = onRefresh;
-  }, [onRefresh]);
-
-  const fetchVisits = useCallback(async () => {
-    try {
-      setLoading(true);
-      const result = await cachedFetch<{ photos: any[] }>('/api/gallery/photos');
-
-      if (result.photos) {
-        // 只获取世界地图类型的照片，且排除年度相册
-        let worldPhotos = result.photos.filter(
-          (photo: { region?: { type: string }; is_yearly?: boolean }) =>
-            photo.region?.type === 'world' && !photo.is_yearly
-        );
-
-        // 如果有 regionId，只显示该地区的记录
-        if (regionId) {
-          worldPhotos = worldPhotos.filter(
-            (photo: { region_id: number }) => photo.region_id === regionId
-          );
-        }
-
-        // 按日期降序排列
-        const sortedVisits = worldPhotos.sort(
-          (a: { date: string }, b: { date: string }) => b.date.localeCompare(a.date)
-        );
-        setVisits(sortedVisits);
-      }
-    } catch (error) {
-      console.error('[WorldVisitList] Failed to fetch visits:', error);
-    } finally {
-      setLoading(false);
-      // 数据加载完成后通知父组件刷新
-      if (onRefreshRef.current) {
-        onRefreshRef.current();
-      }
-    }
-  }, [regionId]);
-
-  useEffect(() => {
-    fetchVisits();
-  }, [fetchVisits]);
-
-  return (
-    <div className="bg-gradient-to-br from-[#CEA472]/5 to-black/40 p-4 flex flex-col h-[480px]">
-      <div className="flex items-center justify-between mb-4 flex-shrink-0">
-        <h3
-          key={regionName || 'all'}
-          className="text-lg font-bold text-[#CEA472] visit-title-in"
-        >
-          {regionName ? regionName : '全部访问记录'}
-        </h3>
-        {loading ? (
-          <span className="skeleton-shimmer block h-3 w-16 rounded-full" />
-        ) : (
-          <span key={visits.length} className="text-xs text-[#CEA472]/60 visit-title-in">
-            共 {visits.length} 条记录
-          </span>
-        )}
-      </div>
-
-      {loading ? (
-        <div className="flex-1 space-y-3 pr-2" key="skeleton">
-          {[0, 1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="skeleton-shimmer h-[84px] rounded-lg"
-              style={{ animationDelay: `${i * 120}ms` }}
-            />
-          ))}
-        </div>
-      ) : visits.length === 0 ? (
-        <div className="flex items-center justify-center flex-1">
-          <div className="text-center">
-            <MapPin className="w-12 h-12 text-[#CEA472]/50 mx-auto mb-3" />
-            <p className="text-[#CEA472]/60">
-              {regionName ? '该国家暂无照片记录' : '暂无世界地图照片记录'}
-            </p>
-          </div>
-        </div>
-      ) : (
-        <div key={regionId ?? 'all'} className="flex-1 overflow-y-auto space-y-3 pr-2">
-          {visits.map((visit, index) => (
-            <div
-              key={visit.id}
-              onClick={() => handleClick(visit.id)}
-              style={{ animationDelay: `${Math.min(index, 8) * 70}ms` }}
-              className="visit-card-in bg-black/40 hover:bg-black/60 transition-all duration-300 flex cursor-pointer"
-            >
-              {/* 左侧：文字信息 */}
-              <div className="flex-1 p-3 flex flex-col justify-center">
-                <div className="flex items-center gap-2 mb-2">
-                  <MapPin className="w-4 h-4 text-[#CEA472]/70 flex-shrink-0" />
-                  <span className="text-[#FFFFFF] text-sm font-medium truncate">
-                    {!regionId && visit.region?.name ? visit.region.name : visit.title}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-3 h-3 text-[#CEA472]/70 flex-shrink-0" />
-                  <p className="text-[#FFFFFF]/70 text-xs">
-                    {visit.date.split('-')[0]}年{visit.date.split('-')[1]}月
-                  </p>
-                </div>
-              </div>
-              
-              {/* 右侧：图片 */}
-              {visit.image_url && (
-                <div className="relative aspect-[3/2] h-[72px] flex-shrink-0">
-                  <Image
-                    src={sizedImageUrl(visit.image_url, 400)}
-                    alt={visit.title}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 // 旅行打卡追踪器组件（中国地图）
 function VisitTracker() {
   const [selectedRegion, setSelectedRegion] = useState<{ id: number; name: string } | null>(null);
-  const [visitedRegions, setVisitedRegions] = useState<Set<number>>(new Set());
+  const [visitedFromPhotos, setVisitedFromPhotos] = useState<Set<number>>(new Set());
   const containerRef = useRef<HTMLDivElement>(null);
   const [isReady, setIsReady] = useState(false);
+  const { tripVisits } = useTripVisits();
+
+  // 旅行集中属于中国地图的省区（如党岭 → 四川、潮汕香港 → 广东/香港）
+  const chinaTripVisits = useMemo(
+    () => tripVisits.filter(trip => trip.regionIds.some(isChinaRegionId)),
+    [tripVisits]
+  );
+
+  // 地图高亮 = 相册记录 ∪ 旅行集省区，与右侧列表同源
+  const visitedRegions = useMemo(() => {
+    const merged = new Set(visitedFromPhotos);
+    chinaTripVisits.forEach(trip => {
+      trip.regionIds.forEach(id => {
+        if (isChinaRegionId(id)) merged.add(id);
+      });
+    });
+    return merged;
+  }, [visitedFromPhotos, chinaTripVisits]);
 
   // 滚动到视口后才初始化（延迟 fetch + 地图渲染）
   useEffect(() => {
@@ -313,7 +199,7 @@ function VisitTracker() {
         const visitedIds = new Set<number>(
           result.photos.map((photo: { region_id: number }) => photo.region_id)
         );
-        setVisitedRegions(visitedIds);
+        setVisitedFromPhotos(visitedIds);
       }
     } catch (error) {
       console.error('[VisitTracker] Failed to fetch visited regions:', error);
@@ -352,9 +238,10 @@ function VisitTracker() {
       <div className="w-full md:w-[320px] flex-shrink-0">
         {isReady && (
           <VisitList
+            mapType="china"
             regionId={selectedRegion?.id || null}
             regionName={selectedRegion?.name || ''}
-            onRefresh={fetchVisitedRegions}
+            tripVisits={chinaTripVisits}
           />
         )}
       </div>
