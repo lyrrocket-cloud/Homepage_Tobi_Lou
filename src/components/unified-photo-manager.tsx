@@ -237,13 +237,18 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
     }
   };
 
-  // 初始化
+  // 初始化：打开管理面板只加载照片；地区列表延迟到添加/编辑弹窗再加载
   useEffect(() => {
     if (isManageOpen) {
-      loadRegions();
       loadPhotos();
     }
   }, [isManageOpen]);
+
+  useEffect(() => {
+    if (isAddPhotoOpen || isEditPhotoOpen) {
+      loadRegions();
+    }
+  }, [isAddPhotoOpen, isEditPhotoOpen]);
 
   // 获取所有年份（从照片数据中提取）
   const availableYears = Array.from(new Set(photos.map(p => p.year))).sort((a, b) => b - a);
@@ -370,6 +375,7 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          password: activePassword,
           title: newPhoto.title,
           regionId: newPhoto.regionId,
           date,
@@ -422,6 +428,7 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          password: activePassword,
           id: editingPhoto.id,
           title: editingPhoto.title,
           regionId: editingPhoto.region_id,
@@ -458,6 +465,8 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
     try {
       const response = await fetch(`/api/gallery/photos?id=${id}`, {
         method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: activePassword }),
       });
 
       if (response.ok) {
@@ -613,7 +622,7 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
 
       {/* 管理弹窗 */}
       <Dialog open={isManageOpen} onOpenChange={setIsManageOpen}>
-        <DialogContent className="min-w-[1000px] w-[92vw] max-w-[1400px] max-h-[90vh] overflow-y-auto bg-[#0a0a0f] border-[#CEA472]/20">
+        <DialogContent className="w-[calc(100vw-32px)] max-w-[1000px] lg:w-[92vw] lg:min-w-[1000px] lg:max-w-[1400px] max-h-[90vh] overflow-y-auto bg-[#0a0a0f] border-[#CEA472]/20">
           <DialogHeader>
             <DialogTitle className="text-white flex items-center justify-between">
               <div className="flex items-center gap-4">
@@ -696,7 +705,7 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
                 <p className="text-sm mt-1">点击"添加照片"开始录入</p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                 {currentPhotos.map((photo) => (
                   <div key={photo.id} className="flex gap-4 p-4 bg-black/40 rounded-lg border border-[#CEA472]/10 hover:border-[#CEA472]/30 transition-all">
                     <div className="w-[120px] h-[80px] relative rounded overflow-hidden flex-shrink-0">

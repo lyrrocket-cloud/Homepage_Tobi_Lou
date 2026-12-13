@@ -380,11 +380,29 @@ function PhotoGalleryContent() {
       })
     : [];
 
-  // 相册与照片按年份合并排序（同年内相册在前，照片保持原有排序）
+  // 与手动照片完全相同的排序规则：年份降序 → 同年内年度相册最后 → 日期降序
+  // 行程相册映射为起始月份（YYYY-MM）的普通月度条目，和照片一起参与排序
   const gridItems = [
-    ...filteredAlbums.map(album => ({ kind: 'album' as const, year: album.year, album })),
-    ...filteredPhotos.map(photo => ({ kind: 'photo' as const, year: photo.year || 0, photo })),
-  ].sort((a, b) => b.year - a.year);
+    ...filteredPhotos.map(photo => ({
+      kind: 'photo' as const,
+      year: photo.year || 0,
+      isYearly: !!photo.is_yearly,
+      date: photo.date,
+      photo,
+    })),
+    ...filteredAlbums.map(album => ({
+      kind: 'album' as const,
+      year: album.year,
+      isYearly: false,
+      date: album.date,
+      album,
+    })),
+  ].sort((a, b) => {
+    if (b.year !== a.year) return b.year - a.year;
+    if (a.isYearly && !b.isYearly) return 1;
+    if (!a.isYearly && b.isYearly) return -1;
+    return b.date.localeCompare(a.date);
+  });
 
   // 获取指定年份的条目数量（照片 + 行程相册）
   const getYearCount = (year: number) => {
@@ -744,34 +762,27 @@ function PhotoGalleryContent() {
                       <div className="relative aspect-[4/3] overflow-hidden">
                         <Image
                           src={sizedImageUrl(tripImageUrl(item.album.cover), 400)}
-                          alt={`${item.album.title} 行程相册`}
+                          alt={item.album.title}
                           fill
                           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           className="object-cover group-hover:scale-110 transition-transform duration-700"
                         />
 
-                        <div className="absolute top-2 left-2 px-2 py-0.5 text-xs bg-black/60 text-[#CEA472] backdrop-blur-sm">
-                          行程相册
-                        </div>
-                        <div className="absolute top-2 right-2 px-2 py-0.5 text-xs bg-black/60 text-white/80 backdrop-blur-sm">
-                          {item.album.photoCount} 张
-                        </div>
-
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                        <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-500">
+                          <h4 className="text-white font-bold text-lg">{item.album.title}</h4>
+                        </div>
                       </div>
 
                       <CardContent className="p-4 bg-gradient-to-r from-black/60 to-black/40">
-                        <h4 className="text-white font-bold text-base line-clamp-1 group-hover:text-[#CEA472] transition-colors">
-                          {item.album.title}
-                        </h4>
-                        <div className="mt-2 flex flex-col gap-1">
-                          <div className="flex items-center gap-2 text-sm text-white/80 min-w-0">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                          <div className="flex items-center gap-2 text-sm text-white/80">
                             <MapPin className="w-4 h-4 text-[#CEA472] flex-shrink-0" />
                             <span className="line-clamp-1">{item.album.location || '未知地点'}</span>
                           </div>
-                          <div className="flex items-center gap-2 text-xs sm:text-sm text-white/60 min-w-0">
+                          <div className="flex items-center gap-2 text-sm text-white/60">
                             <Calendar className="w-4 h-4 text-[#CEA472] flex-shrink-0" />
-                            <span className="leading-tight">{item.album.dateRange}</span>
+                            <span>{formatDate(item.album.date)}</span>
                           </div>
                         </div>
                       </CardContent>

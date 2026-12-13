@@ -12,17 +12,9 @@ export interface TripAlbumSummary {
   location: string;
   cover: string;
   year: number;
-  dateRange: string;
+  // 行程起始月份（YYYY-MM），与手动照片的 date 字段同格式，用于排序与展示
+  date: string;
   photoCount: number;
-}
-
-// 同一年份省略后半段年份，便于在窄屏卡片内展示
-function formatDateRange(start?: string, end?: string): string {
-  if (!start && !end) return '';
-  if (!start) return (end as string).replace(/-/g, '.');
-  if (!end || start === end) return start.replace(/-/g, '.');
-  const sameYear = start.slice(0, 4) === end.slice(0, 4);
-  return `${start.replace(/-/g, '.')} — ${(sameYear ? end.slice(5) : end).replace(/-/g, '.')}`;
 }
 
 // 每个有照片的行程生成一个相册；无照片的行程不生成
@@ -43,7 +35,6 @@ export async function GET() {
         if (!cover) return null;
 
         const startDate = merged.days[0]?.date || (merged.date ? `${merged.date}-01` : '');
-        const endDate = merged.days[merged.days.length - 1]?.date || startDate;
         const year = Number(startDate.slice(0, 4));
         if (!Number.isInteger(year) || year <= 0) return null;
 
@@ -53,7 +44,7 @@ export async function GET() {
           location: merged.destination || '',
           cover,
           year,
-          dateRange: formatDateRange(startDate, endDate),
+          date: startDate.slice(0, 7),
           photoCount,
         };
       }),
