@@ -1,0 +1,386 @@
+{
+  "trip": "202605QDH",
+  "generatedAt": "2026-12-13T09:40:17",
+  "sourceDir": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州",
+  "rawDirs": [
+    "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-05 浙江杭州"
+  ],
+  "mapping": {
+    "method": "XMP sidecar first (raw/export, crs:RawFileName), then embedded EXIF IFD; exifr with exiftool fallback",
+    "startDate": "2026-05-23",
+    "exportDir": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州",
+    "rawDirs": [
+      "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-05 浙江杭州"
+    ]
+  },
+  "stats": {
+    "totalPhotos": 25,
+    "withGps": 25,
+    "gpsRatio": 1,
+    "gpsSource": {
+      "xmp": 0,
+      "embedded": 25,
+      "exiftool": 0
+    },
+    "gpsStatus": {
+      "V": 1
+    },
+    "byDay": [
+      {
+        "day": 1,
+        "date": "2026-05-23",
+        "count": 14,
+        "bbox": [
+          118.999647,
+          29.578372,
+          119.027664,
+          29.624267
+        ]
+      },
+      {
+        "day": 2,
+        "date": "2026-05-24",
+        "count": 11,
+        "bbox": [
+          119.02745,
+          29.603386,
+          119.188294,
+          29.737525
+        ]
+      }
+    ],
+    "outliers": [],
+    "voidPoints": []
+  },
+  "days": [
+    {
+      "index": 1,
+      "date": "2026-05-23",
+      "count": 14,
+      "gpsCount": 14,
+      "bbox": [
+        118.999647,
+        29.578372,
+        119.027664,
+        29.624267
+      ],
+      "points": [
+        {
+          "photo": "trips/qiandaohu/001.webp",
+          "file": "浙江杭州-001.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-001.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-001.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-23T13:32:02",
+          "lat": 29.581575,
+          "lng": 119.016342,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/002.webp",
+          "file": "浙江杭州-002.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-002.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-002.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-23T13:34:24",
+          "lat": 29.581753,
+          "lng": 119.014747,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/003.webp",
+          "file": "浙江杭州-003.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-003.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-003.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-23T13:35:22",
+          "lat": 29.581464,
+          "lng": 119.014258,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/004.webp",
+          "file": "浙江杭州-004.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-004.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-004.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-23T13:46:13",
+          "lat": 29.579033,
+          "lng": 119.008836,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/005.webp",
+          "file": "浙江杭州-005.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-005.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-005.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-23T13:48:10",
+          "lat": 29.57895,
+          "lng": 119.008294,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/006.webp",
+          "file": "浙江杭州-006.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-006.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-006.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-23T13:50:50",
+          "lat": 29.578372,
+          "lng": 119.007028,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/007.webp",
+          "file": "浙江杭州-007.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-007.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-007.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-23T14:37:23",
+          "lat": 29.583106,
+          "lng": 118.999647,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/008.webp",
+          "file": "浙江杭州-008.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-008.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-008.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-23T14:37:33",
+          "lat": 29.5831,
+          "lng": 118.999672,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/009.webp",
+          "file": "浙江杭州-009.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-009.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-009.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-23T15:42:30",
+          "lat": 29.623189,
+          "lng": 119.02755,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/010.webp",
+          "file": "浙江杭州-010.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-010.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-010.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-23T15:57:40",
+          "lat": 29.623189,
+          "lng": 119.02755,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/011.webp",
+          "file": "浙江杭州-011.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-011.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-011.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-23T15:59:26",
+          "lat": 29.623189,
+          "lng": 119.02755,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/012.webp",
+          "file": "浙江杭州-012.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-012.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-012.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-23T16:55:48",
+          "lat": 29.623017,
+          "lng": 119.027472,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/013.webp",
+          "file": "浙江杭州-013.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-013.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-013.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-23T18:29:11",
+          "lat": 29.624267,
+          "lng": 119.027581,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/014.webp",
+          "file": "浙江杭州-014.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-014.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-014.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-23T20:58:07",
+          "lat": 29.624222,
+          "lng": 119.027664,
+          "gpsSource": "embedded"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "date": "2026-05-24",
+      "count": 11,
+      "gpsCount": 11,
+      "bbox": [
+        119.02745,
+        29.603386,
+        119.188294,
+        29.737525
+      ],
+      "points": [
+        {
+          "photo": "trips/qiandaohu/015.webp",
+          "file": "浙江杭州-015.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-015.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-015.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-24T08:01:46",
+          "lat": 29.623803,
+          "lng": 119.027467,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/016.webp",
+          "file": "浙江杭州-016.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-016.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-016.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-24T08:29:07",
+          "lat": 29.624314,
+          "lng": 119.027589,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/017.webp",
+          "file": "浙江杭州-017.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-017.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-017.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-24T10:26:44",
+          "lat": 29.623028,
+          "lng": 119.02745,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/018.webp",
+          "file": "浙江杭州-018.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-018.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-018.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-24T10:46:45",
+          "lat": 29.623189,
+          "lng": 119.02755,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/019.webp",
+          "file": "浙江杭州-019.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-019.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-019.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-24T13:12:43",
+          "lat": 29.608789,
+          "lng": 119.137711,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/020.webp",
+          "file": "浙江杭州-020.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-020.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-020.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-24T13:13:53",
+          "lat": 29.606402,
+          "lng": 119.142993,
+          "gpsSource": "embedded",
+          "gpsStatus": "V"
+        },
+        {
+          "photo": "trips/qiandaohu/021.webp",
+          "file": "浙江杭州-021.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-021.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-021.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-24T13:33:25",
+          "lat": 29.607094,
+          "lng": 119.137147,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/022.webp",
+          "file": "浙江杭州-022.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-022.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-022.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-24T14:05:58",
+          "lat": 29.603386,
+          "lng": 119.135483,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/023.webp",
+          "file": "浙江杭州-023.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-023.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-023.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-24T17:29:05",
+          "lat": 29.624472,
+          "lng": 119.027681,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/024.webp",
+          "file": "浙江杭州-024.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-024.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-024.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-24T17:32:13",
+          "lat": 29.624222,
+          "lng": 119.027686,
+          "gpsSource": "embedded"
+        },
+        {
+          "photo": "trips/qiandaohu/025.webp",
+          "file": "浙江杭州-025.jpg",
+          "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-025.jpg",
+          "exportSource": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-025.jpg",
+          "rawSource": "",
+          "sidecar": "",
+          "time": "2026-05-24T18:13:20",
+          "lat": 29.737525,
+          "lng": 119.188294,
+          "gpsSource": "embedded"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,537 @@
+{
+  "slug": "202605QDH",
+  "generatedAt": "2026-12-13T09:39:56",
+  "sourceDir": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州",
+  "rawDir": "/Volumes/Raid0 8T/Raw Media/01 Raw Photos/2026/2026-05 浙江杭州",
+  "photoDir": "trips/qiandaohu",
+  "startDate": "2026-05-23",
+  "mapping": {
+    "method": "manifest target→raw source + sequential webp; verified by dHash",
+    "dhash": {
+      "pairs": 25,
+      "avgHamming": 4.7,
+      "maxHamming": 10,
+      "threshold": 6,
+      "conflicts": 4
+    }
+  },
+  "stats": {
+    "total": 25,
+    "byDay": [
+      {
+        "day": 1,
+        "date": "2026-05-23",
+        "count": 14
+      },
+      {
+        "day": 2,
+        "date": "2026-05-24",
+        "count": 11
+      }
+    ]
+  },
+  "targetToSource": {
+    "trips/qiandaohu/001.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-001.jpg",
+    "trips/qiandaohu/002.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-002.jpg",
+    "trips/qiandaohu/003.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-003.jpg",
+    "trips/qiandaohu/004.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-004.jpg",
+    "trips/qiandaohu/005.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-005.jpg",
+    "trips/qiandaohu/006.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-006.jpg",
+    "trips/qiandaohu/007.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-007.jpg",
+    "trips/qiandaohu/008.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-008.jpg",
+    "trips/qiandaohu/009.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-009.jpg",
+    "trips/qiandaohu/010.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-010.jpg",
+    "trips/qiandaohu/011.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-011.jpg",
+    "trips/qiandaohu/012.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-012.jpg",
+    "trips/qiandaohu/013.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-013.jpg",
+    "trips/qiandaohu/014.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-014.jpg",
+    "trips/qiandaohu/015.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-015.jpg",
+    "trips/qiandaohu/016.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-016.jpg",
+    "trips/qiandaohu/017.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-017.jpg",
+    "trips/qiandaohu/018.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-018.jpg",
+    "trips/qiandaohu/019.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-019.jpg",
+    "trips/qiandaohu/020.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-020.jpg",
+    "trips/qiandaohu/021.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-021.jpg",
+    "trips/qiandaohu/022.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-022.jpg",
+    "trips/qiandaohu/023.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-023.jpg",
+    "trips/qiandaohu/024.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-024.jpg",
+    "trips/qiandaohu/025.webp": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-025.jpg"
+  },
+  "photos": [
+    {
+      "target": "trips/qiandaohu/001.webp",
+      "name": "001.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-001.jpg",
+      "rawName": "浙江杭州-001.jpg",
+      "time": "2026-05-23T13:32:02",
+      "timeSource": "exif",
+      "date": "2026-05-23",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 1744934,
+      "dhash": {
+        "target": "6c60c2d998b818b0",
+        "source": "6c44c29998b83830",
+        "distance": 5
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/002.webp",
+      "name": "002.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-002.jpg",
+      "rawName": "浙江杭州-002.jpg",
+      "time": "2026-05-23T13:34:24",
+      "timeSource": "exif",
+      "date": "2026-05-23",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 1519406,
+      "dhash": {
+        "target": "bcbc7c7479f3e1c9",
+        "source": "bc9c547479f3e5c9",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/003.webp",
+      "name": "003.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-003.jpg",
+      "rawName": "浙江杭州-003.jpg",
+      "time": "2026-05-23T13:35:22",
+      "timeSource": "exif",
+      "date": "2026-05-23",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 1290686,
+      "dhash": {
+        "target": "3bcbc2e2526af0f0",
+        "source": "3b8bc2c6d2eaf1f0",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/004.webp",
+      "name": "004.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-004.jpg",
+      "rawName": "浙江杭州-004.jpg",
+      "time": "2026-05-23T13:46:13",
+      "timeSource": "exif",
+      "date": "2026-05-23",
+      "day": 1,
+      "width": 2160,
+      "height": 3240,
+      "size": 2131444,
+      "dhash": {
+        "target": "d4989a4a7b3db038",
+        "source": "d4989a4a6b3db138",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/005.webp",
+      "name": "005.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-005.jpg",
+      "rawName": "浙江杭州-005.jpg",
+      "time": "2026-05-23T13:48:10",
+      "timeSource": "exif",
+      "date": "2026-05-23",
+      "day": 1,
+      "width": 2160,
+      "height": 3240,
+      "size": 2500994,
+      "dhash": {
+        "target": "fcd43c9ccc8c6ce2",
+        "source": "fcc43c9ccc8cece2",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/006.webp",
+      "name": "006.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-006.jpg",
+      "rawName": "浙江杭州-006.jpg",
+      "time": "2026-05-23T13:50:50",
+      "timeSource": "exif",
+      "date": "2026-05-23",
+      "day": 1,
+      "width": 2160,
+      "height": 3240,
+      "size": 2567724,
+      "dhash": {
+        "target": "2d8a4b53723358cf",
+        "source": "290a4b727273588f",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/007.webp",
+      "name": "007.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-007.jpg",
+      "rawName": "浙江杭州-007.jpg",
+      "time": "2026-05-23T14:37:23",
+      "timeSource": "exif",
+      "date": "2026-05-23",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 1254290,
+      "dhash": {
+        "target": "a26662a1e3f2f667",
+        "source": "a2266260e3f2f667",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/008.webp",
+      "name": "008.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-008.jpg",
+      "rawName": "浙江杭州-008.jpg",
+      "time": "2026-05-23T14:37:33",
+      "timeSource": "exif",
+      "date": "2026-05-23",
+      "day": 1,
+      "width": 2560,
+      "height": 2560,
+      "size": 764236,
+      "dhash": {
+        "target": "f8fcf06076b0d8cd",
+        "source": "dcf4f87876b2d8c9",
+        "distance": 8
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/009.webp",
+      "name": "009.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-009.jpg",
+      "rawName": "浙江杭州-009.jpg",
+      "time": "2026-05-23T15:42:30",
+      "timeSource": "exif",
+      "date": "2026-05-23",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 366580,
+      "dhash": {
+        "target": "f8f8c0f97c38c8e4",
+        "source": "f8f0d0f97818c8e4",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/010.webp",
+      "name": "010.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-010.jpg",
+      "rawName": "浙江杭州-010.jpg",
+      "time": "2026-05-23T15:57:40",
+      "timeSource": "exif",
+      "date": "2026-05-23",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 184622,
+      "dhash": {
+        "target": "00c0802467616443",
+        "source": "0040806062614443",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/011.webp",
+      "name": "011.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-011.jpg",
+      "rawName": "浙江杭州-011.jpg",
+      "time": "2026-05-23T15:59:26",
+      "timeSource": "exif",
+      "date": "2026-05-23",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 156112,
+      "dhash": {
+        "target": "0020042c040c0cce",
+        "source": "1001002c040c0cce",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/012.webp",
+      "name": "012.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-012.jpg",
+      "rawName": "浙江杭州-012.jpg",
+      "time": "2026-05-23T16:55:48",
+      "timeSource": "exif",
+      "date": "2026-05-23",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 224646,
+      "dhash": {
+        "target": "fbf3c3c0809487f1",
+        "source": "fbf3c3c880a4a7f1",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/013.webp",
+      "name": "013.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-013.jpg",
+      "rawName": "浙江杭州-013.jpg",
+      "time": "2026-05-23T18:29:11",
+      "timeSource": "exif",
+      "date": "2026-05-23",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 712318,
+      "dhash": {
+        "target": "d1d3d1746df91616",
+        "source": "d5d1d17c6de11416",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/014.webp",
+      "name": "014.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-014.jpg",
+      "rawName": "浙江杭州-014.jpg",
+      "time": "2026-05-23T20:58:07",
+      "timeSource": "exif",
+      "date": "2026-05-23",
+      "day": 1,
+      "width": 2560,
+      "height": 1707,
+      "size": 268344,
+      "dhash": {
+        "target": "e8f8b8e869e8c8b4",
+        "source": "e8f8b8e8e9e8ccb4",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/015.webp",
+      "name": "015.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-015.jpg",
+      "rawName": "浙江杭州-015.jpg",
+      "time": "2026-05-24T08:01:46",
+      "timeSource": "exif",
+      "date": "2026-05-24",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 147590,
+      "dhash": {
+        "target": "0000000000010000",
+        "source": "0000000000010001",
+        "distance": 1
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/016.webp",
+      "name": "016.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-016.jpg",
+      "rawName": "浙江杭州-016.jpg",
+      "time": "2026-05-24T08:29:07",
+      "timeSource": "exif",
+      "date": "2026-05-24",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 698202,
+      "dhash": {
+        "target": "64b464b0444e6c4a",
+        "source": "64b464b0c64e6e4a",
+        "distance": 3
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/017.webp",
+      "name": "017.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-017.jpg",
+      "rawName": "浙江杭州-017.jpg",
+      "time": "2026-05-24T10:26:44",
+      "timeSource": "exif",
+      "date": "2026-05-24",
+      "day": 2,
+      "width": 2560,
+      "height": 2560,
+      "size": 265574,
+      "dhash": {
+        "target": "00000020214004d0",
+        "source": "0000002001000050",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/018.webp",
+      "name": "018.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-018.jpg",
+      "rawName": "浙江杭州-018.jpg",
+      "time": "2026-05-24T10:46:45",
+      "timeSource": "exif",
+      "date": "2026-05-24",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 231946,
+      "dhash": {
+        "target": "80f00493899c190a",
+        "source": "80e00497819c090a",
+        "distance": 4
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/019.webp",
+      "name": "019.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-019.jpg",
+      "rawName": "浙江杭州-019.jpg",
+      "time": "2026-05-24T13:12:43",
+      "timeSource": "exif",
+      "date": "2026-05-24",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 281954,
+      "dhash": {
+        "target": "193173230b4f357f",
+        "source": "99513323234f356f",
+        "distance": 7
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/020.webp",
+      "name": "020.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-020.jpg",
+      "rawName": "浙江杭州-020.jpg",
+      "time": "2026-05-24T13:13:53",
+      "timeSource": "exif",
+      "date": "2026-05-24",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 122776,
+      "dhash": {
+        "target": "e1a1b1b87ff8f8c1",
+        "source": "c1a1a1fc79d8dcc3",
+        "distance": 10
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/021.webp",
+      "name": "021.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-021.jpg",
+      "rawName": "浙江杭州-021.jpg",
+      "time": "2026-05-24T13:33:25",
+      "timeSource": "exif",
+      "date": "2026-05-24",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 314604,
+      "dhash": {
+        "target": "f9e0f064bc7c776f",
+        "source": "f9e0f024bc6c6f27",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/022.webp",
+      "name": "022.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-022.jpg",
+      "rawName": "浙江杭州-022.jpg",
+      "time": "2026-05-24T14:05:58",
+      "timeSource": "exif",
+      "date": "2026-05-24",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 277944,
+      "dhash": {
+        "target": "832cd0381f06c6e2",
+        "source": "8b28a0381f0ec6e2",
+        "distance": 6
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/023.webp",
+      "name": "023.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-023.jpg",
+      "rawName": "浙江杭州-023.jpg",
+      "time": "2026-05-24T17:29:05",
+      "timeSource": "exif",
+      "date": "2026-05-24",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 201158,
+      "dhash": {
+        "target": "cec8e8caeedcdcf1",
+        "source": "cecce88aeedcdcf1",
+        "distance": 2
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/024.webp",
+      "name": "024.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-024.jpg",
+      "rawName": "浙江杭州-024.jpg",
+      "time": "2026-05-24T17:32:13",
+      "timeSource": "exif",
+      "date": "2026-05-24",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 156120,
+      "dhash": {
+        "target": "a61e1ecc1e6e6ede",
+        "source": "e69e3dd81e6eeeee",
+        "distance": 10
+      },
+      "reused": false
+    },
+    {
+      "target": "trips/qiandaohu/025.webp",
+      "name": "025.webp",
+      "source": "/Volumes/Raid0 8T/Photo/2026/2026-05 浙江杭州/浙江杭州-025.jpg",
+      "rawName": "浙江杭州-025.jpg",
+      "time": "2026-05-24T18:13:20",
+      "timeSource": "exif",
+      "date": "2026-05-24",
+      "day": 2,
+      "width": 2560,
+      "height": 1707,
+      "size": 396460,
+      "dhash": {
+        "target": "0f4f4b07ba6d2c6c",
+        "source": "8f4f4b0fba6d2c6c",
+        "distance": 2
+      },
+      "reused": false
+    }
+  ]
+}

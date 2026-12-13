@@ -120,6 +120,15 @@ const TRIP_VIDEOS: Record<string, TripVideo[]> = {
         'https://i2.hdslb.com/bfs/archive/1d7dbae926dadcd43f7439485a7d03fa2379f697.jpg@480w_270h_1c.webp',
     },
   ],
+  '202605QDH': [
+    {
+      bvid: 'BV1yuJ56wEv6',
+      title: '【千岛湖】Sportacation运动度假才是正经事',
+      short: 'Sportcation',
+      cover:
+        'https://i2.hdslb.com/bfs/archive/dac5efb0e350c1d46f5d9e832b975e87ed2bff76.jpg@480w_270h_1c.webp',
+    },
+  ],
   '202606JEJU': [
     {
       bvid: 'BV15eJt6pE8K',

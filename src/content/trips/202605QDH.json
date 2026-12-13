@@ -1,0 +1,78 @@
+{
+  "slug": "202605QDH",
+  "title": "千岛湖",
+  "subtitle": "25 photos · 2 days",
+  "date": "2026-05",
+  "destination": "Qiandao Lake · Hangzhou",
+  "cover": "trips/qiandaohu/019.webp",
+  "stats": {
+    "days": 2,
+    "photos": 25
+  },
+  "projection": {
+    "center": [
+      119.02755,
+      29.623017
+    ],
+    "scale": 1600
+  },
+  "days": [
+    {
+      "index": 1,
+      "title": "Day 01",
+      "subtitle": "2026-05-23",
+      "date": "2026-05-23",
+      "coords": [
+        119.015545,
+        29.583103
+      ],
+      "stats": {
+        "photos": 14
+      },
+      "cover": "trips/qiandaohu/003.webp",
+      "photos": [
+        "trips/qiandaohu/001.webp",
+        "trips/qiandaohu/002.webp",
+        "trips/qiandaohu/003.webp",
+        "trips/qiandaohu/004.webp",
+        "trips/qiandaohu/005.webp",
+        "trips/qiandaohu/006.webp",
+        "trips/qiandaohu/007.webp",
+        "trips/qiandaohu/008.webp",
+        "trips/qiandaohu/009.webp",
+        "trips/qiandaohu/010.webp",
+        "trips/qiandaohu/011.webp",
+        "trips/qiandaohu/012.webp",
+        "trips/qiandaohu/013.webp",
+        "trips/qiandaohu/014.webp"
+      ]
+    },
+    {
+      "index": 2,
+      "title": "Day 02",
+      "subtitle": "2026-05-24",
+      "date": "2026-05-24",
+      "coords": [
+        119.027686,
+        29.623189
+      ],
+      "stats": {
+        "photos": 11
+      },
+      "cover": "trips/qiandaohu/021.webp",
+      "photos": [
+        "trips/qiandaohu/015.webp",
+        "trips/qiandaohu/016.webp",
+        "trips/qiandaohu/017.webp",
+        "trips/qiandaohu/018.webp",
+        "trips/qiandaohu/019.webp",
+        "trips/qiandaohu/020.webp",
+        "trips/qiandaohu/021.webp",
+        "trips/qiandaohu/022.webp",
+        "trips/qiandaohu/023.webp",
+        "trips/qiandaohu/024.webp",
+        "trips/qiandaohu/025.webp"
+      ]
+    }
+  ]
+}
