@@ -46,12 +46,13 @@ export function NotesSection() {
 
   const tripCarouselEntries = useMemo<CarouselEntry[]>(
     () =>
-      tripList.map(entry => {
+      tripList.map((entry, index) => {
         const trip = applyTripSettings(entry.trip, settingsMap[entry.slug] ?? {});
         return {
           date: trip.date,
           photo: {
-            id: 0,
+            // Photo.id 仅作 React key；取负值避免与游记的 order（正整数）重复
+            id: -(index + 1),
             title: trip.title,
             location: trip.destination || '',
             date: formatTripDate(trip.date),

@@ -20,6 +20,8 @@ import {
 interface TripPageClientProps {
   trip: TripData;
   initialSettings?: TripSettings;
+  // 由 URL ?view= 指定的初始视图（默认照片）
+  initialTab?: 'photos' | 'videos' | 'activities';
   gps?: TripGpsData | null;
   track?: TripTrackData | null;
 }
@@ -173,11 +175,11 @@ function buildTrip(trip: TripData, settings: TripSettings): TripData {
   };
 }
 
-export function TripPageClient({ trip, initialSettings, gps, track }: TripPageClientProps) {
+export function TripPageClient({ trip, initialSettings, initialTab = 'photos', gps, track }: TripPageClientProps) {
   // 内容切换：照片 / 视频 / 活动
-  const [tab, setTab] = useState<TripTab>('photos');
+  const [tab, setTab] = useState<TripTab>(initialTab);
   // 视频层首次进入后再挂载，避免首屏就开始拉取视频流
-  const [videoMounted, setVideoMounted] = useState(false);
+  const [videoMounted, setVideoMounted] = useState(initialTab === 'videos');
   // 总览当前高亮/轮播到的 Day
   const [activeDay, setActiveDay] = useState(0);
   // 活动页悬停预览的 Day（null = 使用 activeDay）

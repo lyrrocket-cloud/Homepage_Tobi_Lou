@@ -12,6 +12,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Plus, MapPin, Calendar, ChevronRight, Camera, Upload, Loader2, Check, Lock, Settings, Trash2, Edit, ChevronLeft, Menu } from 'lucide-react';
 import { UnifiedPhotoManager } from '@/components/unified-photo-manager';
 import { sizedImageUrl } from '@/lib/image-url';
+import { tripImageUrl } from '@/lib/trip-settings';
+import type { TripAlbumSummary } from '@/app/api/trips/albums/route';
 import React from 'react';
 
 // 照片类型定义
@@ -101,6 +103,8 @@ function PhotoGalleryContent() {
   
   // 照片数据
   const [photos, setPhotos] = useState<Photo[]>([]);
+  // 行程相册：由旅行集（src/content/trips + data/trips）自动派生
+  const [tripAlbums, setTripAlbums] = useState<TripAlbumSummary[]>([]);
   const [regions, setRegions] = useState<Region[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -169,15 +173,25 @@ function PhotoGalleryContent() {
       }
     } catch (error) {
       console.error('加载照片失败:', error);
-    } finally {
-      setIsLoading(false);
     }
   };
 
-  // 初始化加载
+  // 加载由旅行集自动生成的行程相册
+  const loadTripAlbums = async () => {
+    try {
+      const response = await fetch('/api/trips/albums');
+      const data = await response.json();
+      if (data.success && Array.isArray(data.albums)) {
+        setTripAlbums(data.albums);
+      }
+    } catch (error) {
+      console.error('加载行程相册失败:', error);
+    }
+  };
+
+  // 初始化加载（地区列表仅在旧版添加弹窗使用，改由 UnifiedPhotoManager 打开时自行加载）
   useEffect(() => {
-    loadRegions();
-    loadPhotos();
+    Promise.all([loadPhotos(), loadTripAlbums()]).finally(() => setIsLoading(false));
   }, []);
 
   // 清空所有筛选
@@ -354,22 +368,46 @@ function PhotoGalleryContent() {
     return b.date.localeCompare(a.date);
   });
 
-  // 获取指定年份的照片数量
+  // 行程相册按行程日期归入年份；相册本身无分类，分类筛选时不展示
+  const filteredAlbums = selectedCategories.length === 0
+    ? tripAlbums.filter(album => {
+        if (selectedYear === 'all') return true;
+        if (typeof selectedYear === 'number') return album.year === selectedYear;
+        const special = specialYears.find(s => s.id === selectedYear);
+        return special
+          ? album.year >= special.startYear && album.year <= special.endYear
+          : true;
+      })
+    : [];
+
+  // 相册与照片按年份合并排序（同年内相册在前，照片保持原有排序）
+  const gridItems = [
+    ...filteredAlbums.map(album => ({ kind: 'album' as const, year: album.year, album })),
+    ...filteredPhotos.map(photo => ({ kind: 'photo' as const, year: photo.year || 0, photo })),
+  ].sort((a, b) => b.year - a.year);
+
+  // 获取指定年份的条目数量（照片 + 行程相册）
   const getYearCount = (year: number) => {
-    return photos.filter(photo => photo.year === year).length;
+    return photos.filter(photo => photo.year === year).length
+      + tripAlbums.filter(album => album.year === year).length;
   };
 
-  // 获取特殊年份范围的照片数量
+  // 获取特殊年份范围的条目数量（照片 + 行程相册）
   const getSpecialYearCount = (specialId: string) => {
     const special = specialYears.find(s => s.id === specialId);
     if (!special) return 0;
-    
-    return photos.filter(photo => {
+
+    const photoCount = photos.filter(photo => {
       if (special.id === '-1989') {
         return (photo.year || 0) <= 1989;
       }
       return (photo.year || 0) >= special.startYear && (photo.year || 0) <= special.endYear;
     }).length;
+    const albumCount = tripAlbums.filter(
+      album => album.year >= special.startYear && album.year <= special.endYear,
+    ).length;
+
+    return photoCount + albumCount;
   };
 
   // 处理图片上传
@@ -682,7 +720,7 @@ function PhotoGalleryContent() {
                   </div>
                 ))}
               </div>
-            ) : filteredPhotos.length === 0 ? (
+            ) : filteredPhotos.length === 0 && filteredAlbums.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-64 text-gray-500 animate-section-in" style={{ animationDelay: '400ms' }}>
                 <Camera className="w-12 h-12 mb-4 opacity-50" />
                 <p>暂无照片</p>
@@ -693,62 +731,108 @@ function PhotoGalleryContent() {
                 className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 photo-grid-fade"
                 key={`${selectedYear}-${selectedCategories.join(',')}`}
               >
-                {filteredPhotos.map((photo, idx) => (
-                  <Card 
-                    key={photo.id} 
-                    className="photo-card group border-0 rounded-none bg-black/40 backdrop-blur-sm hover:bg-black/60 transition-all duration-500 cursor-pointer overflow-hidden"
-                    style={{ ['--pc-delay' as string]: `${idx * 40}ms` }}
-                    onClick={(event) => {
-                      const thumb = event.currentTarget.querySelector<HTMLElement>('[data-photo-thumb]');
-                      if (thumb) {
-                        beginPhotoTransition(thumb, photo);
-                      }
-                      router.push(`/photos/${photo.id}`);
-                    }}
-                  >
-                    <div data-photo-thumb className="relative aspect-[4/3] overflow-hidden">
-                      <Image
-                        src={sizedImageUrl(photo.image_url, 400)}
-                        alt={photo.title}
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover group-hover:scale-110 transition-transform duration-700"
-                      />
-                      
-                      {photo.category && (
-                        <div className="absolute top-2 right-2 flex flex-wrap gap-1 justify-end opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                          {photo.category.split(',').map((catId) => {
-                            const cat = categories.find(c => c.id === catId);
-                            if (!cat) return null;
-                            return (
-                              <span key={catId} className="px-2 py-0.5 text-xs bg-black/60 text-[#CEA472] backdrop-blur-sm">
-                                {cat.name}
-                              </span>
-                            );
-                          })}
+                {/* 行程相册由旅行集自动生成；点击进入该行程的照片视图 */}
+                {gridItems.map((item, idx) =>
+                  item.kind === 'album' ? (
+                    <Card
+                      key={`trip-${item.album.slug}`}
+                      data-trip-album={item.album.slug}
+                      className="photo-card group border-0 rounded-none bg-black/40 backdrop-blur-sm hover:bg-black/60 transition-all duration-500 cursor-pointer overflow-hidden"
+                      style={{ ['--pc-delay' as string]: `${idx * 40}ms` }}
+                      onClick={() => router.push(`/trips/${item.album.slug}?view=photos`)}
+                    >
+                      <div className="relative aspect-[4/3] overflow-hidden">
+                        <Image
+                          src={sizedImageUrl(tripImageUrl(item.album.cover), 400)}
+                          alt={`${item.album.title} 行程相册`}
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="object-cover group-hover:scale-110 transition-transform duration-700"
+                        />
+
+                        <div className="absolute top-2 left-2 px-2 py-0.5 text-xs bg-black/60 text-[#CEA472] backdrop-blur-sm">
+                          行程相册
                         </div>
-                      )}
-                      
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                      <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-500">
-                        <h4 className="text-white font-bold text-lg">{photo.title}</h4>
+                        <div className="absolute top-2 right-2 px-2 py-0.5 text-xs bg-black/60 text-white/80 backdrop-blur-sm">
+                          {item.album.photoCount} 张
+                        </div>
+
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                       </div>
-                    </div>
-                    
-                    <CardContent className="p-4 bg-gradient-to-r from-black/60 to-black/40">
-                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                        <div className="flex items-center gap-2 text-sm text-white/80">
-                          <MapPin className="w-4 h-4 text-[#CEA472] flex-shrink-0" />
-                          <span className="line-clamp-1">{getRegionName(photo)}</span>
+
+                      <CardContent className="p-4 bg-gradient-to-r from-black/60 to-black/40">
+                        <h4 className="text-white font-bold text-base line-clamp-1 group-hover:text-[#CEA472] transition-colors">
+                          {item.album.title}
+                        </h4>
+                        <div className="mt-2 flex flex-col gap-1">
+                          <div className="flex items-center gap-2 text-sm text-white/80 min-w-0">
+                            <MapPin className="w-4 h-4 text-[#CEA472] flex-shrink-0" />
+                            <span className="line-clamp-1">{item.album.location || '未知地点'}</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-xs sm:text-sm text-white/60 min-w-0">
+                            <Calendar className="w-4 h-4 text-[#CEA472] flex-shrink-0" />
+                            <span className="leading-tight">{item.album.dateRange}</span>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 text-sm text-white/60">
-                          <Calendar className="w-4 h-4 text-[#CEA472] flex-shrink-0" />
-                          <span>{formatDate(photo.date, photo.is_yearly)}</span>
+                      </CardContent>
+                    </Card>
+                  ) : (
+                    <Card
+                      key={item.photo.id}
+                      className="photo-card group border-0 rounded-none bg-black/40 backdrop-blur-sm hover:bg-black/60 transition-all duration-500 cursor-pointer overflow-hidden"
+                      style={{ ['--pc-delay' as string]: `${idx * 40}ms` }}
+                      onClick={(event) => {
+                        const thumb = event.currentTarget.querySelector<HTMLElement>('[data-photo-thumb]');
+                        if (thumb) {
+                          beginPhotoTransition(thumb, item.photo);
+                        }
+                        router.push(`/photos/${item.photo.id}`);
+                      }}
+                    >
+                      <div data-photo-thumb className="relative aspect-[4/3] overflow-hidden">
+                        <Image
+                          src={sizedImageUrl(item.photo.image_url, 400)}
+                          alt={item.photo.title}
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="object-cover group-hover:scale-110 transition-transform duration-700"
+                        />
+
+                        {item.photo.category && (
+                          <div className="absolute top-2 right-2 flex flex-wrap gap-1 justify-end opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            {item.photo.category.split(',').map((catId) => {
+                              const cat = categories.find(c => c.id === catId);
+                              if (!cat) return null;
+                              return (
+                                <span key={catId} className="px-2 py-0.5 text-xs bg-black/60 text-[#CEA472] backdrop-blur-sm">
+                                  {cat.name}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                        <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-500">
+                          <h4 className="text-white font-bold text-lg">{item.photo.title}</h4>
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
+
+                      <CardContent className="p-4 bg-gradient-to-r from-black/60 to-black/40">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                          <div className="flex items-center gap-2 text-sm text-white/80">
+                            <MapPin className="w-4 h-4 text-[#CEA472] flex-shrink-0" />
+                            <span className="line-clamp-1">{getRegionName(item.photo)}</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-sm text-white/60">
+                            <Calendar className="w-4 h-4 text-[#CEA472] flex-shrink-0" />
+                            <span>{formatDate(item.photo.date, item.photo.is_yearly)}</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ),
+                )}
               </div>
             )}
           </main>
