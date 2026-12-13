@@ -235,9 +235,9 @@ export function PhotoGallery({
     if (pageTitle) return pageTitle;
     if (selectedCategories.length === 1) {
       const cat = categories.find(c => c.id === selectedCategories[0]);
-      return cat ? `照片集 · ${cat.name}` : '照片集';
+      return cat ? `影像集 · ${cat.name}` : '影像集';
     }
-    return '照片集';
+    return '影像集';
   };
 
   return (
@@ -275,7 +275,7 @@ export function PhotoGallery({
                     <button
                       onClick={() => window.location.href = '/photos'}
                       className="p-1.5 text-[#CEA472] hover:bg-[#CEA472]/20 transition-colors"
-                      title="返回照片集"
+                      title="返回影像集"
                     >
                       <ChevronLeft className="w-5 h-5" />
                     </button>
@@ -456,7 +456,7 @@ export function PhotoGallery({
               <h2 className="text-xl font-semibold text-white flex items-center gap-2">
                 {selectedYear === 'all' ? '全部照片' : 
                   typeof selectedYear === 'number' ? `${selectedYear}年` :
-                  specialYears.find(s => s.id === selectedYear)?.label || '照片集'
+                  specialYears.find(s => s.id === selectedYear)?.label || '影像集'
                 }
               </h2>
             </div>

@@ -10,6 +10,7 @@ export interface TripAlbumSummary {
   slug: string;
   title: string;
   location: string;
+  category: string;
   cover: string;
   year: number;
   // 行程起始月份（YYYY-MM），与手动照片的 date 字段同格式，用于排序与展示
@@ -42,6 +43,7 @@ export async function GET() {
           slug: entry.slug,
           title: merged.title,
           location: merged.destination || '',
+          category: settings.category || '',
           cover,
           year,
           date: startDate.slice(0, 7),

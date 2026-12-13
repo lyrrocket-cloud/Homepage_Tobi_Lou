@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * 照片集 → 照片详情页的共享元素过渡（FLIP）
+ * 影像集 → 照片详情页的共享元素过渡（FLIP）
  *
  * 流程：
  * 1. 点击缩略图：beginPhotoTransition() 记录缩略图 rect 与照片数据

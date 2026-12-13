@@ -40,7 +40,7 @@ export default function FriendPhotosPage() {
     <Suspense fallback={<PhotoGalleryLoading />}>
       <PhotoGallery 
         forceCategory="friend"
-        pageTitle="照片集 · 朋友"
+        pageTitle="影像集 · 朋友"
         showCategoryFilter={false}
         showBackToMain={true}
       />

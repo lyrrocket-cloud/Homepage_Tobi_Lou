@@ -86,10 +86,6 @@ export function PhotoCarousel({ photos, isLoading = false, hrefBuilder, imageSrc
     return () => clearInterval(interval);
   }, [isAutoPlaying, photos.length, arePhotosReady]);
 
-  const goToSlide = (index: number) => {
-    setIsAutoPlaying(false);
-    setCurrentIndex(index);
-  };
   const goNext = () => {
     setIsAutoPlaying(false);
     setCurrentIndex((prev) => (prev + 1) % photos.length);
@@ -157,16 +153,11 @@ export function PhotoCarousel({ photos, isLoading = false, hrefBuilder, imageSrc
           </div>
         </div>
 
-        {/* 底部 dots 占位 */}
-        <div className="flex justify-center gap-2 mt-4">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div
-              key={i}
-              className={`rounded-full skeleton-shimmer ${
-                i === 0 ? 'w-6 h-2' : 'w-2 h-2'
-              }`}
-            />
-          ))}
+        {/* 底部翻页占位 */}
+        <div className="mt-2 flex items-center justify-center gap-4 md:mt-3">
+          <div className="h-4 w-4 rounded-sm skeleton-shimmer" />
+          <div className="h-3 w-20 rounded-sm skeleton-shimmer" />
+          <div className="h-4 w-4 rounded-sm skeleton-shimmer" />
         </div>
       </div>
     );
@@ -251,37 +242,42 @@ export function PhotoCarousel({ photos, isLoading = false, hrefBuilder, imageSrc
           style={{ width: 'calc((100% - var(--sw)) / 2)' }}
           onClick={goPrev}
           aria-label="上一张"
-        >
-          <div className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 group-hover:text-[#CEA472] transition-colors text-xs font-medium tracking-wider">
-            ← PREV
-          </div>
-        </div>
+        />
         <div
           className="hidden md:block absolute inset-y-0 right-0 z-30 cursor-pointer group"
           style={{ width: 'calc((100% - var(--sw)) / 2)' }}
           onClick={goNext}
           aria-label="下一张"
-        >
-          <div className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 group-hover:text-[#CEA472] transition-colors text-xs font-medium tracking-wider">
-            NEXT →
-          </div>
-        </div>
+        />
       </div>
 
-      {/* 底部指示器 —— 居中显示，不受轮播 full-bleed 影响 */}
-      <div className="flex justify-center gap-2 mt-4">
-        {photos.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => goToSlide(index)}
-            className={`transition-all duration-300 ${
-              index === currentIndex
-                ? 'bg-[#CEA472] w-6 h-2 rounded-full'
-                : 'bg-[#CEA472]/30 w-2 h-2 rounded-full hover:bg-[#CEA472]/50'
-            }`}
-            aria-label={`跳转到第 ${index + 1} 张`}
-          />
-        ))}
+      {/* 底部翻页：页码 + 左右箭头，与行程页分页器保持一致 */}
+      <div className="mt-2 flex items-center justify-center gap-4 md:mt-3">
+        <button
+          type="button"
+          tabIndex={photos.length > 1 ? 0 : -1}
+          aria-hidden={photos.length <= 1}
+          disabled={photos.length <= 1}
+          aria-label="上一项"
+          onClick={goPrev}
+          className="-my-2.5 px-3 py-2.5 text-sm text-white/40 transition-colors hover:text-[#CEA472] disabled:pointer-events-none disabled:opacity-20"
+        >
+          ←
+        </button>
+        <span className="min-w-20 text-center text-xs tabular-nums tracking-wider text-[#CEA472]/80">
+          {String(currentIndex + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}
+        </span>
+        <button
+          type="button"
+          tabIndex={photos.length > 1 ? 0 : -1}
+          aria-hidden={photos.length <= 1}
+          disabled={photos.length <= 1}
+          aria-label="下一项"
+          onClick={goNext}
+          className="-my-2.5 px-3 py-2.5 text-sm text-white/40 transition-colors hover:text-[#CEA472] disabled:pointer-events-none disabled:opacity-20"
+        >
+          →
+        </button>
       </div>
     </div>
   );

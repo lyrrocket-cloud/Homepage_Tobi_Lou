@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 组装站点行程数据：manifest + gps.json → src/content/trips/<slug>.json，
-// 并写 settings.json 的标题/地点/日期/每日封面，以及按天 hikingNotes 徒步说明。
+// 并写 settings.json 的标题/地点/分类/日期/每日封面，以及按天 hikingNotes 徒步说明。
 //
 // 示例：
 //   node .trae/skills/new-trip/scripts/build-trip-content.mjs \
@@ -23,6 +23,7 @@ if (args.help || args.h) {
     '可选：',
     '  --title <text>        标题；settings.json 存在时可省略',
     '  --destination <text>  地点文字',
+    '  --category <分类>     影像集分类：朋友/家庭/工作/个人（或英文 ID）',
     '  --photo-dir <key>     照片 key 前缀，默认读 manifest.photoDir',
     '  --start-date <date>   开始日期 YYYY-MM-DD',
     '  --end-date <date>     结束日期 YYYY-MM-DD',
@@ -56,6 +57,21 @@ const oldSettings = (await exists(settingsPath)) ? await readJson(settingsPath) 
 const title = String(args.title || oldSettings?.title || '');
 if (!title) fail('缺少 --title（settings.json 里也没有 title）');
 const destination = String(args.destination || oldSettings?.location || '');
+const CATEGORY_IDS = new Set(['friend', 'family', 'work', 'personal']);
+const CATEGORY_LABELS = { 朋友: 'friend', 家庭: 'family', 工作: 'work', 个人: 'personal' };
+const normalizeCategory = value => {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  const ids = raw
+    .split(',')
+    .map(item => item.trim())
+    .map(item => CATEGORY_LABELS[item] || item)
+    .filter(item => CATEGORY_IDS.has(item));
+  return [...new Set(ids)].join(',');
+};
+const categoryArg = String(args.category || '').trim();
+const category = normalizeCategory(categoryArg || oldSettings?.category || '');
+if (categoryArg && !category) fail('--category 仅支持 朋友/家庭/工作/个人（或 friend/family/work/personal）');
 const photoDir = String(args['photo-dir'] || manifest.photoDir || '');
 const startDate = String(args['start-date'] || oldSettings?.startDate || manifest.startDate || gps?.days?.[0]?.date || dateOnly(photos[0]?.time) || '');
 const endDate = String(args['end-date'] || oldSettings?.endDate || gps?.days?.[gps.days.length - 1]?.date || dateOnly(photos[photos.length - 1]?.time) || startDate);
@@ -262,7 +278,7 @@ const notesProvided = Boolean(args['hiking-notes'] || args['hiking-notes-file'] 
 
 const writeSettings = !args['no-settings'];
 if (writeSettings) {
-  if (!(await exists(settingsPath)) || args['force-settings'] || notesProvided) {
+  if (!(await exists(settingsPath)) || args['force-settings'] || notesProvided || Boolean(categoryArg)) {
     const covers = {
       ...(oldSettings?.covers || {}),
       ...Object.fromEntries(days.filter(day => day.cover).map(day => [String(day.index), day.cover])),
@@ -271,6 +287,7 @@ if (writeSettings) {
       ...(oldSettings || {}),
       title,
       location: destination,
+      ...(category ? { category } : {}),
       mainCover: cover,
       startDate: firstDayDate,
       endDate: lastDayDate,
@@ -288,6 +305,7 @@ log('\n========== 行程内容 JSON ==========');
 log(`输出：${outPath}`);
 log(`标题：${title}`);
 log(`地点：${destination || '-'}`);
+log(`分类：${category || '-'}`);
 log(`日期：${firstDayDate} → ${lastDayDate}`);
 log(`照片：${totalPhotos} 张 / ${days.length} 天`);
 for (const day of days) {

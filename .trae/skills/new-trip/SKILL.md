@@ -19,6 +19,7 @@ description: Create a complete trip in this Next.js site with photos, Bilibili v
 | 徒步轨迹 | 可选 | KML 或 GPX；有则活动页按天画金色轨迹 |
 | 行程标题 | 必填 | 中文标题，用于页面和 slug |
 | 所在地点 | 建议 | 例如 `Shenzhen · Hong Kong` |
+| 影像集分类 | 必填 | 朋友 / 家庭 / 工作 / 个人；写入 `settings.json` 的 `category`（ID：`friend`/`family`/`work`/`personal`），影像集分类筛选会用到 |
 | 起止日期 | 建议 | 不提供则按照片拍摄日期推断 Day 1 |
 | 活动页排除清单 | 可选 | 指定 Day + 照片文件名，仅从地图删除点位 |
 | 徒步说明 | 可选 | 里程/爬升/标题，写入 `settings.json` 的 `hikingNotes` |
@@ -32,6 +33,7 @@ description: Create a complete trip in this Next.js site with photos, Bilibili v
 - 行程页：`/trips/<slug>`，由 `src/lib/trips-generated.ts` 自动派生（`pnpm gen:trips` 扫描 `src/content/trips/*.json`，`pnpm dev` 会自动执行）。
 - 内容数据：`src/content/trips/<slug>.json`，结构见 [trips.ts](file:///Users/louyiren/TRAE/Home_Tobi_Lou/src/lib/trips.ts)。
 - 运行时数据：`data/trips/<slug>/settings.json`、`gps.json`、`track-dayN.json`、`manifest.json`。
+- 影像集分类：`settings.json` 的 `category`（`friend`/`family`/`work`/`personal`，可逗号分隔）；`/api/trips/albums` 会把它派生为相册分类，`/photos` 的分类筛选据此显示相册。
 - 照片存储 key 相对 `data` 根目录，例如 `trips/guangdong-hk/001.webp`；照片目录可以不同于 slug，但 settings/content/gps 必须一致。
 - 图片访问：`/api/image/<key>`；缩略图 `/api/image/<key>?w=400|900|1600`。
 - 缩略图缓存：`data/.thumbs/<sha1(key) 前 16 位>-w<width>-q<quality>.webp`，规则在 [thumbnails.ts](file:///Users/louyiren/TRAE/Home_Tobi_Lou/src/lib/thumbnails.ts)。
@@ -157,14 +159,15 @@ node .trae/skills/new-trip/scripts/build-trip-content.mjs \
   --slug "<slug>" \
   --title "<标题>" \
   --destination "<地点>" \
+  --category "<朋友/家庭/工作/个人>" \
   --photo-dir "trips/<photo-dir>" \
   --start-date "<YYYY-MM-DD>" \
   --end-date "<YYYY-MM-DD>"
 ```
 
-输出 `src/content/trips/<slug>.json`，并在 `data/trips/<slug>/settings.json` 不存在、指定了 hikingNotes 参数、或加 `--force-settings` 时写入/合并标题、地点、起止日期、主封面、每日封面与徒步说明。设置读取/清洗逻辑在 [trip-settings.ts](file:///Users/louyiren/TRAE/Home_Tobi_Lou/src/lib/trip-settings.ts) 与 [trip-settings-server.ts](file:///Users/louyiren/TRAE/Home_Tobi_Lou/src/lib/trip-settings-server.ts)。
+输出 `src/content/trips/<slug>.json`，并在 `data/trips/<slug>/settings.json` 不存在、指定了 `--category`/hikingNotes 参数、或加 `--force-settings` 时写入/合并标题、地点、分类、起止日期、主封面、每日封面与徒步说明。设置读取/清洗逻辑在 [trip-settings.ts](file:///Users/louyiren/TRAE/Home_Tobi_Lou/src/lib/trip-settings.ts) 与 [trip-settings-server.ts](file:///Users/louyiren/TRAE/Home_Tobi_Lou/src/lib/trip-settings-server.ts)。
 
-**校验点**：每天照片数之和 = manifest 总数；`projection.center` 不是 `[0,0]`；`days[].photos` 均为真实存在的 key。生成后运行 `pnpm gen:trips` 刷新自动注册表（`pnpm dev` 也会执行），首页与旅行集会自动出现新行程。
+**校验点**：每天照片数之和 = manifest 总数；`projection.center` 不是 `[0,0]`；`days[].photos` 均为真实存在的 key；`settings.json` 的 `category` 已写入且属于 `friend/family/work/personal`。生成后运行 `pnpm gen:trips` 刷新自动注册表（`pnpm dev` 也会执行），首页与旅行集会自动出现新行程，影像集分类筛选也能筛到该相册。
 
 #### 徒步说明卡片 hikingNotes
 

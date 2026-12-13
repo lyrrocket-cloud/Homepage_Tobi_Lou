@@ -368,17 +368,23 @@ function PhotoGalleryContent() {
     return b.date.localeCompare(a.date);
   });
 
-  // 行程相册按行程日期归入年份；相册本身无分类，分类筛选时不展示
-  const filteredAlbums = selectedCategories.length === 0
-    ? tripAlbums.filter(album => {
-        if (selectedYear === 'all') return true;
-        if (typeof selectedYear === 'number') return album.year === selectedYear;
+  // 行程相册按行程日期归入年份，并按行程分类参与筛选；无分类行程仅在「全部」展示
+  const filteredAlbums = tripAlbums.filter(album => {
+    if (selectedYear !== 'all') {
+      if (typeof selectedYear === 'number') {
+        if (album.year !== selectedYear) return false;
+      } else {
         const special = specialYears.find(s => s.id === selectedYear);
-        return special
-          ? album.year >= special.startYear && album.year <= special.endYear
-          : true;
-      })
-    : [];
+        if (special && (album.year < special.startYear || album.year > special.endYear)) {
+          return false;
+        }
+      }
+    }
+
+    if (selectedCategories.length === 0) return true;
+    const albumCategories = (album.category || '').split(',').filter(Boolean);
+    return selectedCategories.some(category => albumCategories.includes(category));
+  });
 
   // 与手动照片完全相同的排序规则：年份降序 → 同年内年度相册最后 → 日期降序
   // 行程相册映射为起始月份（YYYY-MM）的普通月度条目，和照片一起参与排序
@@ -714,7 +720,7 @@ function PhotoGalleryContent() {
               <h2 className="text-xl font-semibold text-white flex items-center gap-2">
                 {selectedYear === 'all' ? '全部照片' : 
                   typeof selectedYear === 'number' ? `${selectedYear}年` :
-                  specialYears.find(s => s.id === selectedYear)?.label || '照片集'
+                  specialYears.find(s => s.id === selectedYear)?.label || '影像集'
                 }
                 {selectedCategories.length > 0 && (
                   <span className="text-[#CEA472]">

@@ -40,7 +40,7 @@ export default function FamilyPhotosPage() {
     <Suspense fallback={<PhotoGalleryLoading />}>
       <PhotoGallery 
         forceCategory="family"
-        pageTitle="照片集 · 家庭"
+        pageTitle="影像集 · 家庭"
         showCategoryFilter={false}
         showBackToMain={true}
       />

@@ -297,7 +297,7 @@ html.lenis body {
 .page-fade-overlay.ready {
   animation: page-overlay-fade-out 0.4s ease-out forwards;
 }
-/* 照片集 → 详情页共享元素过渡：由 FLIP 克隆元素接管视觉，遮罩直接透明 */
+/* 影像集 → 详情页共享元素过渡：由 FLIP 克隆元素接管视觉，遮罩直接透明 */
 .page-fade-overlay.shared-skip {
   opacity: 0;
   animation: none;
@@ -572,7 +572,7 @@ html.lenis body {
   transition: none;
 }
 
-/* ===== 照片集 · 页面区块入场 ===== */
+/* ===== 影像集 · 页面区块入场 ===== */
 @keyframes section-fade-up {
   from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -584,7 +584,7 @@ html.lenis body {
 .animate-section-delay-2 { animation-delay: 160ms; }
 .animate-section-delay-3 { animation-delay: 240ms; }
 
-/* ===== 照片集 · 筛选标签入场 ===== */
+/* ===== 影像集 · 筛选标签入场 ===== */
 @keyframes chip-pop-in {
   from { opacity: 0; transform: translateY(8px) scale(0.92); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
@@ -593,7 +593,7 @@ html.lenis body {
   animation: chip-pop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* ===== 照片集 · 时间轴项入场 ===== */
+/* ===== 影像集 · 时间轴项入场 ===== */
 @keyframes timeline-dot-in {
   from { opacity: 0; transform: translateX(-10px); }
   to   { opacity: 1; transform: translateX(0); }
@@ -602,7 +602,7 @@ html.lenis body {
   animation: timeline-dot-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* ===== 照片集 · 卡片交错入场 ===== */
+/* ===== 影像集 · 卡片交错入场 ===== */
 @keyframes photo-card-in {
   from {
     opacity: 0;
@@ -633,7 +633,7 @@ html.lenis body {
   animation: section-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* ===== 照片集 · 骨架屏 ===== */
+/* ===== 影像集 · 骨架屏 ===== */
 .photo-grid-skeleton {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

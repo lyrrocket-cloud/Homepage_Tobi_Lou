@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { sizedImageUrl } from '@/lib/image-url';
 import type { TripVisit } from '@/lib/trip-visits';
-import { isChinaRegionId, isWorldRegionId } from '@/lib/region-mapping';
+import { isChinaRegionId, isWorldRegionId, regionDisplayName } from '@/lib/region-mapping';
 
 // 照片类型定义（从 gallery_photos 获取）
 interface PhotoVisit {
@@ -99,7 +99,10 @@ export function VisitList({
       .filter(trip => !regionId || trip.regionIds.includes(regionId))
       .map(trip => ({
         key: trip.key,
-        label: trip.label,
+        // 全部记录里与照片条目一致只显示地区名，进入某地区后再显示具体地点名
+        label: regionId
+          ? trip.title
+          : trip.regionIds.filter(inThisMap).map(regionDisplayName).join('/'),
         date: trip.date,
         imageUrl: sizedImageUrl(trip.imageUrl, 400),
         href: trip.href,

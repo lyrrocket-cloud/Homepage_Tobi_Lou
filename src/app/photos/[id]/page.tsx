@@ -40,7 +40,7 @@ export default function PhotoDetailPage() {
   const router = useRouter();
   const photoId = Number(params?.id);
 
-  // 从照片集跳转过来时能同步拿到数据，避免首屏空白
+  // 从影像集跳转过来时能同步拿到数据，避免首屏空白
   const [photo, setPhoto] = useState<ApiPhoto | null>(() => {
     const snapshot = peekPhotoTransition(Number.isFinite(photoId) ? photoId : undefined);
     return snapshot ? (snapshot.photo as ApiPhoto) : null;
@@ -151,7 +151,7 @@ export default function PhotoDetailPage() {
 
   const categories = photo?.category ? photo.category.split(',').filter(Boolean) : [];
 
-  // 有历史记录时返回上一页，直接访问时回到照片集
+  // 有历史记录时返回上一页，直接访问时回到影像集
   const handleBack = () => {
     if (typeof window === 'undefined') return;
     if (window.history.length <= 1) {
@@ -161,7 +161,7 @@ export default function PhotoDetailPage() {
 
     const before = window.location.pathname;
     router.back();
-    // 兜底：没有可回退的历史时，退回照片集
+    // 兜底：没有可回退的历史时，退回影像集
     window.setTimeout(() => {
       if (window.location.pathname === before) {
         router.push('/photos');

@@ -23,6 +23,7 @@ export interface TripSettings {
   mainCover?: string;      // 首页/旅行集卡片封面（存储 key）
   title?: string;          // 标题
   location?: string;       // 地点文字
+  category?: string;       // 影像集分类 ID：friend/family/work/personal，可逗号分隔
   startDate?: string;      // 开始日期 YYYY-MM-DD
   endDate?: string;        // 结束日期 YYYY-MM-DD
   covers?: Record<string, string>; // 每日封面，key 为 day.index
@@ -85,6 +86,29 @@ function cleanHikingNotes(value: unknown): TripHikingNote[] | undefined {
   return notes.length > 0 ? notes : undefined;
 }
 
+const TRIP_CATEGORY_IDS = ['friend', 'family', 'work', 'personal'] as const;
+const TRIP_CATEGORY_LABELS: Record<string, string> = {
+  朋友: 'friend',
+  家庭: 'family',
+  工作: 'work',
+  个人: 'personal',
+};
+
+function cleanCategories(value: unknown): string | undefined {
+  const text = Array.isArray(value)
+    ? value.filter(item => typeof item === 'string').join(',')
+    : typeof value === 'string'
+      ? value
+      : '';
+  const ids = text
+    .split(',')
+    .map(item => item.trim())
+    .map(item => TRIP_CATEGORY_LABELS[item] || item)
+    .filter(item => (TRIP_CATEGORY_IDS as readonly string[]).includes(item));
+  const unique = [...new Set(ids)];
+  return unique.length > 0 ? unique.join(',') : undefined;
+}
+
 function cleanDate(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const date = value.trim();
@@ -115,6 +139,9 @@ export function sanitizeTripSettings(input: unknown): TripSettings {
     const location = raw.location.trim().slice(0, 120);
     if (location) settings.location = location;
   }
+
+  const category = cleanCategories(raw.category);
+  if (category) settings.category = category;
 
   const mainCover = cleanKey(raw.mainCover);
   if (mainCover) settings.mainCover = mainCover;

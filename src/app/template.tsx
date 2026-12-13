@@ -19,7 +19,7 @@ const BG_READY_TIMEOUT = 1500;
 export default function Template({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const overlayRef = useRef<HTMLDivElement>(null);
-  // 照片集 → 详情页的共享元素过渡：由克隆元素接管视觉，遮罩直接保持透明
+  // 影像集 → 详情页的共享元素过渡：由克隆元素接管视觉，遮罩直接保持透明
   const [skipOverlay] = useState(() => isPhotoTransitionPending());
 
   useEffect(() => {

@@ -8,7 +8,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { tripEntries } from '@/lib/trips-generated';
 import { tripImageUrl, type TripSettings } from '@/lib/trip-settings';
 import {
-  regionDisplayName,
   resolveRegionIds,
   splitPlaceTokens,
 } from '@/lib/region-mapping';
@@ -16,8 +15,7 @@ import {
 export interface TripVisit {
   key: string;        // 与照片 id 区分
   slug: string;
-  title: string;
-  label: string;      // 列表展示文案，如「党岭 · 四川」
+  title: string;      // 地点名，如「济州岛」「党岭」
   regionIds: number[];
   date: string;       // YYYY-MM
   imageUrl: string;
@@ -29,14 +27,6 @@ function tripCoverUrl(cover?: string): string {
   const key = cover?.trim();
   if (!key || key.startsWith('/data/')) return '';
   return tripImageUrl(key);
-}
-
-function buildLabel(title: string, regionIds: number[]): string {
-  if (regionIds.length === 0) return title;
-  const names = regionIds.map(regionDisplayName);
-  // 标题本身已包含全部地区名时不重复拼接（如「冰岛 · 七日冰与火」）
-  if (names.every(name => title.includes(name))) return title;
-  return `${title} · ${names.join('/')}`;
 }
 
 export function buildTripVisits(
@@ -57,7 +47,6 @@ export function buildTripVisits(
         key: `trip-${entry.slug}`,
         slug: entry.slug,
         title,
-        label: buildLabel(title, regionIds),
         regionIds,
         date: (settings.startDate || entry.trip.date || '').slice(0, 7),
         imageUrl: tripCoverUrl(settings.mainCover || entry.trip.cover),

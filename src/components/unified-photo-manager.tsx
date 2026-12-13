@@ -589,9 +589,9 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
         onClick={handleOpen}
         variant="outline"
         size="icon"
-        className="border-0 shadow-none bg-transparent hover:bg-transparent"
+        className="group border-0 shadow-none bg-transparent hover:bg-transparent"
       >
-        <Settings className="w-4 h-4 text-[#CEA472]" />
+        <Settings className="w-4 h-4 text-white/40 transition-colors group-hover:text-white/70" />
       </Button>
 
       {/* 密码验证弹窗 */}

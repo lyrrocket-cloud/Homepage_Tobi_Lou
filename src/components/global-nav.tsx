@@ -101,7 +101,7 @@ export function GlobalNav() {
   const links = [
     { href: '/', label: '首页', external: false },
     { href: '/notes', label: '旅行集', external: false },
-    { href: '/photos', label: '照片集', external: false },
+    { href: '/photos', label: '影像集', external: false },
   ];
 
   return (

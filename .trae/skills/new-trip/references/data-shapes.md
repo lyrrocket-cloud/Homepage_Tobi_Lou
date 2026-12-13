@@ -7,7 +7,7 @@
 | 文件 | 作用 |
 |------|------|
 | `src/content/trips/<slug>.json` | 页面渲染数据：标题、日期、每天照片、投影中心 |
-| `data/trips/<slug>/settings.json` | 运行时覆盖：标题/地点/起止日期/主封面/每日封面/徒步说明 hikingNotes |
+| `data/trips/<slug>/settings.json` | 运行时覆盖：标题/地点/影像集分类/起止日期/主封面/每日封面/徒步说明 hikingNotes |
 | `data/trips/<slug>/manifest.json` | 照片 target→导入源映射、原片目录 rawDir、dHash、Day |
 | `data/trips/<slug>/gps.json` | 每天 GPS 点位、bbox、异常跳点 |
 | `data/trips/<slug>/track-dayN.json` | 徒步轨迹 GeoJSON |
@@ -22,6 +22,7 @@
 {
   "title": "潮汕 香港",
   "location": "Chaoshan & Hongkong",
+  "category": "friend",
   "mainCover": "trips/guangdong-hk/097.webp",
   "startDate": "2026-10-02",
   "endDate": "2026-10-06",
