@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { MapPin, Calendar } from 'lucide-react';
 import type { NoteMeta } from '@/lib/notes-index';
 import { formatNoteDate } from '@/lib/notes-index';
+import { sizedImageUrl } from '@/lib/image-url';
 
 interface NoteCardProps {
   note: NoteMeta;
@@ -19,7 +20,7 @@ export function NoteCard({ note, priority = false, index = 0 }: NoteCardProps) {
     >
       <div className="relative w-full h-44 sm:w-72 md:w-80 sm:h-auto shrink-0 overflow-hidden bg-black/40">
         <Image
-          src={note.cover}
+          src={sizedImageUrl(note.cover, 400)}
           alt={note.title}
           fill
           priority={priority}

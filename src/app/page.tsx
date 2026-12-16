@@ -82,7 +82,8 @@ function WorldTracker() {
           obs.disconnect();
         }
       },
-      { threshold: 0.05 }
+      // 提前 600px 开始加载地图（chunk + GeoJSON），让数据在滚动到位前就绪
+      { threshold: 0.05, rootMargin: '600px 0px' }
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -91,7 +92,7 @@ function WorldTracker() {
   // 获取已访问的国家（从 gallery_photos 获取，type='world' 的记录）
   const fetchVisitedRegions = async () => {
     try {
-      const result = await cachedFetch<{ photos: any[] }>('/api/gallery/photos');
+      const result = await cachedFetch<{ photos: any[] }>('/api/gallery/photos?compact=1');
       if (result.photos) {
         // 只获取世界地图类型的 region_id
         const visitedIds = new Set<number>(
@@ -185,7 +186,8 @@ function VisitTracker() {
           obs.disconnect();
         }
       },
-      { threshold: 0.05 }
+      // 提前 600px 开始加载地图（chunk + GeoJSON），让数据在滚动到位前就绪
+      { threshold: 0.05, rootMargin: '600px 0px' }
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -194,7 +196,7 @@ function VisitTracker() {
   // 获取已访问的地区（从 gallery_photos 获取）
   const fetchVisitedRegions = async () => {
     try {
-      const result = await cachedFetch<{ photos: any[] }>('/api/gallery/photos');
+      const result = await cachedFetch<{ photos: any[] }>('/api/gallery/photos?compact=1');
       if (result.photos) {
         const visitedIds = new Set<number>(
           result.photos.map((photo: { region_id: number }) => photo.region_id)

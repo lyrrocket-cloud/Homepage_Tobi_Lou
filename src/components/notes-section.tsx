@@ -10,6 +10,8 @@ import {
   type TripSettings,
 } from '@/lib/trip-settings';
 import { tripEntries } from '@/lib/trips-generated';
+import { cachedFetch } from '@/lib/request-cache';
+import { sizedImageUrl } from '@/lib/image-url';
 
 interface CarouselEntry {
   date: string;
@@ -28,8 +30,10 @@ export function NotesSection() {
     let cancelled = false;
     Promise.all(
       tripList.map(entry =>
-        fetch(`/api/trips/${entry.slug}/settings`)
-          .then(res => res.json())
+        // 与地图打卡共用同一次请求（并发去重 + 30s 缓存）
+        cachedFetch<{ success?: boolean; settings?: TripSettings }>(
+          `/api/trips/${entry.slug}/settings`,
+        )
           .then(
             (result: { success?: boolean; settings?: TripSettings }) =>
               [entry.slug, result.success && result.settings ? result.settings : {}] as const,
@@ -91,7 +95,8 @@ export function NotesSection() {
       <PhotoCarousel
         photos={photos}
         hrefBuilder={(photo) => photo.url}
-        imageSrcBuilder={(photo) => photo.image_url}
+        // 轮播展示宽度约 900px：走图片代理的 900px 稿，避免直接下发原图（单张可达 1MB）
+        imageSrcBuilder={(photo) => sizedImageUrl(photo.image_url, 900)}
       />
     </div>
   );

@@ -9,7 +9,8 @@ import { MapLoading } from '@/components/map-loading';
 import { englishToChinese, countryNameToId } from '@/lib/region-mapping';
 
 // 本地地图数据路径
-const WORLD_MAP_URL = '/data/world-110m.json';
+// ?v= 用于配合长效缓存：数据更新时提升版本号即可让浏览器重新下载
+const WORLD_MAP_URL = '/data/world-110m.json?v=2';
 
 interface WorldMapProps {
   onRegionClick: (regionId: number, regionName: string) => void;

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, MapPin, Calendar, ExternalLink } from 'lucide-react';
 import { notes, getNoteMeta, getNoteBody, getImageSizes, formatNoteDate } from '@/lib/notes';
 import { NoteContent } from '@/components/note-content';
+import { sizedImageUrl } from '@/lib/image-url';
 
 export const dynamicParams = false;
 
@@ -61,7 +62,7 @@ export default async function NoteDetailPage({
         <div className="mt-6 animate-section-in" style={{ animationDelay: '300ms' }}>
           <div className="relative w-full overflow-hidden bg-black/40 border border-[#CEA472]/20">
             <Image
-              src={note.cover}
+              src={sizedImageUrl(note.cover, 900)}
               alt={note.title}
               width={note.coverWidth}
               height={note.coverHeight}

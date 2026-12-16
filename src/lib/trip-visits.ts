@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { tripEntries } from '@/lib/trips-generated';
 import { tripImageUrl, type TripSettings } from '@/lib/trip-settings';
+import { cachedFetch } from '@/lib/request-cache';
 import {
   resolveRegionIds,
   splitPlaceTokens,
@@ -63,8 +64,10 @@ function loadTripSettings(): Promise<Record<string, TripSettings>> {
   if (!settingsPromise) {
     settingsPromise = Promise.all(
       tripEntries.map(entry =>
-        fetch(`/api/trips/${entry.slug}/settings`)
-          .then(res => res.json())
+        // 与首页旅行集轮播共用同一次请求（并发去重 + 30s 缓存），避免各拉一遍
+        cachedFetch<{ success?: boolean; settings?: TripSettings }>(
+          `/api/trips/${entry.slug}/settings`,
+        )
           .then(
             (result: { success?: boolean; settings?: TripSettings }) =>
               [entry.slug, result.success && result.settings ? result.settings : {}] as const,

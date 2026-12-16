@@ -10,5 +10,7 @@ const SIZED_PREFIX = '/api/image/';
 export function sizedImageUrl(src: string | undefined | null, width: number): string {
   if (!src) return '';
   if (!src.startsWith(SIZED_PREFIX)) return src;
+  // gif 走 sharp 转 webp 会丢帧，动图保持原图以避免动画消失
+  if (/\.gif(\?|$)/i.test(src)) return src;
   return `${src}${src.includes('?') ? '&' : '?'}w=${width}`;
 }

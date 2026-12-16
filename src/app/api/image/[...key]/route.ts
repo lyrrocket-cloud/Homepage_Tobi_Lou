@@ -82,7 +82,9 @@ export async function GET(
         const proxyBase = process.env.IMAGE_PROXY_BASE;
         if (proxyBase && process.env.NODE_ENV !== 'production') {
           try {
-            const proxyUrl = `${proxyBase.replace(/\/$/, '')}/api/image/${encodeURIComponent(decodedKey)}`;
+            // 透传尺寸参数：否则 dev 环境拿到的永远是原图（本地缺失的 notes/ 图全部如此）
+            const widthQuery = width ? `?w=${width}` : '';
+            const proxyUrl = `${proxyBase.replace(/\/$/, '')}/api/image/${encodeURIComponent(decodedKey)}${widthQuery}`;
             const response = await fetch(proxyUrl, { signal: controller.signal });
             if (response.ok) {
               const buffer = await response.arrayBuffer();

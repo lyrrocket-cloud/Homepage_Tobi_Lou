@@ -15,7 +15,8 @@ interface ChinaMapProps {
 }
 
 // 地图数据源（本地化）
-const CHINA_MAP_URL = '/data/china.geo.json';
+// ?v= 用于配合长效缓存：数据更新时提升版本号即可让浏览器重新下载
+const CHINA_MAP_URL = '/data/china.geo.json?v=2';
 
 export function ChinaMap({ onRegionClick, selectedRegion, visitedRegions = new Set(), className = '' }: ChinaMapProps) {
   const [mapData, setMapData] = useState<any>(null);

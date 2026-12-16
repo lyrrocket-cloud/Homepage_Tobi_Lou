@@ -5,6 +5,7 @@ import { MapPin, Calendar } from 'lucide-react';
 import { notes } from '@/lib/notes';
 import { NoteCard } from '@/components/note-card';
 import { applyTripSettings, tripImageUrl } from '@/lib/trip-settings';
+import { sizedImageUrl } from '@/lib/image-url';
 import { readTripSettings } from '@/lib/trip-settings-server';
 import { tripEntries } from '@/lib/trips-generated';
 
@@ -40,7 +41,7 @@ export default async function NotesPage() {
             >
               <div className="relative w-full h-44 sm:w-72 md:w-80 sm:h-auto shrink-0 overflow-hidden bg-black/40">
                 <Image
-                  src={tripImageUrl(trip.cover)}
+                  src={sizedImageUrl(tripImageUrl(trip.cover), 400)}
                   alt={trip.title}
                   fill
                   sizes="(max-width: 640px) 100vw, 320px"

@@ -5,6 +5,7 @@ import { MapPin, Calendar } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { sizedImageUrl } from '@/lib/image-url';
+import { cachedFetch } from '@/lib/request-cache';
 import type { TripVisit } from '@/lib/trip-visits';
 import { isChinaRegionId, isWorldRegionId, regionDisplayName } from '@/lib/region-mapping';
 
@@ -58,11 +59,12 @@ export function VisitList({
   const [loading, setLoading] = useState(true);
 
   // 获取访问记录（从 gallery_photos 表）
+  // 与地图高亮、其他列表共用同一次请求（cachedFetch 做并发去重 + 30s 缓存），
+  // 避免首页两个列表各自再拉一遍完整相册数据
   const fetchVisits = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/gallery/photos');
-      const result = await response.json();
+      const result = await cachedFetch<{ photos: PhotoVisit[] }>('/api/gallery/photos?compact=1');
 
       if (result.photos) {
         // 只取当前地图类型的照片，且排除年度相册

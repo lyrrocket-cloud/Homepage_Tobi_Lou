@@ -62,6 +62,9 @@ const nextConfig = {
       { source: '/api/bilibili-stream', headers: [
         { key: 'Cache-Control', value: 'public, max-age=3600' },
       ] },
+      { source: '/data/:path*', headers: [
+        { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+      ] },
       { source: '/tiles/:path*', headers: [
         { key: 'Cache-Control', value: 'public, max-age=604800, immutable' },
       ] },

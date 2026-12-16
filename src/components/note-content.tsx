@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { sizedImageUrl } from '@/lib/image-url';
 
 interface ImageSize {
   w: number;
@@ -80,7 +81,7 @@ export function NoteContent({ markdown, imageSizes }: NoteContentProps) {
           return (
             <figure key={index} className="my-8">
               <Image
-                src={block.src}
+                src={sizedImageUrl(block.src, 900)}
                 alt={block.alt || '游记配图'}
                 width={size.w}
                 height={size.h}

@@ -103,6 +103,17 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
       },
       {
+        // 地图数据（GeoJSON/TopoJSON）：内容稳定，配合代码里的 ?v= 版本号做长缓存，
+        // 重复访问不再产生请求；数据更新时同步提升组件里的 v 值即可失效
+        source: '/data/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
         // 本地地图瓦片：长缓存 + immutable（文件名 z/x/y 稳定，更新瓦片需换路径或让缓存自然过期）
         source: '/tiles/:path*',
         headers: [

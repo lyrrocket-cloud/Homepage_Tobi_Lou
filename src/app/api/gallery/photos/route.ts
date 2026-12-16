@@ -5,6 +5,23 @@ import { checkAdminPassword } from '@/lib/auth';
 
 const storage = getStorage();
 
+/**
+ * 首页地图/打卡列表只需要少量字段（约 40KB），而完整记录带 image_key、
+ * created_at 等冗余字段（约 78KB）。命中 ?compact=1 时按精简结构返回，
+ * 减少经 frp 隧道传到浏览器的字节数。管理后台等仍拿完整结构。
+ */
+function toCompactPhoto(photo: GalleryPhoto) {
+  return {
+    id: photo.id,
+    title: photo.title,
+    region_id: photo.region_id,
+    date: photo.date,
+    is_yearly: photo.is_yearly,
+    image_url: photo.image_url,
+    region: photo.region,
+  };
+}
+
 interface CacheEntry {
   photos: GalleryPhoto[];
   timestamp: number;
@@ -39,8 +56,8 @@ const FALLBACK_PHOTOS: GalleryPhoto[] = [
     region_id: 124,
     date: '2026-01',
     year: 2026,
-    image_key: 'assets/yunnan-025.jpg',
-    image_url: '/assets/yunnan-025.jpg',
+    image_key: 'photos/yunnan-025.webp',
+    image_url: '/api/image/photos%2Fyunnan-025.webp',
     url: 'https://lyrrocket.quickconnect.cn/mo/sharing/TVaRw7iRq',
     category: '国内旅行',
     created_at: new Date().toISOString(),
@@ -52,8 +69,8 @@ const FALLBACK_PHOTOS: GalleryPhoto[] = [
     region_id: 800,
     date: '2025-12',
     year: 2025,
-    image_key: 'assets/germany-031.jpg',
-    image_url: '/assets/germany-031.jpg',
+    image_key: 'photos/germany-031.webp',
+    image_url: '/api/image/photos%2Fgermany-031.webp',
     url: 'https://lyrrocket.quickconnect.cn/mo/sharing/a9FuKhqcd',
     category: '国际旅行',
     created_at: new Date().toISOString(),
@@ -65,8 +82,8 @@ const FALLBACK_PHOTOS: GalleryPhoto[] = [
     region_id: 803,
     date: '2025-10',
     year: 2025,
-    image_key: 'assets/europe-053.jpg',
-    image_url: '/assets/europe-053.jpg',
+    image_key: 'photos/europe-053.webp',
+    image_url: '/api/image/photos%2Feurope-053.webp',
     url: 'https://lyrrocket.quickconnect.cn/mo/sharing/t2SsMNSu8',
     category: '国际旅行',
     created_at: new Date().toISOString(),
@@ -78,8 +95,8 @@ const FALLBACK_PHOTOS: GalleryPhoto[] = [
     region_id: 113,
     date: '2025-09',
     year: 2025,
-    image_key: 'assets/jiangxi-032.jpg',
-    image_url: '/assets/jiangxi-032.jpg',
+    image_key: 'photos/jiangxi-032.webp',
+    image_url: '/api/image/photos%2Fjiangxi-032.webp',
     url: 'https://lyrrocket.quickconnect.cn/mo/sharing/36y3K2gm1',
     category: '国内旅行',
     created_at: new Date().toISOString(),
@@ -91,8 +108,8 @@ const FALLBACK_PHOTOS: GalleryPhoto[] = [
     region_id: 110,
     date: '2025-07',
     year: 2025,
-    image_key: 'assets/zhejiang-003.jpg',
-    image_url: '/assets/zhejiang-003.jpg',
+    image_key: 'photos/zhejiang-003.webp',
+    image_url: '/api/image/photos%2Fzhejiang-003.webp',
     url: 'https://lyrrocket.quickconnect.cn/mo/sharing/ghF4s7F9D',
     category: '国内旅行',
     created_at: new Date().toISOString(),
@@ -104,8 +121,8 @@ const FALLBACK_PHOTOS: GalleryPhoto[] = [
     region_id: 123,
     date: '2025-05',
     year: 2025,
-    image_key: 'assets/guizhou-036.jpg',
-    image_url: '/assets/guizhou-036.jpg',
+    image_key: 'photos/guizhou-036.webp',
+    image_url: '/api/image/photos%2Fguizhou-036.webp',
     url: 'https://lyrrocket.quickconnect.cn/mo/sharing/1ylcTSRaI',
     category: '国内旅行',
     created_at: new Date().toISOString(),
@@ -114,9 +131,17 @@ const FALLBACK_PHOTOS: GalleryPhoto[] = [
 ];
 
 // ===== 只读 GET（公开，无鉴权） =====
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const compact = request.nextUrl.searchParams.get('compact') === '1';
+  const reply = (payload: Record<string, unknown>) =>
+    NextResponse.json(
+      compact
+        ? { ...payload, photos: (payload.photos as GalleryPhoto[]).map(toCompactPhoto) }
+        : payload,
+    );
+
   if (cache && Date.now() - cache.timestamp < CACHE_TTL_MS) {
-    return NextResponse.json({ photos: cache.photos, cached: true });
+    return reply({ photos: cache.photos, cached: true });
   }
 
   try {
@@ -128,7 +153,7 @@ export async function GET() {
 
     if (error || !data || data.length === 0) {
       console.warn('[Gallery API] Supabase unavailable or empty, using fallback');
-      return NextResponse.json({ photos: FALLBACK_PHOTOS, fallback: true });
+      return reply({ photos: FALLBACK_PHOTOS, fallback: true });
     }
 
     const photosWithUrls = await Promise.all(
@@ -146,10 +171,10 @@ export async function GET() {
     );
 
     cache = { photos: photosWithUrls, timestamp: Date.now() };
-    return NextResponse.json({ photos: photosWithUrls });
+    return reply({ photos: photosWithUrls });
   } catch (error) {
     console.warn('[Gallery API] Error:', (error as Error).message);
-    return NextResponse.json({ photos: FALLBACK_PHOTOS, fallback: true });
+    return reply({ photos: FALLBACK_PHOTOS, fallback: true });
   }
 }
 
