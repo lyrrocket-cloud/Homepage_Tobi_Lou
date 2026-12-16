@@ -3,10 +3,11 @@
 import { Fragment, useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { ArrowLeft, Check, Loader2, Settings, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Check, Loader2, Settings, Volume2, VolumeX, X } from 'lucide-react';
 import type { TripData } from '@/lib/trips';
 import { applyTripSettings, tripImageUrl, type TripHikingMetric, type TripHikingNote, type TripSettings } from '@/lib/trip-settings';
 import type { TripGpsData, TripTrackData } from '@/lib/trip-gps';
+import { isActivityHiddenPhoto } from '@/lib/trip-gps';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -173,6 +174,11 @@ function buildTrip(trip: TripData, settings: TripSettings): TripData {
       photos: day.photos?.map(tripImageUrl),
     })),
   };
+}
+
+// 存储 key → 展示用文件名
+function photoName(key: string): string {
+  return key.split('/').pop() ?? key;
 }
 
 export function TripPageClient({ trip, initialSettings, initialTab = 'photos', gps, track }: TripPageClientProps) {
@@ -657,6 +663,21 @@ function TripSettingsDialog({
     () => Array.from(new Set(trip.days.flatMap(day => day.photos || []))),
     [trip.days],
   );
+  // 活动说明条目（活动集「运动」列表的数据源）
+  const notes = draft.hikingNotes ?? [];
+
+  // 设置某条活动的关联照片；undefined 表示不关联（回退到按 Day 照片描点）
+  const setNotePhoto = (index: number, photo: string | undefined) => {
+    setDraft(prev => {
+      if (!prev.hikingNotes) return prev;
+      return {
+        ...prev,
+        hikingNotes: prev.hikingNotes.map((note, i) =>
+          i === index ? { ...note, photo } : note,
+        ),
+      };
+    });
+  };
 
   // 每次打开时以当前已保存设置作为草稿；取消即丢弃
   useEffect(() => {
@@ -870,6 +891,93 @@ function TripSettingsDialog({
               );
             })}
           </section>
+
+          {/* 活动关联照片：指定后活动集地图的描点改用该照片的 GPS */}
+          {notes.length > 0 && (
+            <section className="space-y-5">
+              <div>
+                <h4 className="text-sm font-medium text-[#CEA472]">活动关联照片</h4>
+                <p className="mt-1 text-xs text-white/40">
+                  为某条活动指定照片后，活动集地图上该活动的描点改用这张照片的 GPS 坐标；不关联时沿用该 Day 照片的 GPS。
+                </p>
+              </div>
+              {notes.map((note, noteIndex) => {
+                const dayPhotos = trip.days.find(item => item.index === note.day)?.photos ?? [];
+                const linkedName = note.photo ? photoName(note.photo) : '';
+                return (
+                  <div key={`${note.day}-${note.title}`}>
+                    <div className="mb-2 flex items-baseline justify-between gap-3">
+                      <div className="min-w-0 truncate text-sm text-white/90">
+                        <span className="text-[#CEA472]/80">
+                          Day {String(note.day).padStart(2, '0')}
+                        </span>
+                        <span className="ml-2 text-white/45">{note.kicker}</span>
+                        <span className="ml-2">{note.title}</span>
+                      </div>
+                      <span className="shrink-0 text-xs text-[#CEA472]/80">
+                        {linkedName || '按 Day 照片'}
+                      </span>
+                    </div>
+                    <div className="flex gap-2 overflow-x-auto pb-2">
+                      <button
+                        type="button"
+                        onClick={() => setNotePhoto(noteIndex, undefined)}
+                        aria-pressed={!note.photo}
+                        className={`flex h-16 w-20 shrink-0 flex-col items-center justify-center gap-1 border text-[10px] transition-colors ${
+                          note.photo
+                            ? 'border-white/10 text-white/50 hover:border-[#CEA472]/40 hover:text-[#CEA472]'
+                            : 'border-[#CEA472] bg-[#CEA472]/10 text-[#CEA472]'
+                        }`}
+                      >
+                        <X className="h-4 w-4" />
+                        不关联
+                      </button>
+                      {dayPhotos.map(photo => {
+                        const active = note.photo === photo;
+                        return (
+                          <button
+                            key={photo}
+                            type="button"
+                            onClick={() => setNotePhoto(noteIndex, photo)}
+                            aria-pressed={active}
+                            aria-label={`关联照片 ${photoName(photo)}`}
+                            className={`w-20 shrink-0 text-left transition-opacity ${
+                              active ? 'opacity-100' : 'opacity-70 hover:opacity-100'
+                            }`}
+                          >
+                            <span
+                              className={`relative block h-16 w-full overflow-hidden ${
+                                active ? 'ring-2 ring-[#CEA472]' : ''
+                              }`}
+                            >
+                              <img
+                                src={`${tripImageUrl(photo)}?w=400`}
+                                alt=""
+                                loading="lazy"
+                                className="h-full w-full object-cover"
+                              />
+                              {active && (
+                                <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#CEA472]">
+                                  <Check className="h-3 w-3 text-[#0a0a0f]" />
+                                </span>
+                              )}
+                            </span>
+                            <span
+                              className={`mt-1 block truncate text-[9px] ${
+                                active ? 'text-[#CEA472]' : 'text-white/45'
+                              }`}
+                            >
+                              {photoName(photo)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </section>
+          )}
         </div>
 
         {error && <p className="text-sm text-red-400">保存失败：{error}</p>}
@@ -1562,30 +1670,12 @@ function TripActivitiesView({
   bottomInset?: number | null;
 }) {
   const points = useMemo(() => {
-    // 活动页按天移除指定描点；照片页数据不动；按行程 slug 隔离，避免跨行程误删
-    // 202610CSHK Day3: 063/064/065；Day5: 098（市区远点），移除后取景可聚焦徒步轨迹
-    const dropByTrip: Record<string, Record<number, Set<string>>> = {
-      '202610CSHK': {
-        3: new Set(['063.webp', '064.webp', '065.webp']),
-        5: new Set(['098.webp']),
-      },
-      // 001/007/014 为机上航拍/机舱照，GPS 在海上或上海；仅从活动页移除，照片页保留
-      '202606JEJU': {
-        1: new Set(['001.webp', '007.webp', '014.webp']),
-      },
-      // 049 为返程航班落地前航拍，GPS 在上海；仅从活动页移除，照片页保留
-      '202605WN': {
-        5: new Set(['049.webp']),
-      },
-    };
-    const dropByDay = dropByTrip[slug] ?? {};
-    return (gps?.days ?? []).flatMap(day => {
-      const dropped = dropByDay[day.index];
-      const dayPoints = dropped
-        ? day.points.filter(point => !dropped.has(point.photo.split('/').pop() ?? ''))
-        : day.points;
-      return dayPoints.map(point => ({ ...point, day: day.index }));
-    });
+    // 活动页按天移除指定描点；照片页数据不动；规则见 trip-gps 的 TRIP_ACTIVITY_HIDDEN_PHOTOS
+    return (gps?.days ?? []).flatMap(day =>
+      day.points
+        .filter(point => !isActivityHiddenPhoto(slug, day.index, point.photo))
+        .map(point => ({ ...point, day: day.index })),
+    );
   }, [gps, slug]);
 
   // 统计项按配置渲染：未配置里程/爬升时不出现统计行，也不留空行

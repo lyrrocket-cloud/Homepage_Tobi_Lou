@@ -58,6 +58,7 @@ export async function POST(
     // 让首页、旅行集和行程页的服务端内容同步刷新
     revalidatePath('/');
     revalidatePath('/notes');
+    revalidatePath('/activities');
     revalidatePath(`/trips/${slug}`);
     return NextResponse.json(
       { success: true, settings },

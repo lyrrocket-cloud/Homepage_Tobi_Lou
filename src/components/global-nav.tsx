@@ -102,6 +102,7 @@ export function GlobalNav() {
     { href: '/', label: '首页', external: false },
     { href: '/notes', label: '旅行集', external: false },
     { href: '/photos', label: '影像集', external: false },
+    { href: '/activities', label: '活动集', external: false },
   ];
 
   return (
@@ -109,10 +110,10 @@ export function GlobalNav() {
       <div className="max-w-7xl mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
           {/* 左侧占位 */}
-          <div className="w-10"></div>
+          <div className="w-0 md:w-10"></div>
 
           {/* 中间导航链接 */}
-          <div className="flex items-center gap-5 md:gap-8">
+          <div className="flex items-center gap-4 md:gap-8">
             {links.map((link) => {
               // 旅行集包含 /notes 以及所有 /trips/* 行程页（如 /trips/202610CSHK）
               const isActive =
@@ -232,7 +233,7 @@ export function GlobalNav() {
           </div>
 
           {/* 右侧占位（与左侧等宽，保持导航居中） */}
-          <div className="w-10" aria-hidden="true"></div>
+          <div className="w-0 md:w-10" aria-hidden="true"></div>
 
         </div>
       </div>

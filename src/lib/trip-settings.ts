@@ -16,6 +16,8 @@ export interface TripHikingNote {
   title: string;
   // 未配置（如骑行/冲浪无里程数据）时整行统计不渲染
   stats?: TripHikingNoteStats;
+  // 关联照片 key：活动集地图改用该照片的 GPS 描点；缺失或照片不存在时回退到按 Day 照片派生
+  photo?: string;
 }
 
 // Trip 页可覆盖的设置（持久化到 data/trips/<slug>/settings.json）
@@ -71,6 +73,8 @@ function cleanHikingNotes(value: unknown): TripHikingNote[] | undefined {
         : null;
     const distance = rawStats ? cleanMetric(rawStats.distance) : undefined;
     const ascent = rawStats ? cleanMetric(rawStats.ascent) : undefined;
+    // 关联照片容错：非法 key 直接丢弃，不影响该条活动的其他字段
+    const photo = cleanKey(raw.photo);
     if (!title) continue;
     const stats: TripHikingNoteStats = {};
     if (distance) stats.distance = distance;
@@ -80,6 +84,7 @@ function cleanHikingNotes(value: unknown): TripHikingNote[] | undefined {
       kicker: kicker || '徒步',
       title,
       ...(distance || ascent ? { stats } : {}),
+      ...(photo ? { photo } : {}),
     });
     seenDays.add(day);
   }

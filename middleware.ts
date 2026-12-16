@@ -43,6 +43,7 @@ export const config = {
     '/api/:path*',
     '/photos/:path*',
     '/notes/:path*',
+    '/activities/:path*',
     '/trips/:path*',
     // 首页不需要中间件，但 matcher 也没法写成"除了 _next/static 之外全部"，
     // 所以上面几条足够覆盖需要防护的动态路由。
