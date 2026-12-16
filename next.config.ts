@@ -1,6 +1,11 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // dev 产物与生产构建隔离：两者共用 .next 时，并发 build 会覆盖 dev 的 chunk/manifest，
+  // 浏览器持有旧 chunk id 后报 "Cannot read properties of undefined (reading 'call')"
+  // 生产构建与 next start 仍使用默认 .next（Dockerfile 未改动）
+  distDir: process.env.NODE_ENV === 'development' ? '.next-dev' : '.next',
+
   // 输出模式：standalone 生成自包含的部署产物（仅影响生产构建）
   output: 'standalone',
 

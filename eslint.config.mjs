@@ -11,6 +11,7 @@ const config = [
     ignores: [
       'node_modules/**',
       '.next/**',
+      '.next-dev/**',
       'out/**',
       '.trae/**',
       'data/**',
