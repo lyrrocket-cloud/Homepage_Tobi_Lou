@@ -1,11 +1,11 @@
 {
   "type": "FeatureCollection",
-  "name": "偶来小路7段",
+  "name": "偶来小路七段",
   "features": [
     {
       "type": "Feature",
       "properties": {
-        "name": "偶来小路7段",
+        "name": "偶来小路七段",
         "day": 4
       },
       "geometry": {

@@ -135,8 +135,8 @@ const TRIP_VIDEOS: Record<string, TripVideo[]> = {
   '202606JEJU': [
     {
       bvid: 'BV15eJt6pE8K',
-      title: '济州岛偶来小路7段｜用脚步收藏一片海',
-      short: '偶来小路 7 段',
+      title: '济州岛偶来小路七段｜用脚步收藏一片海',
+      short: '偶来小路七段',
       cover:
         'https://i2.hdslb.com/bfs/archive/20f57ea061a3bcd224f1a323a003dd3b40883a10.jpg@480w_270h_1c.webp',
     },
