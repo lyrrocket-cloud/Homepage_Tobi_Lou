@@ -97,6 +97,9 @@ export function ActivitiesMapPanel({
           // 移动端底部是抽屉浮层，桌面端底部留少量余量；左右由面板按宽度决定
           bottomInsetRatio={wide ? 0.08 : 0.5}
           rightInset={wide ? panelWidth : 0}
+          // 单条活动取景：四周再留 64px、最大 zoom 收到 13.5，避免轨迹贴满全屏
+          fitPadding={80}
+          maxFitZoom={13}
         />
       </div>
 

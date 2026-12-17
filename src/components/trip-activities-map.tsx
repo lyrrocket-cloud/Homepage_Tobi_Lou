@@ -43,6 +43,9 @@ interface TripActivitiesMapProps {
   fitAllWhenIdle?: boolean;
   // 非当前天的轨迹以暗金常显（活动集总览），当前天轨迹仍为亮金
   showAllTracks?: boolean;
+  // 单条取景时四周额外留白（px）与最大缩放级别；不传则维持原有紧贴取景
+  fitPadding?: number;
+  maxFitZoom?: number;
 }
 
 // GeoJSON（[lng, lat]）转 Leaflet 的 [lat, lng]，按 feature.properties.day 分组
@@ -158,6 +161,8 @@ export function TripActivitiesMap({
   topInset,
   fitAllWhenIdle,
   showAllTracks,
+  fitPadding = 0,
+  maxFitZoom = 15,
 }: TripActivitiesMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -180,6 +185,9 @@ export function TripActivitiesMap({
   const bottomInsetRatioRef = useRef<number | null>(bottomInsetRatio ?? null);
   const rightInsetRef = useRef<number>(rightInset ?? 0);
   const topInsetRef = useRef<number | null>(topInset ?? null);
+  // 单条活动取景：额外留白与最大缩放（活动集用它放大取景范围）
+  const fitPaddingRef = useRef<number>(fitPadding ?? 0);
+  const maxFitZoomRef = useRef<number>(maxFitZoom ?? 15);
   const fitAllRef = useRef(fitAllWhenIdle ?? false);
   const didFitRef = useRef(false);
   const isCompactRef = useRef(false);
@@ -238,6 +246,12 @@ export function TripActivitiesMap({
     fitAllRef.current = fitAllWhenIdle ?? false;
     if (mapReady) refitRef.current();
   }, [fitAllWhenIdle, mapReady]);
+
+  useEffect(() => {
+    fitPaddingRef.current = fitPadding;
+    maxFitZoomRef.current = maxFitZoom;
+    if (mapReady) refitRef.current();
+  }, [fitPadding, maxFitZoom, mapReady]);
 
   // 初始化地图：先读本地瓦片清单；清单不可用时全部走远端
   useEffect(() => {
@@ -384,7 +398,7 @@ export function TripActivitiesMap({
 
       const size = map.getSize();
       const isCompact = isCompactRef.current;
-      const padX = isCompact ? 24 : 64;
+      const padX = (isCompact ? 24 : 64) + fitPaddingRef.current;
       const explicitTop = topInsetRef.current;
       // 配置了徒步说明的当天，左上角文字需要预留到文字底部以下；其他天不占这块
       const hasNote = explicitTop == null && hikingNoteDayRef.current === day;
@@ -427,8 +441,8 @@ export function TripActivitiesMap({
 
       if (fitPoints.length === 1 || (maxLng - minLng < 0.002 && maxLat - minLat < 0.002)) {
         const center: [number, number] = [(minLat + maxLat) / 2, (minLng + maxLng) / 2];
-        if (animate) map.flyTo(center, 15, { duration: 0.8, easeLinearity: 0.25 });
-        else map.setView(center, 15, { animate: false });
+        if (animate) map.flyTo(center, maxFitZoomRef.current, { duration: 0.8, easeLinearity: 0.25 });
+        else map.setView(center, maxFitZoomRef.current, { animate: false });
         return;
       }
 
@@ -438,7 +452,7 @@ export function TripActivitiesMap({
         map.fitBounds(bounds, {
           paddingTopLeft: [padX, topInset],
           paddingBottomRight: [padRight, bottomInset],
-          maxZoom: 15,
+          maxZoom: maxFitZoomRef.current,
           animate: false,
         });
         return;
@@ -450,7 +464,7 @@ export function TripActivitiesMap({
         false,
         L.point(padX + padRight, topInset + bottomInset),
       );
-      const targetZoom = Math.min(15, Math.round(fitZoom * 4) / 4);
+      const targetZoom = Math.min(maxFitZoomRef.current, Math.round(fitZoom * 4) / 4);
       const offsetY = (topInset - bottomInset) / 2;
       // 右侧有浮层面板时把取景内容向左推，避免轨迹被面板压住
       const offsetX = (padX - padRight) / 2;
@@ -571,11 +585,25 @@ export function TripActivitiesMap({
     const layers: L.Polyline[] = [];
     for (const segments of trackSegmentsByDayRef.current.values()) {
       for (const segment of segments) {
+        // 底线：更宽、更低透明度，制造与点位同量级的发光感
+        const glow = L.polyline(segment, {
+          pane: 'tripTrackDimPane',
+          color: '#E8C87A',
+          weight: 10,
+          opacity: 0.16,
+          lineCap: 'round',
+          lineJoin: 'round',
+          interactive: false,
+          className: 'trip-track-glow',
+        });
+        glow.addTo(map);
+        layers.push(glow);
+
         const line = L.polyline(segment, {
           pane: 'tripTrackDimPane',
-          color: '#C9A65C',
-          weight: 3,
-          opacity: 0.58,
+          color: '#DDBC72',
+          weight: 3.5,
+          opacity: 0.72,
           lineCap: 'round',
           lineJoin: 'round',
           interactive: false,
@@ -625,7 +653,8 @@ export function TripActivitiesMap({
         .trip-marker-gold.trip-marker-compact { filter: drop-shadow(0 0 2px rgba(232,200,122,0.5)) drop-shadow(0 0 5px rgba(232,200,122,0.25)); }
         .trip-marker-gold-active.trip-marker-compact { filter: drop-shadow(0 0 3px rgba(255,238,180,0.7)) drop-shadow(0 0 8px rgba(232,200,122,0.4)); }
         .trip-track-gold { filter: drop-shadow(0 0 4px rgba(255,238,180,0.85)) drop-shadow(0 0 12px rgba(232,200,122,0.6)); }
-        .trip-track-gold-dim { filter: drop-shadow(0 0 2px rgba(232,200,122,0.45)) drop-shadow(0 0 6px rgba(232,200,122,0.2)); }
+        .trip-track-gold-dim { filter: drop-shadow(0 0 3px rgba(232,200,122,0.55)) drop-shadow(0 0 9px rgba(232,200,122,0.28)); }
+        .trip-track-glow { filter: drop-shadow(0 0 6px rgba(232,200,122,0.35)); }
       `}</style>
       <div ref={containerRef} className="trip-activities-map absolute inset-0 z-0" style={{ isolation: 'isolate' }} />
 
