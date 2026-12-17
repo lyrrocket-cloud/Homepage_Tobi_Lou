@@ -1,13 +1,18 @@
 import type { Metadata } from 'next';
 import {
   ActivitiesPageClient,
+  type ActivityCheckinPayload,
   type ActivityItemPayload,
   type ActivityTripPayload,
 } from '@/components/activities-page-client';
 import { applyTripSettings } from '@/lib/trip-settings';
 import { readTripSettings } from '@/lib/trip-settings-server';
 import { readTripGps } from '@/lib/trip-gps-server';
-import { isActivityHiddenPhoto, findPhotoGpsPoint } from '@/lib/trip-gps';
+import {
+  isActivityHiddenPhoto,
+  findPhotoGpsPoint,
+  findPhotoGpsPointByKey,
+} from '@/lib/trip-gps';
 import { tripEntries } from '@/lib/trips-generated';
 
 export const metadata: Metadata = {
@@ -19,7 +24,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function ActivitiesPage() {
-  // 数据全部从旅行集派生：新增行程 / 活动说明卡 / 轨迹文件后自动出现
+  // 数据全部从旅行集派生：新增行程 / 活动说明卡 / 自定义打卡 / 轨迹文件后自动出现
   const derived = await Promise.all(
     tripEntries.map(async (entry, index) => {
       const [settings, gps] = await Promise.all([
@@ -32,6 +37,7 @@ export default async function ActivitiesPage() {
 
   const trips: ActivityTripPayload[] = [];
   const activities: ActivityItemPayload[] = [];
+  const checkins: ActivityCheckinPayload[] = [];
 
   for (const { entry, index, settings, gps } of derived) {
     const trip = applyTripSettings(entry.trip, settings);
@@ -55,8 +61,7 @@ export default async function ActivitiesPage() {
       points,
     });
 
-    if (!settings.hikingNotes?.length) continue;
-    for (const note of settings.hikingNotes) {
+    for (const note of settings.hikingNotes ?? []) {
       const day = trip.days.find(item => item.index === note.day);
       // 关联了照片且能取到 GPS 时，活动描点改用该照片的坐标；否则沿用按 Day 照片派生的逻辑
       const linked = findPhotoGpsPoint(gps, note.day, note.photo);
@@ -78,7 +83,36 @@ export default async function ActivitiesPage() {
         href: `/trips/${entry.slug}?view=activities`,
       });
     }
+
+    // 打卡：用户自定义条目，坐标来自关联照片的 GPS（未关联/无 GPS 时该条在地图上无点位）
+    for (const [checkinIndex, checkin] of (settings.checkins ?? []).entries()) {
+      const day = checkin.day
+        ? trip.days.find(item => item.index === checkin.day)
+        : undefined;
+      const linked = findPhotoGpsPointByKey(gps, checkin.photo);
+      const tripFirstDate = (trip.days[0]?.date ?? trip.date).slice(0, 10);
+      checkins.push({
+        key: `${entry.slug}-checkin-${checkinIndex}`,
+        category: checkin.category,
+        title: checkin.title,
+        note: checkin.note,
+        tripTitle: trip.title,
+        tripIndex: index,
+        location: trip.destination ?? '',
+        // 日期优先级：显式日期 → 第几天对应日期 → 行程月份
+        date:
+          checkin.date ||
+          (day ? day.date.slice(0, 10) : tripFirstDate.slice(0, 7)),
+        photo: checkin.photo ?? '',
+        gps: linked ? { lat: linked.lat, lng: linked.lng } : undefined,
+        cover: trip.cover ?? '',
+      });
+    }
   }
 
-  return <ActivitiesPageClient trips={trips} activities={activities} />;
+  checkins.sort((a, b) => b.date.localeCompare(a.date));
+
+  return (
+    <ActivitiesPageClient trips={trips} activities={activities} checkins={checkins} />
+  );
 }

@@ -92,3 +92,20 @@ export function findPhotoGpsPoint(
   }
   return undefined;
 }
+
+// 打卡条目关联照片 → GPS：不限 Day，按完整 key 或文件名在所有天里查找（照片即坐标来源）
+export function findPhotoGpsPointByKey(
+  gps: TripGpsData | null | undefined,
+  photo: string | undefined,
+): TripGpsPoint | undefined {
+  const target = photo?.trim();
+  if (!target) return undefined;
+  const name = target.split('/').pop() ?? '';
+  for (const day of gps?.days ?? []) {
+    const point = day.points.find(
+      item => item.photo === target || (name !== '' && item.photo.split('/').pop() === name),
+    );
+    if (point) return point;
+  }
+  return undefined;
+}

@@ -20,6 +20,16 @@ export interface TripHikingNote {
   photo?: string;
 }
 
+// 打卡条目：用户自定义（不依赖 GPS 自动汇总），可指定分类/日期/关联照片
+export interface TripCheckin {
+  category: string; // 世界遗产 / 名山 / 酒店 / 美食 等，允许自定义
+  title: string;
+  date?: string;    // 可选，缺省用 day 对应日期或行程月份
+  day?: number;     // 可选，1-based；缺省时按关联照片所在天推导
+  photo?: string;   // 关联照片 key：活动集地图用该照片的 GPS 作为点位
+  note?: string;    // 可选备注（一行）
+}
+
 // Trip 页可覆盖的设置（持久化到 data/trips/<slug>/settings.json）
 export interface TripSettings {
   mainCover?: string;      // 首页/旅行集卡片封面（存储 key）
@@ -30,6 +40,7 @@ export interface TripSettings {
   endDate?: string;        // 结束日期 YYYY-MM-DD
   covers?: Record<string, string>; // 每日封面，key 为 day.index
   hikingNotes?: TripHikingNote[];  // 按天配置的徒步说明卡片
+  checkins?: TripCheckin[];        // 用户自定义打卡条目（活动集「打卡」区块）
 }
 
 const KEY_RE = /^[A-Za-z0-9][A-Za-z0-9/_.-]{0,300}$/;
@@ -89,6 +100,35 @@ function cleanHikingNotes(value: unknown): TripHikingNote[] | undefined {
     seenDays.add(day);
   }
   return notes.length > 0 ? notes : undefined;
+}
+
+// 打卡条目清洗：标题缺失/非法则丢弃该条；分类缺省为「打卡」，其余字段容错丢弃
+function cleanCheckins(value: unknown): TripCheckin[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const checkins: TripCheckin[] = [];
+  for (const item of value.slice(0, 60)) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+    const raw = item as Record<string, unknown>;
+    const title = typeof raw.title === 'string' ? raw.title.trim().slice(0, 80) : '';
+    if (!title) continue;
+    const category =
+      typeof raw.category === 'string' ? raw.category.trim().slice(0, 16) : '';
+    const note = typeof raw.note === 'string' ? raw.note.trim().slice(0, 40) : '';
+    const date = cleanDate(raw.date);
+    const dayNumber = Number(raw.day);
+    const day =
+      Number.isInteger(dayNumber) && dayNumber >= 1 && dayNumber <= 99 ? dayNumber : undefined;
+    const photo = cleanKey(raw.photo);
+    checkins.push({
+      category: category || '打卡',
+      title,
+      ...(date ? { date } : {}),
+      ...(day ? { day } : {}),
+      ...(photo ? { photo } : {}),
+      ...(note ? { note } : {}),
+    });
+  }
+  return checkins.length > 0 ? checkins : undefined;
 }
 
 const TRIP_CATEGORY_IDS = ['friend', 'family', 'work', 'personal'] as const;
@@ -171,6 +211,9 @@ export function sanitizeTripSettings(input: unknown): TripSettings {
 
   const hikingNotes = cleanHikingNotes(raw.hikingNotes);
   if (hikingNotes) settings.hikingNotes = hikingNotes;
+
+  const checkins = cleanCheckins(raw.checkins);
+  if (checkins) settings.checkins = checkins;
 
   return settings;
 }

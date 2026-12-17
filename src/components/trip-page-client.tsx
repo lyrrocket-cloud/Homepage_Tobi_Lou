@@ -3,9 +3,9 @@
 import { Fragment, useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { ArrowLeft, Check, Loader2, Settings, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowLeft, Check, Loader2, Plus, Settings, Trash2, Volume2, VolumeX, X } from 'lucide-react';
 import type { TripData } from '@/lib/trips';
-import { applyTripSettings, tripImageUrl, type TripHikingMetric, type TripHikingNote, type TripSettings } from '@/lib/trip-settings';
+import { applyTripSettings, tripImageUrl, type TripCheckin, type TripHikingMetric, type TripHikingNote, type TripSettings } from '@/lib/trip-settings';
 import type { TripGpsData, TripTrackData } from '@/lib/trip-gps';
 import { isActivityHiddenPhoto } from '@/lib/trip-gps';
 import { Button } from '@/components/ui/button';
@@ -38,6 +38,10 @@ const MAX_VISIBLE_SLOTS = 5;
 
 // 内容切换：照片 / 视频 / 活动
 type TripTab = 'photos' | 'videos' | 'activities';
+
+// 设置面板活动编辑的常用预设（允许自定义输入）
+const SPORT_TYPES = ['徒步', '骑行', '桨板', '冲浪', '瀑降'];
+const CHECKIN_CATEGORIES = ['世界遗产', '名山', '酒店', '美食'];
 
 const TRIP_TABS: { id: TripTab; label: string }[] = [
   { id: 'photos', label: '照片' },
@@ -663,20 +667,84 @@ function TripSettingsDialog({
     () => Array.from(new Set(trip.days.flatMap(day => day.photos || []))),
     [trip.days],
   );
-  // 活动说明条目（活动集「运动」列表的数据源）
+  // 活动条目：运动（settings.hikingNotes）+ 打卡（settings.checkins），保存后同步到活动集
   const notes = draft.hikingNotes ?? [];
+  const checkins = draft.checkins ?? [];
+  const tripMonth = (draft.startDate || firstDay?.date || '').slice(0, 7);
+  const dayDate = (day?: number) =>
+    day ? trip.days.find(item => item.index === day)?.date ?? '' : '';
 
-  // 设置某条活动的关联照片；undefined 表示不关联（回退到按 Day 照片描点）
-  const setNotePhoto = (index: number, photo: string | undefined) => {
+  const updateNote = (index: number, patch: Partial<TripHikingNote>) => {
+    setDraft(prev => ({
+      ...prev,
+      hikingNotes: (prev.hikingNotes ?? []).map((note, i) =>
+        i === index ? { ...note, ...patch } : note,
+      ),
+    }));
+  };
+
+  // 里程/爬升留空即删除该项统计，活动上不再显示统计行
+  const updateNoteMetric = (index: number, key: 'distance' | 'ascent', value: string) => {
+    setDraft(prev => ({
+      ...prev,
+      hikingNotes: (prev.hikingNotes ?? []).map((note, i) => {
+        if (i !== index) return note;
+        const stats = { ...(note.stats ?? {}) };
+        const text = value.trim();
+        if (text) stats[key] = { value: text, unit: key === 'distance' ? 'Km' : 'm' };
+        else delete stats[key];
+        const next = { ...note };
+        if (stats.distance || stats.ascent) next.stats = stats;
+        else delete next.stats;
+        return next;
+      }),
+    }));
+  };
+
+  const addNote = () => {
     setDraft(prev => {
-      if (!prev.hikingNotes) return prev;
+      const list = prev.hikingNotes ?? [];
+      const used = new Set(list.map(note => note.day));
+      const freeDay = trip.days.map(day => day.index).find(index => !used.has(index));
+      const fallbackDay = trip.days[trip.days.length - 1]?.index ?? 1;
       return {
         ...prev,
-        hikingNotes: prev.hikingNotes.map((note, i) =>
-          i === index ? { ...note, photo } : note,
-        ),
+        hikingNotes: [
+          ...list,
+          { day: freeDay ?? fallbackDay, kicker: '徒步', title: '' },
+        ],
       };
     });
+  };
+
+  const removeNote = (index: number) => {
+    setDraft(prev => ({
+      ...prev,
+      hikingNotes: (prev.hikingNotes ?? []).filter((_, i) => i !== index),
+    }));
+  };
+
+  const updateCheckin = (index: number, patch: Partial<TripCheckin>) => {
+    setDraft(prev => ({
+      ...prev,
+      checkins: (prev.checkins ?? []).map((item, i) =>
+        i === index ? { ...item, ...patch } : item,
+      ),
+    }));
+  };
+
+  const addCheckin = () => {
+    setDraft(prev => ({
+      ...prev,
+      checkins: [...(prev.checkins ?? []), { category: '', title: '' }],
+    }));
+  };
+
+  const removeCheckin = (index: number) => {
+    setDraft(prev => ({
+      ...prev,
+      checkins: (prev.checkins ?? []).filter((_, i) => i !== index),
+    }));
   };
 
   // 每次打开时以当前已保存设置作为草稿；取消即丢弃
@@ -696,11 +764,25 @@ function TripSettingsDialog({
       setError('结束日期不能早于开始日期');
       return;
     }
+    if (notes.some(note => !note.title.trim())) {
+      setError('请填写运动标题，或删除该条运动');
+      return;
+    }
+    if (new Set(notes.map(note => note.day)).size !== notes.length) {
+      setError('同一天只能有一条运动记录，请调整 Day');
+      return;
+    }
+    if (checkins.some(item => !item.title.trim())) {
+      setError('请填写打卡标题，或删除该条打卡');
+      return;
+    }
 
     const payload: TripSettings = {
       ...draft,
       startDate,
       endDate,
+      hikingNotes: notes.length > 0 ? notes : undefined,
+      checkins: checkins.length > 0 ? checkins : undefined,
     };
     if (payload.title) payload.title = payload.title.trim();
     if (payload.location) payload.location = payload.location.trim();
@@ -892,92 +974,275 @@ function TripSettingsDialog({
             })}
           </section>
 
-          {/* 活动关联照片：指定后活动集地图的描点改用该照片的 GPS */}
-          {notes.length > 0 && (
-            <section className="space-y-5">
-              <div>
-                <h4 className="text-sm font-medium text-[#CEA472]">活动关联照片</h4>
-                <p className="mt-1 text-xs text-white/40">
-                  为某条活动指定照片后，活动集地图上该活动的描点改用这张照片的 GPS 坐标；不关联时沿用该 Day 照片的 GPS。
-                </p>
+          {/* 活动：运动（hikingNotes）+ 打卡（checkins），保存后同步到活动集 */}
+          <section className="space-y-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <h4 className="text-sm font-medium text-[#CEA472]">活动</h4>
+              <span className="text-xs text-white/40">保存后同步到活动集</span>
+            </div>
+
+            {/* 运动 */}
+            <div className="space-y-3 border border-[#CEA472]/20 bg-black/25 p-3">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h5 className="text-sm text-white/90">运动</h5>
+                  <p className="mt-0.5 text-xs text-white/40">
+                    徒步 / 骑行 / 桨板 / 冲浪 / 瀑降等，按天记录；里程、爬升留空则不显示统计行。
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label="添加运动"
+                  onClick={addNote}
+                  className="shrink-0 bg-black/40 border-[#CEA472]/30 hover:bg-[#CEA472]/20 hover:border-[#CEA472]/50"
+                >
+                  <Plus className="h-4 w-4 text-[#CEA472]" />
+                </Button>
               </div>
+
+              {notes.length === 0 && (
+                <p className="text-xs text-white/40">暂无运动记录，点击右上角 + 添加。</p>
+              )}
+
               {notes.map((note, noteIndex) => {
                 const dayPhotos = trip.days.find(item => item.index === note.day)?.photos ?? [];
-                const linkedName = note.photo ? photoName(note.photo) : '';
                 return (
-                  <div key={`${note.day}-${note.title}`}>
-                    <div className="mb-2 flex items-baseline justify-between gap-3">
-                      <div className="min-w-0 truncate text-sm text-white/90">
-                        <span className="text-[#CEA472]/80">
-                          Day {String(note.day).padStart(2, '0')}
-                        </span>
-                        <span className="ml-2 text-white/45">{note.kicker}</span>
-                        <span className="ml-2">{note.title}</span>
-                      </div>
-                      <span className="shrink-0 text-xs text-[#CEA472]/80">
-                        {linkedName || '按 Day 照片'}
+                  <div
+                    key={`note-${noteIndex}`}
+                    className="space-y-2.5 border border-white/10 bg-black/30 p-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs text-[#CEA472]/80">
+                        Day {String(note.day).padStart(2, '0')}
+                        {dayDate(note.day) && (
+                          <span className="ml-2 text-white/40">
+                            {dayDate(note.day).replace(/-/g, '.')}
+                          </span>
+                        )}
                       </span>
-                    </div>
-                    <div className="flex gap-2 overflow-x-auto pb-2">
-                      <button
+                      <Button
                         type="button"
-                        onClick={() => setNotePhoto(noteIndex, undefined)}
-                        aria-pressed={!note.photo}
-                        className={`flex h-16 w-20 shrink-0 flex-col items-center justify-center gap-1 border text-[10px] transition-colors ${
-                          note.photo
-                            ? 'border-white/10 text-white/50 hover:border-[#CEA472]/40 hover:text-[#CEA472]'
-                            : 'border-[#CEA472] bg-[#CEA472]/10 text-[#CEA472]'
-                        }`}
+                        variant="outline"
+                        size="sm"
+                        aria-label="删除该运动"
+                        onClick={() => removeNote(noteIndex)}
+                        className="border-red-500/30 text-red-500 hover:bg-red-500/10 hover:text-red-500"
                       >
-                        <X className="h-4 w-4" />
-                        不关联
-                      </button>
-                      {dayPhotos.map(photo => {
-                        const active = note.photo === photo;
-                        return (
-                          <button
-                            key={photo}
-                            type="button"
-                            onClick={() => setNotePhoto(noteIndex, photo)}
-                            aria-pressed={active}
-                            aria-label={`关联照片 ${photoName(photo)}`}
-                            className={`w-20 shrink-0 text-left transition-opacity ${
-                              active ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-                            }`}
-                          >
-                            <span
-                              className={`relative block h-16 w-full overflow-hidden ${
-                                active ? 'ring-2 ring-[#CEA472]' : ''
-                              }`}
-                            >
-                              <img
-                                src={`${tripImageUrl(photo)}?w=400`}
-                                alt=""
-                                loading="lazy"
-                                className="h-full w-full object-cover"
-                              />
-                              {active && (
-                                <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#CEA472]">
-                                  <Check className="h-3 w-3 text-[#0a0a0f]" />
-                                </span>
-                              )}
-                            </span>
-                            <span
-                              className={`mt-1 block truncate text-[9px] ${
-                                active ? 'text-[#CEA472]' : 'text-white/45'
-                              }`}
-                            >
-                              {photoName(photo)}
-                            </span>
-                          </button>
-                        );
-                      })}
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <Label className="text-[11px] text-white/50">类型</Label>
+                        <Input
+                          value={note.kicker}
+                          maxLength={20}
+                          placeholder="徒步"
+                          onChange={e => updateNote(noteIndex, { kicker: e.target.value })}
+                          className="bg-black/40 border-[#CEA472]/30"
+                        />
+                        <PresetChips
+                          options={SPORT_TYPES}
+                          value={note.kicker}
+                          label="常用运动类型"
+                          onChange={type => updateNote(noteIndex, { kicker: type })}
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[11px] text-white/50">标题</Label>
+                        <Input
+                          value={note.title}
+                          maxLength={80}
+                          placeholder="例如：麦理浩径一二段"
+                          onChange={e => updateNote(noteIndex, { title: e.target.value })}
+                          className="bg-black/40 border-[#CEA472]/30"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid gap-2 sm:grid-cols-3">
+                      <div className="space-y-1">
+                        <Label className="text-[11px] text-white/50">第几天</Label>
+                        <DaySelect
+                          days={trip.days}
+                          value={note.day}
+                          onChange={day => updateNote(noteIndex, { day: day ?? note.day })}
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[11px] text-white/50">里程 km</Label>
+                        <Input
+                          inputMode="decimal"
+                          value={note.stats?.distance?.value ?? ''}
+                          placeholder="可留空"
+                          onChange={e => updateNoteMetric(noteIndex, 'distance', e.target.value)}
+                          className="bg-black/40 border-[#CEA472]/30"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[11px] text-white/50">爬升 m</Label>
+                        <Input
+                          inputMode="decimal"
+                          value={note.stats?.ascent?.value ?? ''}
+                          placeholder="可留空"
+                          onChange={e => updateNoteMetric(noteIndex, 'ascent', e.target.value)}
+                          className="bg-black/40 border-[#CEA472]/30"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <Label className="text-[11px] text-white/50">关联照片</Label>
+                        <span className="text-[11px] text-[#CEA472]/70">
+                          {note.photo ? photoName(note.photo) : '按 Day 照片'}
+                        </span>
+                      </div>
+                      <PhotoStrip
+                        photos={dayPhotos}
+                        value={note.photo}
+                        onChange={photo => updateNote(noteIndex, { photo })}
+                      />
                     </div>
                   </div>
                 );
               })}
-            </section>
-          )}
+            </div>
+
+            {/* 打卡 */}
+            <div className="space-y-3 border border-[#CEA472]/20 bg-black/25 p-3">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h5 className="text-sm text-white/90">打卡</h5>
+                  <p className="mt-0.5 text-xs text-white/40">
+                    自定义条目（世界遗产 / 名山 / 酒店 / 美食 等）；关联照片后取该照片 GPS 作为地图点位。
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label="添加打卡"
+                  onClick={addCheckin}
+                  className="shrink-0 bg-black/40 border-[#CEA472]/30 hover:bg-[#CEA472]/20 hover:border-[#CEA472]/50"
+                >
+                  <Plus className="h-4 w-4 text-[#CEA472]" />
+                </Button>
+              </div>
+
+              {checkins.length === 0 && (
+                <p className="text-xs text-white/40">暂无打卡条目，点击右上角 + 添加。</p>
+              )}
+
+              {checkins.map((item, index) => {
+                const derivedDate = item.date || dayDate(item.day) || tripMonth;
+                return (
+                  <div
+                    key={`checkin-${index}`}
+                    className="space-y-2.5 border border-white/10 bg-black/30 p-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="min-w-0 truncate text-xs text-[#CEA472]/80">
+                        {item.category || '未分类'}
+                        <span className="ml-2 text-white/40">{derivedDate || '未设置日期'}</span>
+                      </span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        aria-label="删除该打卡"
+                        onClick={() => removeCheckin(index)}
+                        className="shrink-0 border-red-500/30 text-red-500 hover:bg-red-500/10 hover:text-red-500"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <Label className="text-[11px] text-white/50">分类</Label>
+                        <Input
+                          value={item.category}
+                          maxLength={16}
+                          placeholder="世界遗产 / 名山 / 酒店 / 美食"
+                          onChange={e => updateCheckin(index, { category: e.target.value })}
+                          className="bg-black/40 border-[#CEA472]/30"
+                        />
+                        <PresetChips
+                          options={CHECKIN_CATEGORIES}
+                          value={item.category}
+                          label="常用打卡分类"
+                          onChange={category => updateCheckin(index, { category })}
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[11px] text-white/50">标题</Label>
+                        <Input
+                          value={item.title}
+                          maxLength={80}
+                          placeholder="例如：开平碉楼与村落"
+                          onChange={e => updateCheckin(index, { title: e.target.value })}
+                          className="bg-black/40 border-[#CEA472]/30"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <Label className="text-[11px] text-white/50">日期（可选）</Label>
+                        <Input
+                          type="date"
+                          value={item.date ?? ''}
+                          onChange={e => updateCheckin(index, { date: e.target.value })}
+                          className="bg-black/40 border-[#CEA472]/30"
+                          style={{ colorScheme: 'dark' }}
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[11px] text-white/50">第几天（可选）</Label>
+                        <DaySelect
+                          days={trip.days}
+                          value={item.day}
+                          allowEmpty
+                          onChange={day => updateCheckin(index, { day })}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <Label className="text-[11px] text-white/50">关联照片</Label>
+                        <span
+                          className={`text-[11px] ${item.photo ? 'text-[#CEA472]/70' : 'text-white/35'}`}
+                        >
+                          {item.photo ? photoName(item.photo) : '未关联 · 地图上不显示点位'}
+                        </span>
+                      </div>
+                      <PhotoStrip
+                        photos={allPhotos}
+                        value={item.photo}
+                        onChange={photo => updateCheckin(index, { photo })}
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <Label className="text-[11px] text-white/50">备注（可选）</Label>
+                      <Input
+                        value={item.note ?? ''}
+                        maxLength={40}
+                        placeholder="一行备注"
+                        onChange={e => updateCheckin(index, { note: e.target.value })}
+                        className="bg-black/40 border-[#CEA472]/30"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         </div>
 
         {error && <p className="text-sm text-red-400">保存失败：{error}</p>}
@@ -1000,6 +1265,133 @@ function TripSettingsDialog({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// ===================== 设置面板活动编辑小组件 =====================
+// 预设快捷键：点一下填入常用类型/分类，仍可在输入框自由填写
+function PresetChips({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: readonly string[];
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5 pt-0.5">
+      {options.map(option => {
+        const active = value === option;
+        return (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(option)}
+            className={`border px-1.5 py-0.5 text-[11px] transition-colors ${
+              active
+                ? 'border-[#CEA472] bg-[#CEA472]/15 text-[#CEA472]'
+                : 'border-white/10 text-white/55 hover:border-[#CEA472]/40 hover:text-[#CEA472]'
+            }`}
+          >
+            {option}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// 关联照片选择：横向滚动缩略图，第一项为「不关联」
+function PhotoStrip({
+  photos,
+  value,
+  onChange,
+  noneLabel = '不关联',
+}: {
+  photos: string[];
+  value?: string;
+  onChange: (photo: string | undefined) => void;
+  noneLabel?: string;
+}) {
+  return (
+    <div className="flex gap-2 overflow-x-auto pb-1">
+      <button
+        type="button"
+        onClick={() => onChange(undefined)}
+        aria-pressed={!value}
+        className={`flex h-14 w-16 shrink-0 flex-col items-center justify-center gap-1 border text-[10px] transition-colors ${
+          value
+            ? 'border-white/10 text-white/50 hover:border-[#CEA472]/40 hover:text-[#CEA472]'
+            : 'border-[#CEA472] bg-[#CEA472]/10 text-[#CEA472]'
+        }`}
+      >
+        <X className="h-4 w-4" />
+        {noneLabel}
+      </button>
+      {photos.map(photo => {
+        const active = value === photo;
+        return (
+          <button
+            key={photo}
+            type="button"
+            onClick={() => onChange(photo)}
+            aria-pressed={active}
+            aria-label={`关联照片 ${photoName(photo)}`}
+            className={`relative h-14 w-16 shrink-0 overflow-hidden transition-all ${
+              active ? 'opacity-100 ring-2 ring-[#CEA472]' : 'opacity-70 hover:opacity-100'
+            }`}
+          >
+            <img
+              src={`${tripImageUrl(photo)}?w=400`}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+            {active && (
+              <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#CEA472]">
+                <Check className="h-3 w-3 text-[#0a0a0f]" />
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// Day 选择：活动必须落在某一天（决定日期与轨迹），打卡可不指定
+function DaySelect({
+  days,
+  value,
+  onChange,
+  allowEmpty = false,
+}: {
+  days: Array<{ index: number; date: string }>;
+  value?: number;
+  onChange: (day: number | undefined) => void;
+  allowEmpty?: boolean;
+}) {
+  return (
+    <select
+      value={value ?? ''}
+      onChange={e => onChange(e.target.value ? Number(e.target.value) : undefined)}
+      className="h-9 w-full border border-[#CEA472]/30 bg-black/40 px-2 text-sm text-white outline-none focus:border-[#CEA472]"
+    >
+      {allowEmpty && (
+        <option value="" className="bg-[#0a0a0f]">
+          不指定
+        </option>
+      )}
+      {days.map(day => (
+        <option key={day.index} value={day.index} className="bg-[#0a0a0f]">
+          {`Day ${String(day.index).padStart(2, '0')} · ${day.date.slice(5).replace('-', '.')}`}
+        </option>
+      ))}
+    </select>
   );
 }
 
