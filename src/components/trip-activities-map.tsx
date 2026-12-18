@@ -344,19 +344,16 @@ export function TripActivitiesMap({
     let abort: AbortController | null = null;
 
     // 浅色 OSM 瓦片做深色化处理，贴合站点深色风格
-    // 小屏提高不透明度到 0.75 + 微调亮度对比度，让地名可读；桌面保持 0.55
+    // 桌面与移动端统一滤镜：反相 + 降饱和压到近 #0a0a0f 的深色底，
+    // brightness 0.42 把地名从「亮灰」压成「暗灰」，地名不再抢浮层文字的视线。
+    // 滤镜只挂在瓦片 pane 上，轨迹图层、点位与浮层都不受影响。
     let tilePane: HTMLElement | undefined = undefined;
     const applyTileStyle = () => {
-      const compact = window.innerWidth < 768;
-      isCompactRef.current = compact;
+      isCompactRef.current = window.innerWidth < 768;
       if (!tilePane) return;
-      if (compact) {
-        tilePane.style.filter = 'invert(1) grayscale(0.85) brightness(1.08) contrast(0.95)';
-        tilePane.style.opacity = '0.75';
-      } else {
-        tilePane.style.filter = 'invert(1) grayscale(0.9) brightness(1.02) contrast(0.9)';
-        tilePane.style.opacity = '0.55';
-      }
+      tilePane.style.filter =
+        'invert(1) grayscale(0.85) brightness(0.42) saturate(0.45) contrast(1.05)';
+      tilePane.style.opacity = '1';
     };
 
     (async () => {
@@ -392,9 +389,9 @@ export function TripActivitiesMap({
         zoomDelta: 0.5,
       });
       mapRef.current = map;
-      // 压暗层通过 tilePane 半透明叠加实现：底色 + 瓦片 55% 不透明度
-      // 等价于在瓦片上覆盖 rgba(8,8,10,0.45)，且天然位于描点之下
-      map.getContainer().style.background = '#08080a';
+      // 瓦片压暗完全由 tilePane 的滤镜完成（不再用半透明叠加），
+      // 底色 #0a0a0f：本地瓦片解码完之前，地图区域是可见的深色底而不是纯黑空白
+      map.getContainer().style.background = '#0a0a0f';
 
       // 初始直接落在当天第一个点附近，zoom 与按天取景的低倍一致，
       // 避免先请求未托管的 z13 边缘瓦片
@@ -736,8 +733,8 @@ export function TripActivitiesMap({
         .trip-marker-gold-active { filter: drop-shadow(0 0 5px rgba(255,238,180,0.95)) drop-shadow(0 0 14px rgba(232,200,122,0.65)); }
         .trip-marker-gold.trip-marker-compact { filter: drop-shadow(0 0 2px rgba(232,200,122,0.5)) drop-shadow(0 0 5px rgba(232,200,122,0.25)); }
         .trip-marker-gold-active.trip-marker-compact { filter: drop-shadow(0 0 3px rgba(255,238,180,0.7)) drop-shadow(0 0 8px rgba(232,200,122,0.4)); }
-        .trip-track-gold { filter: drop-shadow(0 0 4px rgba(255,238,180,0.85)) drop-shadow(0 0 12px rgba(232,200,122,0.6)); }
-        .trip-track-gold-dim { filter: drop-shadow(0 0 3px rgba(232,200,122,0.55)) drop-shadow(0 0 9px rgba(232,200,122,0.28)); }
+        .trip-track-gold { filter: drop-shadow(0 0 1px rgba(0,0,0,0.95)) drop-shadow(0 0 4px rgba(255,238,180,0.85)) drop-shadow(0 0 12px rgba(232,200,122,0.6)); }
+        .trip-track-gold-dim { filter: drop-shadow(0 0 1px rgba(0,0,0,0.9)) drop-shadow(0 0 3px rgba(232,200,122,0.55)) drop-shadow(0 0 9px rgba(232,200,122,0.28)); }
         .trip-track-glow { filter: drop-shadow(0 0 6px rgba(232,200,122,0.35)); }
       `}</style>
       <div ref={containerRef} className="trip-activities-map absolute inset-0 z-0" style={{ isolation: 'isolate' }} />

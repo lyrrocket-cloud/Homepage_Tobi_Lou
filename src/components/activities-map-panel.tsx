@@ -103,6 +103,43 @@ export function ActivitiesMapPanel({
         />
       </div>
 
+      {/*
+        浮层文字区渐变压暗：只压地图、不拦鼠标（pointer-events: none）。
+        桌面端左侧标题区 + 右侧记录面板区各一条横向渐变；移动端底部抽屉一条自下而上。
+        渐变色与页面底色 #0a0a0f 同源，边缘不会出现色带。
+      */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[54%] lg:hidden"
+        style={{
+          background:
+            'linear-gradient(to top, rgba(10,10,15,0.93) 0%, rgba(10,10,15,0.88) 46%, rgba(10,10,15,0.55) 74%, rgba(10,10,15,0) 100%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0 z-10 hidden h-[240px] w-[52%] lg:block"
+        style={{
+          background:
+            'linear-gradient(to right, rgba(10,10,15,0.92) 0%, rgba(10,10,15,0.7) 38%, rgba(10,10,15,0) 100%)',
+          maskImage: 'linear-gradient(to bottom, #000 0, #000 55%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, #000 0, #000 55%, transparent 100%)',
+          maskRepeat: 'no-repeat',
+          WebkitMaskRepeat: 'no-repeat',
+        }}
+      />
+      {panelWidth > 0 && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden lg:block"
+          style={{
+            width: panelWidth + 96,
+            background:
+              'linear-gradient(to left, rgba(10,10,15,0.92) 0%, rgba(10,10,15,0.7) 48%, rgba(10,10,15,0) 100%)',
+          }}
+        />
+      )}
+
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 px-4 pt-6 sm:px-6 sm:pt-6">
         <div
           className="min-w-0"
