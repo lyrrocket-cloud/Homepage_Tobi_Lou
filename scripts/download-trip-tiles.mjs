@@ -11,6 +11,9 @@
  *   # 按每个点位 3x3 瓦片邻域下载（推荐，避免 Day3 跨城 bbox 爆炸）
  *   node scripts/download-trip-tiles.mjs --slug 202610CSHK --mode cluster --radius 1 --download
  *
+ *   # 总览用低层级瓦片：合并所有行程的 bbox，四边各外扩 2 张（z3-z7）
+ *   node scripts/download-trip-tiles.mjs --slug all --min-zoom 3 --max-zoom 7 --expand 2 --download
+ *
  *   # 断点续传：重复执行即可跳过已存在且非空的文件；--force 强制重下
  */
 
@@ -41,17 +44,21 @@ function parseArgs(argv) {
 
 const args = parseArgs(process.argv.slice(2));
 const slug = String(args.slug ?? '202610CSHK');
+// --slug all：合并 data/trips 下所有行程的 GPS，用于生成总览用的低层级瓦片
+const allTrips = slug === 'all';
 const mode = String(args.mode ?? 'bbox'); // bbox | cluster
 const minZoom = Number(args['min-zoom'] ?? 8);
 const maxZoom = Number(args['max-zoom'] ?? 15);
 const padding = Number(args.padding ?? 0.002);
 const radius = Number(args.radius ?? 1);
+// 按整体 bbox 外扩的瓦片数（四边各扩 N 张），保证总览一屏无空洞
+const expand = Number(args.expand ?? 0);
 const concurrency = Number(args.concurrency ?? 3);
 const download = Boolean(args.download);
 const force = Boolean(args.force);
 const maxTiles = Number(args['max-tiles'] ?? 20000);
 const outRoot = path.resolve(ROOT, String(args.out ?? 'public/tiles'));
-const gpsPath = path.resolve(ROOT, 'data', 'trips', slug, 'gps.json');
+const gpsPath = allTrips ? null : path.resolve(ROOT, 'data', 'trips', slug, 'gps.json');
 const msPerTile = Number(args['ms-per-tile'] ?? 1200);
 
 // 估算用平均体积（KB）；实测 z14 城市瓦片约 20-44KB，海面约 2-10KB，取偏保守值
@@ -92,15 +99,33 @@ function tileKeysForDay(points, z) {
   return mode === 'cluster' ? tileKeysForCluster(points, z, radius) : tileCountForBbox(points, z);
 }
 
-async function main() {
-  if (!fs.existsSync(gpsPath)) {
-    console.error(`找不到 GPS 文件：${gpsPath}`);
-    process.exit(1);
+// 读取行程的 days；--slug all 时把所有行程合并（每个 day 保留 trip 便于打印）
+async function loadDays() {
+  if (!allTrips) {
+    if (!fs.existsSync(gpsPath)) {
+      console.error(`找不到 GPS 文件：${gpsPath}`);
+      process.exit(1);
+    }
+    const gps = JSON.parse(await fsp.readFile(gpsPath, 'utf8'));
+    return gps.days ?? [];
   }
-  const gps = JSON.parse(await fsp.readFile(gpsPath, 'utf8'));
-  const days = gps.days ?? [];
+  const tripsRoot = path.resolve(ROOT, 'data', 'trips');
+  const entries = await fsp.readdir(tripsRoot, { withFileTypes: true });
+  const dirs = entries.filter(e => e.isDirectory()).map(e => e.name).sort();
+  const days = [];
+  for (const dir of dirs) {
+    const file = path.join(tripsRoot, dir, 'gps.json');
+    if (!fs.existsSync(file)) continue;
+    const gps = JSON.parse(await fsp.readFile(file, 'utf8'));
+    for (const day of gps.days ?? []) days.push({ ...day, trip: dir });
+  }
+  return days;
+}
+
+async function main() {
+  const days = await loadDays();
   if (!days.length) {
-    console.error('gps.json 中没有 days 数据');
+    console.error('没有 days 数据');
     process.exit(1);
   }
 
@@ -119,7 +144,37 @@ async function main() {
         union.add(k);
       }
     }
-    perDay.push({ day: day.index, date: day.date, points: points.length, total: daySet.size, perZoom: dayPerZoom });
+    perDay.push({
+      day: day.index,
+      date: day.date,
+      trip: day.trip,
+      points: points.length,
+      total: daySet.size,
+      perZoom: dayPerZoom,
+    });
+  }
+
+  // 整体 bbox 外扩：低层级总览（fitAll）一屏往往比点位 bbox 覆盖更宽，
+  // 只按 Day 的 bbox 取瓦片会在视口边缘留下空洞，这里按全局 bbox 四边各扩 expand 张。
+  if (expand > 0) {
+    const allPoints = days.flatMap(d => (d.points ?? []).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng)));
+    if (allPoints.length) {
+      const minLng = Math.min(...allPoints.map(p => p.lng));
+      const maxLng = Math.max(...allPoints.map(p => p.lng));
+      const minLat = Math.min(...allPoints.map(p => p.lat));
+      const maxLat = Math.max(...allPoints.map(p => p.lat));
+      for (let z = minZoom; z <= maxZoom; z++) {
+        const max = 2 ** z - 1;
+        const clamp = v => Math.min(max, Math.max(0, v));
+        const x0 = clamp(lon2x(minLng, z) - expand);
+        const x1 = clamp(lon2x(maxLng, z) + expand);
+        const y0 = clamp(lat2y(maxLat, z) - expand);
+        const y1 = clamp(lat2y(minLat, z) + expand);
+        for (let x = x0; x <= x1; x++) {
+          for (let y = y0; y <= y1; y++) union.add(`${z}/${x}/${y}`);
+        }
+      }
+    }
   }
 
   // 重新按 union 统计每个 zoom 的唯一瓦片数
@@ -135,11 +190,12 @@ async function main() {
   }, 0);
   const estSeconds = Math.ceil((union.size * msPerTile) / 1000 / concurrency);
 
-  console.log(`\n行程：${slug}  模式：${mode}  zoom：${minZoom}-${maxZoom}  padding：${padding}`);
+  console.log(`\n行程：${slug}  模式：${mode}  zoom：${minZoom}-${maxZoom}  padding：${padding}  外扩：${expand} 张`);
   console.log('每 Day 唯一瓦片数（括号内为各 zoom）：');
   for (const d of perDay) {
     const zoomStr = Object.entries(d.perZoom).map(([z, n]) => `z${z}:${n}`).join(' ');
-    console.log(`  Day ${d.day}  ${d.date}  点位 ${String(d.points).padStart(2)}  合计 ${String(d.total).padStart(6)}  ${zoomStr}`);
+    const label = d.trip ? `${d.trip} Day ${d.day}` : `Day ${d.day}`;
+    console.log(`  ${label}  ${d.date}  点位 ${String(d.points).padStart(2)}  合计 ${String(d.total).padStart(6)}  ${zoomStr}`);
   }
   console.log('按 zoom 的唯一瓦片数：');
   for (let z = minZoom; z <= maxZoom; z++) {
@@ -262,11 +318,24 @@ async function main() {
   } catch {
     // 首次运行
   }
-  const allTiles = new Set([...existingTiles, ...tiles]);
+  // 运行时清单：与磁盘上已有的 manifest.json 取并集。
+  // 单次运行通常只覆盖一段 zoom（例如总览瓦片只跑 z4-z7），不能因此丢掉已托管的高层级瓦片。
+  const publicManifestPath = path.join(outRoot, 'manifest.json');
+  let publishedTiles = [];
+  try {
+    const prevPublic = JSON.parse(await fsp.readFile(publicManifestPath, 'utf8'));
+    publishedTiles = Array.isArray(prevPublic.tiles) ? prevPublic.tiles : [];
+  } catch {
+    // 还没有公开清单
+  }
+  const allTiles = new Set([...publishedTiles, ...existingTiles, ...tiles]);
   let totalBytes = 0;
   for (const key of allTiles) {
     const [z, x, y] = key.split('/');
-    const st = await fsp.stat(path.join(outRoot, z, x, `${y}.png`)).catch(() => null);
+    // 优先统计 WebP（运行时实际请求的文件），回退到 PNG
+    const st =
+      (await fsp.stat(path.join(outRoot, z, x, `${y}.webp`)).catch(() => null)) ??
+      (await fsp.stat(path.join(outRoot, z, x, `${y}.png`)).catch(() => null));
     if (st) totalBytes += st.size;
   }
 
@@ -296,7 +365,6 @@ async function main() {
   await fsp.writeFile(manifestPath, JSON.stringify(manifest, null, 2));
 
   // 应用运行时读取的公开清单（只保留瓦片键，避免暴露本地路径/统计细节）
-  const publicManifestPath = path.join(outRoot, 'manifest.json');
   await fsp.writeFile(
     publicManifestPath,
     JSON.stringify({ generatedAt: manifest.generatedAt, total: manifest.total, bytes: manifest.bytes, tiles: manifest.tiles })
@@ -305,7 +373,7 @@ async function main() {
   console.log(`完成：新下载 ${done}，跳过 ${skipped}，失败 ${failed}`);
   console.log(`本次新增 PNG 体积：${(bytes / 1024 / 1024).toFixed(1)} MB`);
   console.log(`本次生成 WebP：${webpConverted} 张，${(webpBytes / 1024 / 1024).toFixed(2)} MB（q${webpQuality}）`);
-  console.log(`本地瓦片累计：${allTiles.size} 张 PNG，${(totalBytes / 1024 / 1024).toFixed(1)} MB，目录：${outRoot}`);
+  console.log(`本地瓦片累计：${allTiles.size} 张，${(totalBytes / 1024 / 1024).toFixed(1)} MB，目录：${outRoot}`);
   console.log(`清单：${manifestPath}`);
 }
 

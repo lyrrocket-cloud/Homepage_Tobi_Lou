@@ -17,6 +17,11 @@ export interface TripMapPointLike {
 }
 
 const TILE_ATTRIBUTION = '© OpenStreetMap contributors';
+const TILE_ATTRIBUTION_LOCAL = '© OpenStreetMap contributors · 本地离线瓦片';
+const LOCAL_TILE_ROOT = '/tiles';
+// 远端瓦片兜底：默认关闭。生产环境不请求任何第三方瓦片服务，
+// 仅在需要核对本地覆盖情况时用 NEXT_PUBLIC_TILE_REMOTE_FALLBACK=1 打开。
+const REMOTE_TILE_FALLBACK = process.env.NEXT_PUBLIC_TILE_REMOTE_FALLBACK === '1';
 const GOLD_BRIGHT = '#E8C87A';
 const GOLD_DIM = '#B8944A';
 const GOLD_STROKE_DIM = 'rgba(232,200,122,0.55)';
@@ -67,48 +72,122 @@ function trackSegmentsByDay(track?: TripTrackData | null): Map<number, [number, 
   return byDay;
 }
 
-// 本地优先、远端兜底：清单命中时按 WebP → PNG → OSM.de 顺序回退
-// 清单未命中时直接走远端，不多发两次本地 404
+// 纯本地瓦片：清单命中才请求 /tiles 下的 WebP/PNG，未命中时先用上一级已托管瓦片的放大图铺底，
+// 连上一级也没有就保留深色底。默认不请求任何第三方瓦片服务。
+interface LocalTileLayerOptions extends L.TileLayerOptions {
+  // 远端兜底（默认关闭）
+  remoteFallback?: boolean;
+  // 首次成功用上本地瓦片时回调，用于把版权署名改成「本地离线瓦片」
+  onLocalTile?: () => void;
+}
+
 class LocalFirstTileLayer extends L.TileLayer {
   private localTiles: Set<string>;
+  private remoteFallback: boolean;
+  private onLocalTile?: () => void;
 
-  constructor(localTiles: Set<string>, options?: L.TileLayerOptions) {
+  constructor(localTiles: Set<string>, options?: LocalTileLayerOptions) {
     super('', options);
     this.localTiles = localTiles;
+    this.remoteFallback = Boolean(options?.remoteFallback);
+    this.onLocalTile = options?.onLocalTile;
+  }
+
+  // 向上找最近一张已托管瓦片：用于当前层级缺瓦片时先顶一张放大图
+  private ancestor(coords: L.Coords) {
+    for (let step = 1; step <= 5; step++) {
+      const z = coords.z - step;
+      if (z < 0) break;
+      const x = coords.x >> step;
+      const y = coords.y >> step;
+      const key = `${z}/${x}/${y}`;
+      if (this.localTiles.has(key)) {
+        const scale = 1 << step;
+        return { key, scale, dx: coords.x - x * scale, dy: coords.y - y * scale };
+      }
+    }
+    return null;
+  }
+
+  private createImg(src: string, width: number, height: number) {
+    const img = document.createElement('img');
+    img.alt = '';
+    img.setAttribute('role', 'presentation');
+    img.decoding = 'async';
+    img.draggable = false;
+    img.style.cssText = `position:absolute;left:0;top:0;display:block;width:${width}px;height:${height}px;`;
+    img.src = src;
+    return img;
   }
 
   protected createTile(coords: L.Coords, done: L.DoneCallback): HTMLElement {
-    const tile = document.createElement('img');
-    tile.alt = '';
-    tile.setAttribute('role', 'presentation');
     const key = `${coords.z}/${coords.x}/${coords.y}`;
-    const sub = ['a', 'b', 'c'][Math.abs(coords.x + coords.y) % 3];
-    const remoteUrl = `https://${sub}.tile.openstreetmap.de/${key}.png`;
-    const hasLocal = this.localTiles.has(key);
-    // 回退顺序：WebP（清单命中才尝试，省 404）→ PNG → 远端
-    const candidates: string[] = hasLocal
-      ? [`/tiles/${key}.webp`, `/tiles/${key}.png`, remoteUrl]
-      : [remoteUrl];
+    const { x: tileW, y: tileH } = this.getTileSize();
 
-    let phase = 0 as 0 | 1 | 2 | 3;
+    const tile = document.createElement('div');
+    tile.className = 'trip-local-tile';
+    tile.setAttribute('role', 'presentation');
+    tile.style.overflow = 'hidden';
+    // 瓦片 pane 上有 invert 滤镜，这里用白色底，反相后即为近 #0a0a0f 的深色底，
+    // 本地瓦片解码完之前先给出可见底色，而不是纯黑空白。
+    tile.style.background = '#ffffff';
+
     let settled = false;
-    const callDone = (err?: Error) => {
+    const callDone = () => {
       if (settled) return;
       settled = true;
-      done(err, tile);
+      done(undefined, tile);
+    };
+    // Leaflet 的 .leaflet-tile 在 done 之前是 visibility:hidden，
+    // 先放行才能让深色底/放大图立刻可见，真实瓦片随后再淡入替换。
+    requestAnimationFrame(callDone);
+
+    // 当前层级缺瓦片时，用上一级已托管瓦片的放大图顶替（不产生额外网络请求）
+    const fillWithAncestor = () => {
+      const found = this.ancestor(coords);
+      if (!found) return;
+      const img = this.createImg(
+        `${LOCAL_TILE_ROOT}/${found.key}.webp`,
+        tileW * found.scale,
+        tileH * found.scale,
+      );
+      img.style.transform = `translate(-${found.dx * tileW}px, -${found.dy * tileH}px)`;
+      img.onload = () => this.onLocalTile?.();
+      tile.insertBefore(img, tile.firstChild);
     };
 
-    tile.onload = () => callDone();
-    tile.onerror = () => {
-      phase++;
-      if (phase >= candidates.length) {
-        callDone(new Error(`tile ${key} failed after ${candidates.length} tries`));
+    const hasLocal = this.localTiles.has(key);
+    const candidates: string[] = hasLocal ? [`${LOCAL_TILE_ROOT}/${key}.webp`, `${LOCAL_TILE_ROOT}/${key}.png`] : [];
+    // 远端兜底默认关闭：清单未命中时不做任何外部请求
+    if (this.remoteFallback) {
+      const sub = ['a', 'b', 'c'][Math.abs(coords.x + coords.y) % 3];
+      candidates.push(`https://${sub}.tile.openstreetmap.de/${key}.png`);
+    }
+
+    if (!hasLocal) fillWithAncestor();
+    if (!candidates.length) return tile;
+
+    const img = this.createImg(candidates[0], tileW, tileH);
+    img.style.opacity = '0';
+    img.style.transition = 'opacity 180ms linear';
+    let phase = 0;
+    img.onload = () => {
+      img.style.opacity = '1';
+      if (candidates[phase].startsWith(LOCAL_TILE_ROOT)) this.onLocalTile?.();
+      callDone();
+    };
+    img.onerror = () => {
+      phase += 1;
+      if (phase < candidates.length) {
+        img.src = candidates[phase];
         return;
       }
-      // 已走到远端 → 不再换源
-      tile.src = candidates[phase];
+      // 本地文件缺失（清单与实际不符）时退回放大图，同样不发外部请求
+      img.remove();
+      if (hasLocal) fillWithAncestor();
+      callDone();
     };
-    tile.src = candidates[0];
+    tile.appendChild(img);
     return tile;
   }
 }
@@ -147,7 +226,7 @@ function boundsOfDay(points: Array<{ lat: number; lng: number }>) {
   };
 }
 
-// 活动页背景地图：本地瓦片优先 + 远端兜底，低一级 zoom 占位，金色描点
+// 活动页背景地图：纯本地瓦片（缺层级用放大图顶替），金色描点
 export function TripActivitiesMap({
   points,
   track,
@@ -192,6 +271,8 @@ export function TripActivitiesMap({
   const didFitRef = useRef(false);
   const isCompactRef = useRef(false);
   const [mapReady, setMapReady] = useState(false);
+  // 至少一张瓦片来自 /tiles：版权署名额外注明本地离线瓦片
+  const [usingLocalTiles, setUsingLocalTiles] = useState(false);
 
   useEffect(() => {
     activeDayRef.current = activeDay;
@@ -253,7 +334,7 @@ export function TripActivitiesMap({
     if (mapReady) refitRef.current();
   }, [fitPadding, maxFitZoom, mapReady]);
 
-  // 初始化地图：先读本地瓦片清单；清单不可用时全部走远端
+  // 初始化地图：先读本地瓦片清单；清单不可用时退化为深色底 + 放大图，不请求外部瓦片
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -283,7 +364,8 @@ export function TripActivitiesMap({
       try {
         abort = new AbortController();
         const timer = window.setTimeout(() => abort?.abort(), 2500);
-        const res = await fetch('/tiles/manifest.json', { cache: 'force-cache', signal: abort.signal });
+        // no-cache：清单会随瓦片增量更新，走 304 校验即可，避免新瓦片被旧清单挡住
+        const res = await fetch('/tiles/manifest.json', { cache: 'no-cache', signal: abort.signal });
         window.clearTimeout(timer);
         if (res.ok) {
           const data = await res.json();
@@ -292,7 +374,7 @@ export function TripActivitiesMap({
           }
         }
       } catch {
-        // 清单不可用时保持空集合：所有瓦片走远端
+        // 清单不可用时保持空集合：退化为深色底 + 放大图，不发外部请求
       }
       if (cancelled) return;
       localTilesRef.current = localTiles;
@@ -315,13 +397,13 @@ export function TripActivitiesMap({
       map.getContainer().style.background = '#08080a';
 
       // 初始直接落在当天第一个点附近，zoom 与按天取景的低倍一致，
-      // 避免先请求未托管的 z13 边缘瓦片（会触发远端兜底）
+      // 避免先请求未托管的 z13 边缘瓦片
       const initial = pointsRef.current.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
       const first = initial.find(p => p.day === activeDayRef.current) ?? initial[0];
       if (first) map.setView([first.lat, first.lng], 12);
       else map.setView(fallbackCenterRef.current ?? [23.05, 115.5], 9);
 
-      // 轨迹专用 pane：位于瓦片(200)/压暗层之上、描点 overlay(400) 之下
+      // 轨迹专用 pane：位于瓦片(200)之上、描点 overlay(400) 之下
       const trackPane = map.createPane('tripTrackPane');
       trackPane.style.zIndex = '380';
       trackPane.style.pointerEvents = 'none';
@@ -333,6 +415,8 @@ export function TripActivitiesMap({
         detectRetina: false,
         updateWhenIdle: true,
         keepBuffer: 4,
+        remoteFallback: REMOTE_TILE_FALLBACK,
+        onLocalTile: () => setUsingLocalTiles(true),
       }).addTo(map);
 
       tilePane = map.getPane('tilePane');
@@ -665,7 +749,7 @@ export function TripActivitiesMap({
         rel="noreferrer"
         className="pointer-events-auto absolute bottom-1 right-3 z-20 text-[9px] text-white/30 transition-colors hover:text-white/60 md:bottom-1.5 md:right-6"
       >
-        {TILE_ATTRIBUTION}
+        {usingLocalTiles ? TILE_ATTRIBUTION_LOCAL : TILE_ATTRIBUTION}
       </a>
     </div>
   );
