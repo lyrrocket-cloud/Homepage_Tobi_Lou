@@ -16,7 +16,7 @@ import {
 import { tripEntries } from '@/lib/trips-generated';
 
 export const metadata: Metadata = {
-  title: '活动集 | Tobi Lou',
+  title: '活动集',
   description: '按运动与打卡两个视角汇总旅行集：徒步、骑行、桨板等户外活动轨迹，以及各行程的照片打卡点位。',
 };
 

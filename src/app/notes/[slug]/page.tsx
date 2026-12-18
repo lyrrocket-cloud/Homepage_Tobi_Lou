@@ -20,10 +20,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const note = getNoteMeta(slug);
-  if (!note) return { title: '游记 | Tobi Lou' };
+  if (!note) return { title: '游记' };
 
   return {
-    title: `${note.title} | Tobi Lou`,
+    title: note.title,
     description: note.summary,
     openGraph: {
       title: note.title,

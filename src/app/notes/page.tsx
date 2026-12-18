@@ -10,7 +10,7 @@ import { readTripSettings } from '@/lib/trip-settings-server';
 import { tripEntries } from '@/lib/trips-generated';
 
 export const metadata: Metadata = {
-  title: '旅行集 | Tobi Lou',
+  title: '旅行集',
   description: '那些走过的路、见过的风景，都写在这里。',
 };
 
