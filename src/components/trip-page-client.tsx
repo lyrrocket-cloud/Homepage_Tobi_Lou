@@ -238,6 +238,7 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos', g
   const [password, setPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [activePassword, setActivePassword] = useState('');
+  const [saveNotice, setSaveNotice] = useState('');
 
   // 手机端标题栏固定位置（不随轮播高度变化）
 
@@ -301,7 +302,15 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos', g
     setSettings(saved);
     setActivePassword('');
     setSettingsOpen(false);
+    setSaveNotice('行程设置已保存');
   }, []);
+
+  // 保存成功提示：短暂展示后自动消失
+  useEffect(() => {
+    if (!saveNotice) return;
+    const timer = window.setTimeout(() => setSaveNotice(''), 2400);
+    return () => window.clearTimeout(timer);
+  }, [saveNotice]);
 
   // 页面锁定为单屏：禁用纵向滚动，并临时取消 scrollbar-gutter，
   // 避免预留的滚动条宽度让全屏视频左右各差一点（右侧黑边）
@@ -637,6 +646,17 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos', g
         password={activePassword}
         onSaved={handleSettingsSaved}
       />
+
+      {/* 保存成功提示（面板关闭后仍可见） */}
+      {saveNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none fixed bottom-8 left-1/2 z-[80] -translate-x-1/2 border border-[#CEA472]/40 bg-[#0a0a0f]/95 px-4 py-2 text-sm text-[#CEA472] shadow-lg"
+        >
+          {saveNotice}
+        </div>
+      )}
     </div>
   );
 }
@@ -660,6 +680,13 @@ function TripSettingsDialog({
   const [draft, setDraft] = useState<TripSettings>(settings);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  // 空标题条目的行号（0-based），仅在保存/失焦时标记，补全后自动移除
+  const [invalidTitles, setInvalidTitles] = useState<{
+    sport: number[];
+    checkin: number[];
+  }>({ sport: [], checkin: [] });
+  const noteTitleRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const checkinTitleRefs = useRef<Array<HTMLInputElement | null>>([]);
 
   const firstDay = trip.days[0];
   const lastDay = trip.days[trip.days.length - 1];
@@ -673,6 +700,42 @@ function TripSettingsDialog({
   const tripMonth = (draft.startDate || firstDay?.date || '').slice(0, 7);
   const dayDate = (day?: number) =>
     day ? trip.days.find(item => item.index === day)?.date ?? '' : '';
+
+  // 标题为空的行：保存时拦截，失焦时即时提示
+  const setTitleInvalid = (kind: 'sport' | 'checkin', index: number, invalid: boolean) => {
+    setInvalidTitles(prev => {
+      const list = prev[kind];
+      const exists = list.includes(index);
+      if (invalid === exists) return prev;
+      return {
+        ...prev,
+        [kind]: invalid
+          ? [...list, index].sort((a, b) => a - b)
+          : list.filter(item => item !== index),
+      };
+    });
+  };
+
+  const titleIssues = [
+    ...invalidTitles.sport.map(index => ({
+      key: `sport-${index}`,
+      kind: 'sport' as const,
+      index,
+      message: `第 ${index + 1} 条（运动）标题不能为空`,
+    })),
+    ...invalidTitles.checkin.map(index => ({
+      key: `checkin-${index}`,
+      kind: 'checkin' as const,
+      index,
+      message: `第 ${index + 1} 条（打卡）标题不能为空`,
+    })),
+  ];
+
+  // 空标题行用红色边框标记，其余保持原样式
+  const titleInputClass = (invalid: boolean) =>
+    invalid
+      ? 'bg-black/40 border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/30'
+      : 'bg-black/40 border-[#CEA472]/30';
 
   const updateNote = (index: number, patch: Partial<TripHikingNote>) => {
     setDraft(prev => ({
@@ -715,6 +778,8 @@ function TripSettingsDialog({
         ],
       };
     });
+    // 行号会因增删而变化，避免提示指错条目
+    setInvalidTitles(prev => ({ ...prev, sport: [] }));
   };
 
   const removeNote = (index: number) => {
@@ -722,6 +787,7 @@ function TripSettingsDialog({
       ...prev,
       hikingNotes: (prev.hikingNotes ?? []).filter((_, i) => i !== index),
     }));
+    setInvalidTitles(prev => ({ ...prev, sport: [] }));
   };
 
   const updateCheckin = (index: number, patch: Partial<TripCheckin>) => {
@@ -738,6 +804,7 @@ function TripSettingsDialog({
       ...prev,
       checkins: [...(prev.checkins ?? []), { category: '', title: '' }],
     }));
+    setInvalidTitles(prev => ({ ...prev, checkin: [] }));
   };
 
   const removeCheckin = (index: number) => {
@@ -745,6 +812,7 @@ function TripSettingsDialog({
       ...prev,
       checkins: (prev.checkins ?? []).filter((_, i) => i !== index),
     }));
+    setInvalidTitles(prev => ({ ...prev, checkin: [] }));
   };
 
   // 每次打开时以当前已保存设置作为草稿；取消即丢弃
@@ -752,28 +820,45 @@ function TripSettingsDialog({
     if (open) {
       setDraft(settings);
       setError('');
+      setInvalidTitles({ sport: [], checkin: [] });
     }
   }, [open, settings]);
 
   const selectedMainCover = draft.mainCover || trip.cover || allPhotos[0] || '';
 
   const save = async () => {
+    // 空标题条目会被服务端静默丢弃，这里先拦截：不发请求、不关闭面板
+    const emptySport = notes.reduce<number[]>(
+      (acc, note, index) => (!note.title.trim() ? [...acc, index] : acc),
+      [],
+    );
+    const emptyCheckin = checkins.reduce<number[]>(
+      (acc, item, index) => (!item.title.trim() ? [...acc, index] : acc),
+      [],
+    );
+    if (emptySport.length > 0 || emptyCheckin.length > 0) {
+      setInvalidTitles({ sport: emptySport, checkin: emptyCheckin });
+      setError('');
+      const first =
+        emptySport.length > 0
+          ? noteTitleRefs.current[emptySport[0]]
+          : checkinTitleRefs.current[emptyCheckin[0]];
+      if (first) {
+        first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        first.focus({ preventScroll: true });
+      }
+      return;
+    }
+    setInvalidTitles({ sport: [], checkin: [] });
+
     const startDate = draft.startDate || firstDay?.date || '';
     const endDate = draft.endDate || lastDay?.date || '';
     if (startDate && endDate && startDate > endDate) {
       setError('结束日期不能早于开始日期');
       return;
     }
-    if (notes.some(note => !note.title.trim())) {
-      setError('请填写运动标题，或删除该条运动');
-      return;
-    }
     if (new Set(notes.map(note => note.day)).size !== notes.length) {
       setError('同一天只能有一条运动记录，请调整 Day');
-      return;
-    }
-    if (checkins.some(item => !item.title.trim())) {
-      setError('请填写打卡标题，或删除该条打卡');
       return;
     }
 
@@ -1052,13 +1137,32 @@ function TripSettingsDialog({
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-[11px] text-white/50">标题</Label>
+                        <Label className="text-[11px] text-white/50">
+                          标题
+                          <span aria-hidden="true" className="ml-0.5 text-red-500">
+                            *
+                          </span>
+                        </Label>
                         <Input
+                          ref={el => {
+                            noteTitleRefs.current[noteIndex] = el;
+                          }}
                           value={note.title}
                           maxLength={80}
                           placeholder="例如：麦理浩径一二段"
-                          onChange={e => updateNote(noteIndex, { title: e.target.value })}
-                          className="bg-black/40 border-[#CEA472]/30"
+                          aria-invalid={invalidTitles.sport.includes(noteIndex)}
+                          aria-required="true"
+                          onChange={e => {
+                            const title = e.target.value;
+                            updateNote(noteIndex, { title });
+                            if (title.trim()) setTitleInvalid('sport', noteIndex, false);
+                          }}
+                          onBlur={e =>
+                            setTitleInvalid('sport', noteIndex, !e.target.value.trim())
+                          }
+                          className={titleInputClass(
+                            invalidTitles.sport.includes(noteIndex),
+                          )}
                         />
                       </div>
                     </div>
@@ -1179,13 +1283,32 @@ function TripSettingsDialog({
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-[11px] text-white/50">标题</Label>
+                        <Label className="text-[11px] text-white/50">
+                          标题
+                          <span aria-hidden="true" className="ml-0.5 text-red-500">
+                            *
+                          </span>
+                        </Label>
                         <Input
+                          ref={el => {
+                            checkinTitleRefs.current[index] = el;
+                          }}
                           value={item.title}
                           maxLength={80}
                           placeholder="例如：开平碉楼与村落"
-                          onChange={e => updateCheckin(index, { title: e.target.value })}
-                          className="bg-black/40 border-[#CEA472]/30"
+                          aria-invalid={invalidTitles.checkin.includes(index)}
+                          aria-required="true"
+                          onChange={e => {
+                            const title = e.target.value;
+                            updateCheckin(index, { title });
+                            if (title.trim()) setTitleInvalid('checkin', index, false);
+                          }}
+                          onBlur={e =>
+                            setTitleInvalid('checkin', index, !e.target.value.trim())
+                          }
+                          className={titleInputClass(
+                            invalidTitles.checkin.includes(index),
+                          )}
                         />
                       </div>
                     </div>
@@ -1245,6 +1368,13 @@ function TripSettingsDialog({
           </section>
         </div>
 
+        {titleIssues.length > 0 && (
+          <ul role="alert" className="space-y-1 text-sm text-red-400">
+            {titleIssues.map(issue => (
+              <li key={issue.key}>{issue.message}</li>
+            ))}
+          </ul>
+        )}
         {error && <p className="text-sm text-red-400">保存失败：{error}</p>}
         <div className="flex justify-end gap-3 pt-2">
           <Button
