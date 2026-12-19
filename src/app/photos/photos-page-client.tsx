@@ -749,7 +749,7 @@ function PhotoGalleryContent() {
               <div className="flex flex-col items-center justify-center h-64 text-gray-500 animate-section-in" style={{ animationDelay: '400ms' }}>
                 <Camera className="w-12 h-12 mb-4 opacity-50" />
                 <p>暂无照片</p>
-                <p className="text-sm mt-1">点击右上角"管理"添加照片</p>
+                <p className="text-sm mt-1">点击右上角&quot;管理&quot;添加照片</p>
               </div>
             ) : (
               <div 
