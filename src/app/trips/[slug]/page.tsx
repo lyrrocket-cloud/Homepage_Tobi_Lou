@@ -24,6 +24,13 @@ function formatTripRange(startDate?: string, endDate?: string, month?: string): 
   return '';
 }
 
+// 分享卡片用 1600 宽缩略图，避免抓原图（/api/image 已支持 w 参数）
+function ogImageUrl(cover: string): string {
+  const url = new URL(tripImageUrl(cover), SITE_URL);
+  url.searchParams.set('w', '1600');
+  return url.toString();
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -51,9 +58,7 @@ export async function generateMetadata({
       title,
       description,
       type: 'article',
-      ...(cover
-        ? { images: [new URL(tripImageUrl(cover), SITE_URL).toString()] }
-        : {}),
+      ...(cover ? { images: [ogImageUrl(cover)] } : {}),
     },
   };
 }
