@@ -33,6 +33,23 @@ export async function getThumbnail(key: string, width: number): Promise<Buffer> 
 
   const quality = WIDTH_QUALITY[width] ?? 78;
   const source = await readLocalFile(key);
+
+  // 源图本身已是 WebP 且宽度没超过目标：直接透传原字节。
+  // 再走一次 .webp({ quality }) 只是有损重编码（降质 + 白耗 CPU），字节完全没必要变化。
+  // 仅当无需旋转（orientation 为 1 或缺省）时才透传，避免横竖颠倒。
+  const metadata = await sharp(source).metadata();
+  const upright = metadata.orientation === undefined || metadata.orientation === 1;
+  if (
+    metadata.format === 'webp' &&
+    upright &&
+    typeof metadata.width === 'number' &&
+    metadata.width <= width
+  ) {
+    await fs.mkdir(path.dirname(cachePath), { recursive: true });
+    await fs.writeFile(cachePath, source);
+    return source;
+  }
+
   const buffer = await sharp(source)
     .rotate()
     .resize({ width, withoutEnlargement: true })
