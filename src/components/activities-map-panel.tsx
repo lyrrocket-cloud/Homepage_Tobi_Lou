@@ -133,9 +133,10 @@ export function ActivitiesMapPanel({
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden lg:block"
           style={{
-            width: panelWidth + 96,
+            // 面板左缘距右缘正好 panelWidth，落在 360/580 ≈ 62% 处，此处仍保持 0.9 不透明度
+            width: panelWidth + 220,
             background:
-              'linear-gradient(to left, rgba(10,10,15,0.92) 0%, rgba(10,10,15,0.7) 48%, rgba(10,10,15,0) 100%)',
+              'linear-gradient(to left, rgba(10,10,15,0.94) 0%, rgba(10,10,15,0.9) 62%, rgba(10,10,15,0) 100%)',
           }}
         />
       )}
