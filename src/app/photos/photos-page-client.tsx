@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
 import { beginPhotoTransition } from '@/lib/photo-transition';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -758,12 +759,13 @@ function PhotoGalleryContent() {
                 {/* 行程相册由旅行集自动生成；点击进入该行程的照片视图 */}
                 {gridItems.map((item, idx) =>
                   item.kind === 'album' ? (
-                    <Card
+                    <Link
                       key={`trip-${item.album.slug}`}
+                      href={`/trips/${item.album.slug}?view=photos`}
                       data-trip-album={item.album.slug}
-                      className="photo-card group border-0 rounded-none bg-black/40 backdrop-blur-sm hover:bg-black/60 transition-all duration-500 cursor-pointer overflow-hidden"
+                      aria-label={`进入【${item.album.title}】的照片`}
+                      className="photo-card group flex flex-col gap-6 py-6 border-0 rounded-none shadow-sm bg-black/40 backdrop-blur-sm hover:bg-black/60 transition-all duration-500 cursor-pointer overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#CEA472]"
                       style={{ ['--pc-delay' as string]: `${idx * 40}ms` }}
-                      onClick={() => router.push(`/trips/${item.album.slug}?view=photos`)}
                     >
                       <div className="relative aspect-[4/3] overflow-hidden">
                         <Image
@@ -792,7 +794,7 @@ function PhotoGalleryContent() {
                           </div>
                         </div>
                       </CardContent>
-                    </Card>
+                    </Link>
                   ) : (
                     <Card
                       key={item.photo.id}
