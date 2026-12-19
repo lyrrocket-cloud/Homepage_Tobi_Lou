@@ -70,7 +70,7 @@ interface ActivitiesPageClientProps {
   checkins: ActivityCheckinPayload[];
 }
 
-// 打卡分类固定优先级：常见分类在前，未列出的分类按条目数降序排在后面
+// 打卡分类：固定分类始终出现在筛选条里（顺序固定），未列出的自定义分类按名称追加在后面
 const CHECKIN_CATEGORY_ORDER = ['世界遗产', '名山', '酒店', '美食'];
 
 // 分组固定优先级：常见类型在前，未列出的类型按条目数降序排在后面
@@ -103,9 +103,16 @@ function coverUrl(cover: string | undefined, width: number): string {
   return sizedImageUrl(tripImageUrl(cover), width);
 }
 
-function byDateDesc(a: ActivityItemPayload, b: ActivityItemPayload): number {
-  const diff = b.date.localeCompare(a.date);
-  return diff !== 0 ? diff : a.tripTitle.localeCompare(b.tripTitle);
+// 列表只按日期倒序：日期相同的保持条目在数据里的原有顺序，
+// 不引入类型/分类等次级排序（Array.sort 本身稳定，这里显式用原始下标兜底）
+function sortByDateDesc<T extends { date: string }>(items: T[]): T[] {
+  return items
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => {
+      const diff = b.item.date.localeCompare(a.item.date);
+      return diff !== 0 ? diff : a.index - b.index;
+    })
+    .map(({ item }) => item);
 }
 
 function metricText(metric?: TripHikingMetric, fallbackUnit = ''): string {
@@ -120,18 +127,54 @@ export function ActivitiesPageClient({
 }: ActivitiesPageClientProps) {
   const sportsMapRef = useRef<HTMLDivElement | null>(null);
   const checkinMapRef = useRef<HTMLDivElement | null>(null);
+  const checkinSectionRef = useRef<HTMLElement | null>(null);
+
+  // 打卡区在首屏以下：首次接近视口才初始化 Leaflet，省掉首屏一整套瓦片请求。
+  // 只置 true、从不回退，保证滚回上方时地图不销毁重建（回来不重新拉瓦片）。
+  const [checkinMapReady, setCheckinMapReady] = useState(false);
 
   // null 表示「全部」：初始不选中任何活动，地图展示全部点位/轨迹总览，
   // 只有用户点击条目（或地图点位）才 flyTo 到单条
   const [sportKey, setSportKey] = useState<string | null>(null);
   // 打卡按条目选中（不再是按行程聚合）
   const [checkinKey, setCheckinKey] = useState<string | null>(null);
-  // 运动筛选：只作用于「运动」块（记录列表 + 地图点位/轨迹）；打卡块按分类分组，不参与筛选
+  // 运动筛选：作用于「运动」块（记录列表 + 地图点位/轨迹）
   const [filter, setFilter] = useState<string>(ALL_FILTER);
+  // 打卡筛选：作用于「打卡」块（记录列表 + 地图点位），筛选项为打卡分类
+  const [checkinFilter, setCheckinFilter] = useState<string>(ALL_FILTER);
+
+  // 打卡区紧贴首屏下沿（桌面端面板高度≈100svh，打卡区顶边只在首屏下方约 20px），
+  // 任何正向 rootMargin 都会在首屏就触发，所以「进入视口」即初始化，不再额外预取。
+  useEffect(() => {
+    if (checkinMapReady) return;
+    const el = checkinSectionRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setCheckinMapReady(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        setCheckinMapReady(true);
+        observer.disconnect();
+      },
+      { rootMargin: '0px', threshold: 0 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [checkinMapReady]);
+
+  // 两块列表都只有一份：按日期倒序平铺，不再按类型/分类分组
+  const sortedActivities = useMemo(() => sortByDateDesc(activities), [activities]);
+  const sortedCheckins = useMemo(() => sortByDateDesc(checkins), [checkins]);
 
   const sportActivities = useMemo(
-    () => (filter === ALL_FILTER ? activities : activities.filter(item => item.type === filter)),
-    [activities, filter],
+    () =>
+      filter === ALL_FILTER
+        ? sortedActivities
+        : sortedActivities.filter(item => item.type === filter),
+    [sortedActivities, filter],
   );
 
   const typeCounts = useMemo(() => {
@@ -147,28 +190,6 @@ export function ActivitiesPageClient({
       .sort((a, b) => a.localeCompare(b));
     return [ALL_FILTER, ...FILTER_TYPES, ...extra];
   }, [typeCounts]);
-
-  const sections = useMemo(() => {
-    const grouped = new Map<string, ActivityItemPayload[]>();
-    for (const item of sportActivities) {
-      const bucket = grouped.get(item.type);
-      if (bucket) bucket.push(item);
-      else grouped.set(item.type, [item]);
-    }
-    return [...grouped.entries()]
-      .map(([type, items]) => ({ type, items: items.slice().sort(byDateDesc) }))
-      .sort((a, b) => {
-        const aRank = TYPE_ORDER.indexOf(a.type);
-        const bRank = TYPE_ORDER.indexOf(b.type);
-        if (aRank !== -1 || bRank !== -1) {
-          if (aRank === -1) return 1;
-          if (bRank === -1) return -1;
-          return aRank - bRank;
-        }
-        if (a.items.length !== b.items.length) return b.items.length - a.items.length;
-        return a.type.localeCompare(b.type);
-      });
-  }, [sportActivities]);
 
   // 运动地图只用「配置了活动说明的 Day」的点位，并剔除航拍/机舱等偏离轨迹的点
   const sportDayKeys = useMemo(() => {
@@ -202,36 +223,37 @@ export function ActivitiesPageClient({
     return points;
   }, [trips, sportDayKeys, sportActivities]);
 
-  // 打卡分类分组：固定优先级在前，其余按条目数降序；空分类不渲染
-  const checkinGroups = useMemo(() => {
-    const grouped = new Map<string, ActivityCheckinPayload[]>();
+  const checkinCategoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
     for (const item of checkins) {
-      const bucket = grouped.get(item.category);
-      if (bucket) bucket.push(item);
-      else grouped.set(item.category, [item]);
+      counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
     }
-    return [...grouped.entries()]
-      .map(([category, items]) => ({ category, items }))
-      .sort((a, b) => {
-        const aRank = CHECKIN_CATEGORY_ORDER.indexOf(a.category);
-        const bRank = CHECKIN_CATEGORY_ORDER.indexOf(b.category);
-        if (aRank !== -1 || bRank !== -1) {
-          if (aRank === -1) return 1;
-          if (bRank === -1) return -1;
-          return aRank - bRank;
-        }
-        if (a.items.length !== b.items.length) return b.items.length - a.items.length;
-        return a.category.localeCompare(b.category);
-      });
+    return counts;
   }, [checkins]);
 
-  // 打卡地图只画自定义条目的点位：每条一个独立 Day 键（序号 + 1），便于单点高亮
+  // 固定分类始终显示（无条目时置灰不可点）；数据里额外出现的自定义分类追加在后面
+  const checkinFilterOptions = useMemo(() => {
+    const extra = [...checkinCategoryCounts.keys()]
+      .filter(category => !CHECKIN_CATEGORY_ORDER.includes(category))
+      .sort((a, b) => a.localeCompare(b));
+    return [ALL_FILTER, ...CHECKIN_CATEGORY_ORDER, ...extra];
+  }, [checkinCategoryCounts]);
+
+  const visibleCheckins = useMemo(
+    () =>
+      checkinFilter === ALL_FILTER
+        ? sortedCheckins
+        : sortedCheckins.filter(item => item.category === checkinFilter),
+    [sortedCheckins, checkinFilter],
+  );
+
+  // 打卡地图只画筛选后条目的点位：每条一个独立 Day 键（序号 + 1），便于单点高亮
   const checkinPoints = useMemo(
     () =>
-      checkins.flatMap((item, index) =>
+      visibleCheckins.flatMap((item, index) =>
         item.gps ? [{ lat: item.gps.lat, lng: item.gps.lng, day: index + 1 }] : [],
       ),
-    [checkins],
+    [visibleCheckins],
   );
 
   const trackSlugs = useMemo(() => {
@@ -292,10 +314,10 @@ export function ActivitiesPageClient({
     [sportActivities, sportKey],
   );
   const selectedCheckinIndex = useMemo(
-    () => checkins.findIndex(item => item.key === checkinKey),
-    [checkins, checkinKey],
+    () => visibleCheckins.findIndex(item => item.key === checkinKey),
+    [visibleCheckins, checkinKey],
   );
-  const selectedCheckin = selectedCheckinIndex >= 0 ? checkins[selectedCheckinIndex] : null;
+  const selectedCheckin = selectedCheckinIndex >= 0 ? visibleCheckins[selectedCheckinIndex] : null;
 
   const sportsActiveDay = selectedSport
     ? selectedSport.tripIndex * DAY_STRIDE + selectedSport.day
@@ -311,8 +333,57 @@ export function ActivitiesPageClient({
     window.scrollTo({ top: window.scrollY + rect.top - NAV_OFFSET, behavior: 'smooth' });
   };
 
-  const checkinCategoryCount = checkinGroups.length;
+  // 副标题汇总：全览时按固定顺序列出各类型/分类的出现次数（0 条不列，自定义排在后）
+  const sportSummary = useMemo(() => {
+    // 顺序沿用 TYPE_ORDER（徒步、骑行、桨板、冲浪、瀑降），其余类型按名称排在后面
+    const rank = (type: string) => {
+      const index = TYPE_ORDER.indexOf(type);
+      return index === -1 ? TYPE_ORDER.length : index;
+    };
+    return [...typeCounts.entries()]
+      .filter(([, count]) => count > 0)
+      .sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0]))
+      .map(([type, count]) => `${count}次${type}`)
+      .join('，');
+  }, [typeCounts]);
+  const checkinSummary = useMemo(
+    () =>
+      checkinFilterOptions
+        .filter(category => category !== ALL_FILTER)
+        .map(category => ({ category, count: checkinCategoryCounts.get(category) ?? 0 }))
+        .filter(item => item.count > 0)
+        .map(item => `${item.count}个${item.category}`)
+        .join('，'),
+    [checkinFilterOptions, checkinCategoryCounts],
+  );
+
   const trackCount = visibleTrack?.features.length ?? 0;
+
+  // 打卡区左上角说明：占位阶段地图面板不渲染，这段文字要单独保留在浮层上
+  const checkinCaption = (
+    <div>
+      <div className="text-xl font-semibold leading-snug text-white sm:text-2xl">
+        {selectedCheckin
+          ? selectedCheckin.title
+          : checkinFilter === ALL_FILTER
+            ? '全部'
+            : `全部${checkinFilter}`}
+      </div>
+      <div className="mt-2 text-[13px] text-white/55">
+        {selectedCheckin
+          ? [selectedCheckin.date, selectedCheckin.category, selectedCheckin.tripTitle]
+              .filter(Boolean)
+              .join(' · ')
+          : checkinFilter === ALL_FILTER
+            ? checkinSummary
+            : `${checkinFilter}，${checkinCategoryCounts.get(checkinFilter) ?? 0}个${checkinFilter}`}
+      </div>
+    </div>
+  );
+
+  // 占位块与地图面板同高同底色，滚动位置/布局不跳
+  const checkinMapHeightClassName =
+    'h-[76svh] min-h-[420px] lg:h-[calc(100svh-6.5rem)] lg:min-h-[560px]';
 
   return (
     <main className="relative z-10 min-h-screen pt-11 pb-24">
@@ -370,25 +441,16 @@ export function ActivitiesPageClient({
                             ]
                               .filter(Boolean)
                               .join(' · ')
-                          : [...typeCounts.entries()]
-                              .filter(([, count]) => count > 0)
-                              .sort((a, b) => {
-                                const ra = TYPE_ORDER.indexOf(a[0]);
-                                const rb = TYPE_ORDER.indexOf(b[0]);
-                                if (ra === -1 && rb === -1) return a[0].localeCompare(b[0]);
-                                if (ra === -1) return 1;
-                                if (rb === -1) return -1;
-                                return ra - rb;
-                              })
-                              .map(([type, count]) => `${type} ${count}`)
-                              .join('、')}
+                          : filter === ALL_FILTER
+                            ? sportSummary
+                            : `${filter}，${typeCounts.get(filter) ?? 0}次${filter}`}
                       </div>
                     </div>
                   }
                 />
 
                 {/* 浮层内容：桌面=右侧栏，移动端=底部抽屉；无背景板，靠文字阴影保证可读性 */}
-                <div className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[32svh] flex-col lg:top-6 lg:bottom-12 lg:left-auto lg:right-0 lg:h-auto lg:w-[360px]">
+                <div className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col lg:top-6 lg:bottom-12 lg:left-auto lg:right-0 lg:h-auto lg:max-h-none lg:w-[360px]">
                   <div className="px-4 pb-2 pt-3 lg:pt-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-2xl font-semibold text-white">运动</span>
@@ -437,84 +499,82 @@ export function ActivitiesPageClient({
                     </div>
                   </div>
 
-                  <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent">
-                    {sections.map((group, groupIndex) => (
-                    <div key={group.type} className="space-y-2">
-                      <div
-                        className="flex items-baseline gap-2 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] animate-section-in"
-                        style={{ animationDelay: `${groupIndex * 60}ms` }}
-                      >
-                        <h3 className="text-[13px] font-medium text-white">{group.type}</h3>
-                      </div>
-
-                      <div className="space-y-2">
-                        {group.items.map((item, index) => {
-                          const active = item.key === sportKey;
-                          // 关联了照片就用这张照片做封面，取消关联回到行程封面
-                          const cover = coverUrl(item.photo ?? item.cover, 200);
-                          return (
-                            <div
-                              key={item.key}
-                              className="photo-card relative"
-                              style={{ ['--pc-delay' as string]: `${index * 40}ms` }}
-                            >
-                              <button
-                                type="button"
-                                aria-pressed={active}
-                                onClick={() => {
-                                  // 再次点击同一条 = 回到全览
-                                  setSportKey(prev => (prev === item.key ? null : item.key));
-                                  revealMap(sportsMapRef);
-                                }}
-                                className={`group flex w-full items-stretch gap-3 overflow-hidden text-left transition-colors duration-500 ${
-                                  active
-                                    ? 'bg-[#CEA472]/10'
-                                    : 'bg-black/40 backdrop-blur-sm hover:bg-black/60'
-                                }`}
-                              >
-                                <div className="relative w-[84px] shrink-0 self-stretch overflow-hidden bg-black/40 sm:w-[92px]">
-                                  {cover && (
-                                    <Image
-                                      src={cover}
-                                      alt=""
-                                      fill
-                                      sizes="92px"
-                                      className="object-cover transition-transform duration-700 group-hover:scale-110"
-                                    />
-                                  )}
-                                </div>
-                                <div className="min-w-0 flex-1 py-2 pr-3">
-                                  <h4
-                                    className={`truncate text-sm font-semibold transition-colors ${
-                                      active ? 'text-[#CEA472]' : 'text-white group-hover:text-[#CEA472]'
-                                    }`}
-                                  >
-                                    {item.title}
-                                  </h4>
-                                  <p className="mt-0.5 truncate text-[11px] text-white/40">
-                                    {[item.tripTitle, item.location].filter(Boolean).join(' · ')}
-                                  </p>
-                                  <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-white/50">
-                                    <span className="inline-flex items-center gap-1">
-                                      <Calendar className="h-3 w-3 text-[#CEA472]/70" />
-                                      {item.date}
-                                    </span>
-                                  </div>
-                                </div>
-                              </button>
-                              {/* 选中金线：独立覆盖层，图片/内容不会压住它 */}
-                              {active && (
-                                <span
-                                  aria-hidden="true"
-                                  className="pointer-events-none absolute inset-0 z-10 ring-1 ring-inset ring-[#CEA472]"
+                  <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent">
+                    {sportActivities.map((item, index) => {
+                      const active = item.key === sportKey;
+                      // 关联了照片就用这张照片做封面，取消关联回到行程封面
+                      const cover = coverUrl(item.photo ?? item.cover, 200);
+                      // 附加信息行：优先用该活动的统计（里程 · 爬升），没有统计时回退到类型
+                      const statText = [
+                        metricText(item.distance, 'km'),
+                        metricText(item.ascent, 'm'),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ');
+                      return (
+                        <div
+                          key={item.key}
+                          className="photo-card relative"
+                          style={{ ['--pc-delay' as string]: `${index * 40}ms` }}
+                        >
+                          <button
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => {
+                              // 再次点击同一条 = 回到全览
+                              setSportKey(prev => (prev === item.key ? null : item.key));
+                              revealMap(sportsMapRef);
+                            }}
+                            className={`group flex w-full items-stretch gap-3 overflow-hidden text-left transition-colors duration-500 ${
+                              active
+                                ? 'bg-[#CEA472]/10'
+                                : 'bg-black/40 backdrop-blur-sm hover:bg-black/60'
+                            }`}
+                          >
+                            <div className="relative w-[84px] shrink-0 self-stretch overflow-hidden bg-black/40 sm:w-[92px]">
+                              {cover && (
+                                <Image
+                                  src={cover}
+                                  alt=""
+                                  fill
+                                  sizes="92px"
+                                  className="object-cover transition-transform duration-700 group-hover:scale-110"
                                 />
                               )}
                             </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
+                            <div className="min-w-0 flex-1 py-2 pr-3">
+                              <h4
+                                className={`truncate text-sm font-semibold transition-colors ${
+                                  active ? 'text-[#CEA472]' : 'text-white group-hover:text-[#CEA472]'
+                                }`}
+                              >
+                                {item.title}
+                              </h4>
+                              <p className="mt-0.5 truncate text-[11px] text-white/40">
+                                {[item.tripTitle, item.location].filter(Boolean).join(' · ')}
+                              </p>
+                              <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-white/50">
+                                <span className="inline-flex items-center gap-1">
+                                  <Calendar className="h-3 w-3 text-[#CEA472]/70" />
+                                  {item.date}
+                                </span>
+                                <span className="truncate text-[#CEA472]/70">{item.type}</span>
+                              </div>
+                              <p className="mt-0.5 truncate text-[11px] text-white/40">
+                                {statText || item.type}
+                              </p>
+                            </div>
+                          </button>
+                          {/* 选中金线：独立覆盖层，图片/内容不会压住它 */}
+                          {active && (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0 z-10 ring-1 ring-inset ring-[#CEA472]"
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -522,7 +582,7 @@ export function ActivitiesPageClient({
           </section>
 
           {/* ===================== 打卡 ===================== */}
-          <section aria-labelledby="activities-checkin">
+          <section ref={checkinSectionRef} aria-labelledby="activities-checkin">
             <h2 id="activities-checkin" className="sr-only">
               打卡
             </h2>
@@ -534,130 +594,165 @@ export function ActivitiesPageClient({
               </div>
             ) : (
               <div ref={checkinMapRef} className="relative">
-                <ActivitiesMapPanel
-                  label="打卡点位地图"
-                  points={checkinPoints}
-                  activeDay={checkinActiveDay}
-                  fitAllWhenIdle
-                  onSelectDay={day => {
-                    const matched = checkins[day - 1];
-                    if (matched) setCheckinKey(matched.key);
-                  }}
-                  heightClassName="h-[76svh] min-h-[420px] lg:h-[calc(100svh-6.5rem)] lg:min-h-[560px]"
-                  panelWidth={360}
-                  caption={
-                    <div>
-                      <div className="text-xl font-semibold leading-snug text-white sm:text-2xl">
-                        {selectedCheckin ? selectedCheckin.title : '全部'}
-                      </div>
-                      <div className="mt-2 text-[13px] text-white/55">
-                        {selectedCheckin
-                          ? [selectedCheckin.date, selectedCheckin.category, selectedCheckin.tripTitle]
-                              .filter(Boolean)
-                              .join(' · ')
-                          : `${checkins.length} 个打卡 · ${checkinCategoryCount} 个分类`}
+                {checkinMapReady ? (
+                  <ActivitiesMapPanel
+                    label="打卡点位地图"
+                    points={checkinPoints}
+                    activeDay={checkinActiveDay}
+                    fitAllWhenIdle
+                    onSelectDay={day => {
+                      const matched = visibleCheckins[day - 1];
+                      if (matched) setCheckinKey(matched.key);
+                    }}
+                    heightClassName={checkinMapHeightClassName}
+                    panelWidth={360}
+                    caption={checkinCaption}
+                  />
+                ) : (
+                  // 未进入视口：占位块与面板同高同底色，左上角说明文字照常显示
+                  <>
+                    <div
+                      aria-hidden="true"
+                      className={`bg-[#0a0a0f] ${checkinMapHeightClassName}`}
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 px-4 pt-6 sm:px-6 sm:pt-6">
+                      <div
+                        className="min-w-0"
+                        style={{
+                          textShadow: '0 1px 3px rgba(0,0,0,0.95), 0 0 18px rgba(0,0,0,0.7)',
+                        }}
+                      >
+                        {checkinCaption}
                       </div>
                     </div>
-                  }
-                />
+                  </>
+                )}
 
                 {/* 浮层内容：桌面=右侧栏，移动端=底部抽屉；无背景板，靠文字阴影保证可读性 */}
-                <div className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[32svh] flex-col lg:top-6 lg:bottom-12 lg:left-auto lg:right-0 lg:h-auto lg:w-[360px]">
-                  <div className="flex items-center justify-between gap-2 px-4 py-2.5 lg:pt-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]">
-                    <span className="truncate text-2xl font-semibold text-white">打卡</span>
+                <div className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col lg:top-6 lg:bottom-12 lg:left-auto lg:right-0 lg:h-auto lg:max-h-none lg:w-[360px]">
+                  <div className="px-4 pb-2 pt-3 lg:pt-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-2xl font-semibold text-white">打卡</span>
+                    </div>
+                    {/* 分类筛选：形式与运动筛选条一致，筛选项为打卡分类 */}
+                    <div
+                      role="group"
+                      aria-label="打卡分类筛选"
+                      className="mt-1 flex flex-nowrap items-center gap-x-1 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    >
+                      <span className="shrink-0 text-[13px] text-white/45">类型：</span>
+                      <button
+                        type="button"
+                        aria-pressed={checkinFilter === ALL_FILTER}
+                        onClick={() => setCheckinFilter(ALL_FILTER)}
+                        className={`animate-chip-in shrink-0 px-1.5 py-1 text-[13px] font-medium transition-colors ${
+                          checkinFilter === ALL_FILTER
+                            ? 'text-[#CEA472]'
+                            : 'text-white/80 hover:text-[#CEA472]'
+                        }`}
+                      >
+                        全部
+                      </button>
+                      <span className="shrink-0 text-[#CEA472]/30">|</span>
+                      {checkinFilterOptions
+                        .filter(category => category !== ALL_FILTER)
+                        .map(category => {
+                          const active = checkinFilter === category;
+                          const count = checkinCategoryCounts.get(category) ?? 0;
+                          const disabled = count === 0;
+                          return (
+                            <button
+                              key={category}
+                              type="button"
+                              disabled={disabled}
+                              aria-pressed={active}
+                              onClick={() => setCheckinFilter(category)}
+                              className={`animate-chip-in shrink-0 px-1.5 py-1 text-[13px] font-medium transition-colors ${
+                                active ? 'text-[#CEA472]' : 'text-white/80 hover:text-[#CEA472]'
+                              } ${disabled ? 'cursor-not-allowed opacity-40' : ''}`}
+                            >
+                              {category}
+                            </button>
+                          );
+                        })}
+                    </div>
                   </div>
 
-                  <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent">
-                    {checkinGroups.map((group, groupIndex) => (
-                      <div key={group.category} className="space-y-2">
+                  <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent">
+                    {visibleCheckins.map((item, index) => {
+                      const active = item.key === checkinKey;
+                      // 关联照片优先作为封面，未关联时回退到行程封面
+                      const cover = coverUrl(item.photo || item.cover, 200);
+                      return (
                         <div
-                          className="flex items-baseline gap-2 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] animate-section-in"
-                          style={{ animationDelay: `${groupIndex * 60}ms` }}
+                          key={item.key}
+                          className="photo-card relative"
+                          style={{ ['--pc-delay' as string]: `${index * 40}ms` }}
                         >
-                          <h3 className="text-[13px] font-medium text-white">{group.category}</h3>
-                          <span className="text-[11px] text-[#CEA472]/70">
-                            {group.items.length}
-                          </span>
-                        </div>
-
-                        <div className="space-y-2">
-                          {group.items.map((item, index) => {
-                            const active = item.key === checkinKey;
-                            // 关联照片优先作为封面，未关联时回退到行程封面
-                            const cover = coverUrl(item.photo || item.cover, 200);
-                            return (
-                              <div
-                                key={item.key}
-                                className="photo-card relative"
-                                style={{ ['--pc-delay' as string]: `${index * 40}ms` }}
+                          <button
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => {
+                              // 再次点击同一条 = 回到全览
+                              setCheckinKey(prev => (prev === item.key ? null : item.key));
+                              revealMap(checkinMapRef);
+                            }}
+                            className={`group flex w-full items-stretch gap-3 overflow-hidden text-left transition-colors duration-500 ${
+                              active
+                                ? 'bg-[#CEA472]/10'
+                                : 'bg-black/40 backdrop-blur-sm hover:bg-black/60'
+                            }`}
+                          >
+                            <div className="relative w-[84px] shrink-0 self-stretch overflow-hidden bg-black/40 sm:w-[92px]">
+                              {cover && (
+                                <Image
+                                  src={cover}
+                                  alt=""
+                                  fill
+                                  sizes="92px"
+                                  className="object-cover transition-transform duration-700 group-hover:scale-110"
+                                />
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1 py-2 pr-3">
+                              <h4
+                                className={`truncate text-sm font-semibold transition-colors ${
+                                  active
+                                    ? 'text-[#CEA472]'
+                                    : 'text-white group-hover:text-[#CEA472]'
+                                }`}
                               >
-                                <button
-                                  type="button"
-                                  aria-pressed={active}
-                                  onClick={() => {
-                                    // 再次点击同一条 = 回到全览
-                                    setCheckinKey(prev => (prev === item.key ? null : item.key));
-                                    revealMap(checkinMapRef);
-                                  }}
-                                  className={`group flex w-full items-stretch gap-3 overflow-hidden text-left transition-colors duration-500 ${
-                                    active
-                                      ? 'bg-[#CEA472]/10'
-                                      : 'bg-black/40 backdrop-blur-sm hover:bg-black/60'
-                                  }`}
-                                >
-                                  <div className="relative w-[84px] shrink-0 self-stretch overflow-hidden bg-black/40 sm:w-[92px]">
-                                    {cover && (
-                                      <Image
-                                        src={cover}
-                                        alt=""
-                                        fill
-                                        sizes="92px"
-                                        className="object-cover transition-transform duration-700 group-hover:scale-110"
-                                      />
-                                    )}
-                                  </div>
-                                  <div className="min-w-0 flex-1 py-2 pr-3">
-                                    <h4
-                                      className={`truncate text-sm font-semibold transition-colors ${
-                                        active
-                                          ? 'text-[#CEA472]'
-                                          : 'text-white group-hover:text-[#CEA472]'
-                                      }`}
-                                    >
-                                      {item.title}
-                                    </h4>
-                                    <p className="mt-0.5 truncate text-[11px] text-white/40">
-                                      {[item.tripTitle, item.location].filter(Boolean).join(' · ')}
-                                    </p>
-                                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-white/50">
-                                      <span className="inline-flex items-center gap-1">
-                                        <Calendar className="h-3 w-3 text-[#CEA472]/70" />
-                                        {item.date}
-                                      </span>
-                                      <span className="truncate text-[#CEA472]/70">
-                                        {item.category}
-                                      </span>
-                                    </div>
-                                    {item.note && (
-                                      <p className="mt-0.5 truncate text-[11px] text-white/40">
-                                        {item.note}
-                                      </p>
-                                    )}
-                                  </div>
-                                </button>
-                                {/* 选中金线：独立覆盖层，图片/内容不会压住它 */}
-                                {active && (
-                                  <span
-                                    aria-hidden="true"
-                                    className="pointer-events-none absolute inset-0 z-10 ring-1 ring-inset ring-[#CEA472]"
-                                  />
-                                )}
+                                {item.title}
+                              </h4>
+                              <p className="mt-0.5 truncate text-[11px] text-white/40">
+                                {[item.tripTitle, item.location].filter(Boolean).join(' · ')}
+                              </p>
+                              <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-white/50">
+                                <span className="inline-flex items-center gap-1">
+                                  <Calendar className="h-3 w-3 text-[#CEA472]/70" />
+                                  {item.date}
+                                </span>
+                                <span className="truncate text-[#CEA472]/70">
+                                  {item.category}
+                                </span>
                               </div>
-                            );
-                          })}
+                              {item.note && (
+                                <p className="mt-0.5 truncate text-[11px] text-white/40">
+                                  {item.note}
+                                </p>
+                              )}
+                            </div>
+                          </button>
+                          {/* 选中金线：独立覆盖层，图片/内容不会压住它 */}
+                          {active && (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0 z-10 ring-1 ring-inset ring-[#CEA472]"
+                            />
+                          )}
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               </div>
