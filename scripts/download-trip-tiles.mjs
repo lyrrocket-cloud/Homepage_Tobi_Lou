@@ -20,6 +20,7 @@
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 
 const ROOT = process.cwd();
@@ -369,6 +370,17 @@ async function main() {
     publicManifestPath,
     JSON.stringify({ generatedAt: manifest.generatedAt, total: manifest.total, bytes: manifest.bytes, tiles: manifest.tiles })
   );
+
+  // 同步前端清单版本号：清单 URL 带 ?v=<内容哈希> 才命中 7 天 immutable 长缓存，
+  // 瓦片变了哈希就变，用户下次进入即拿到新清单，无需等缓存过期
+  const versionFile = path.join(ROOT, 'src/lib/tiles-manifest.ts');
+  const version = createHash('sha1').update(manifest.tiles.join('|')).digest('hex').slice(0, 8);
+  const versionSrc = await fsp.readFile(versionFile, 'utf8');
+  await fsp.writeFile(
+    versionFile,
+    versionSrc.replace(/(TILES_MANIFEST_VERSION = ')[^']*(')/, `$1${version}$2`)
+  );
+  console.log(`清单版本：${version}`);
 
   console.log(`完成：新下载 ${done}，跳过 ${skipped}，失败 ${failed}`);
   console.log(`本次新增 PNG 体积：${(bytes / 1024 / 1024).toFixed(1)} MB`);

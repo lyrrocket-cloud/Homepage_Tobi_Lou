@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { TripGpsPoint, TripTrackData } from '@/lib/trip-gps';
+import { TILES_MANIFEST_URL } from '@/lib/tiles-manifest';
 
 export interface TripMapPoint extends TripGpsPoint {
   day: number;
@@ -361,8 +362,9 @@ export function TripActivitiesMap({
       try {
         abort = new AbortController();
         const timer = window.setTimeout(() => abort?.abort(), 2500);
-        // no-cache：清单会随瓦片增量更新，走 304 校验即可，避免新瓦片被旧清单挡住
-        const res = await fetch('/tiles/manifest.json', { cache: 'no-cache', signal: abort.signal });
+        // 带版本参数的清单走 7 天 immutable 长缓存，重复进入不再产生请求；
+        // 瓦片更新时版本参数变化，直接换一个新 URL 拿新清单
+        const res = await fetch(TILES_MANIFEST_URL, { signal: abort.signal });
         window.clearTimeout(timer);
         if (res.ok) {
           const data = await res.json();

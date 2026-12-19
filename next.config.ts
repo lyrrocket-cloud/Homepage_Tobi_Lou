@@ -129,9 +129,21 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // 瓦片清单：小体积，走协商缓存即可，改动后能及时生效
+        // 瓦片清单：不带版本参数的请求仍走协商缓存（旧链接不会被长缓存卡住）
         source: '/tiles/manifest.json',
         headers: [{ key: 'Cache-Control', value: 'no-cache' }],
+      },
+      {
+        // 带 ?v=<清单内容哈希> 的瓦片清单：重复进入活动集不再重复下载；
+        // 瓦片更新时版本参数随之变化，用户立刻拿到新清单，无需等 max-age 过期
+        source: '/tiles/manifest.json',
+        has: [{ type: 'query', key: 'v' }],
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, immutable',
+          },
+        ],
       },
       {
         // dev 下 chunk 文件名不带 hash，若长缓存会导致浏览器执行旧 chunk 报错

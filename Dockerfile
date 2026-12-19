@@ -71,6 +71,9 @@ const nextConfig = {
       { source: '/tiles/manifest.json', headers: [
         { key: 'Cache-Control', value: 'no-cache' },
       ] },
+      { source: '/tiles/manifest.json', has: [{ type: 'query', key: 'v' }], headers: [
+        { key: 'Cache-Control', value: 'public, max-age=604800, immutable' },
+      ] },
       { source: '/_next/static/:path*', headers: [
         { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
       ] },
