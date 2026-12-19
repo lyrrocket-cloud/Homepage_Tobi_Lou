@@ -399,8 +399,16 @@ export function TripActivitiesMap({
       // 避免先请求未托管的 z13 边缘瓦片
       const initial = pointsRef.current.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
       const first = initial.find(p => p.day === activeDayRef.current) ?? initial[0];
-      if (first) map.setView([first.lat, first.lng], 12);
-      else map.setView(fallbackCenterRef.current ?? [23.05, 115.5], 9);
+      // 总览态（fitAll）不跳到第一个点：先落在兜底视野（同一轮 effect 内就会被 fitBounds 接管），
+      // 避免「先放大到某个点再拉回全览」的闪烁。
+      // Leaflet 必须先有初始视野才能操作图层（否则描点 setStyle 会报错），所以这里仍需一次 setView。
+      if (fitAllRef.current && first) {
+        map.setView(fallbackCenterRef.current ?? [23.05, 115.5], 9);
+      } else if (first) {
+        map.setView([first.lat, first.lng], 12);
+      } else {
+        map.setView(fallbackCenterRef.current ?? [23.05, 115.5], 9);
+      }
 
       // 轨迹专用 pane：位于瓦片(200)之上、描点 overlay(400) 之下
       const trackPane = map.createPane('tripTrackPane');
