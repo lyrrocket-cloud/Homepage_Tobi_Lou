@@ -15,6 +15,15 @@ interface ActivityMapPoint {
   day: number;
 }
 
+// 浮层内容（左上说明 / 右侧记录列表 / 渐变压暗层）的统一最大宽度：
+// 视口更宽时左右留白并水平居中，<= 该宽度时不再居中（地图本身始终横向铺满）。
+export const ACTIVITIES_CONTENT_MAX_WIDTH = 1440;
+// 容器左右内边距（桌面端生效）：再收一道，文字与列表不贴屏幕/容器边缘；
+// 与说明行的 lg:px-12（48px）必须一致，否则三块内容会错位。
+export const ACTIVITIES_CONTENT_PADDING = 48;
+// 右侧列表与压暗层的右缘：居中留白 + 内边距，与左上说明共用同一条内容边界
+export const ACTIVITIES_PANEL_RIGHT = `calc(max(0px, (100% - ${ACTIVITIES_CONTENT_MAX_WIDTH}px) / 2) + ${ACTIVITIES_CONTENT_PADDING}px)`;
+
 interface ActivitiesMapPanelProps {
   points: ActivityMapPoint[];
   track?: TripTrackData | null;
@@ -53,12 +62,28 @@ export function ActivitiesMapPanel({
 }: ActivitiesMapPanelProps) {
   // 桌面端（lg 及以上）右侧记录面板为浮层：取景避开它，轨迹不被压住
   const [wide, setWide] = useState(false);
+  // 内容居中 + 内边距后的右侧留白（像素）：取景要为「面板 + 留白」一起让位，否则轨迹会滑到列表下面
+  const [gutter, setGutter] = useState(0);
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
-    const sync = () => setWide(mq.matches);
+    const sync = () => {
+      setWide(mq.matches);
+      // 与 CSS 侧一致：留白按布局宽度（不含滚动条）计算，超出最大宽度时才对半分，再加内边距
+      const viewportWidth = document.documentElement.clientWidth;
+      setGutter(
+        mq.matches
+          ? Math.max(0, (viewportWidth - ACTIVITIES_CONTENT_MAX_WIDTH) / 2) +
+              ACTIVITIES_CONTENT_PADDING
+          : 0,
+      );
+    };
     sync();
     mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    window.addEventListener('resize', sync);
+    return () => {
+      mq.removeEventListener('change', sync);
+      window.removeEventListener('resize', sync);
+    };
   }, []);
 
   return (
@@ -96,7 +121,7 @@ export function ActivitiesMapPanel({
           topInset={88}
           // 移动端底部是抽屉浮层，桌面端底部留少量余量；左右由面板按宽度决定
           bottomInsetRatio={wide ? 0.08 : 0.5}
-          rightInset={wide ? panelWidth : 0}
+          rightInset={wide ? panelWidth + gutter : 0}
           // 单条活动取景：四周再留 64px、最大 zoom 收到 13.5，避免轨迹贴满全屏
           fitPadding={80}
           maxFitZoom={13}
@@ -131,9 +156,11 @@ export function ActivitiesMapPanel({
       {panelWidth > 0 && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden lg:block"
+          className="pointer-events-none absolute inset-y-0 z-10 hidden lg:block"
           style={{
-            // 面板左缘距右缘正好 panelWidth，落在 360/580 ≈ 62% 处，此处仍保持 0.9 不透明度
+            // 右缘与右侧列表共用同一条内容边界：列表居中内缩时压暗层一起移动
+            right: ACTIVITIES_PANEL_RIGHT,
+            // 面板左缘距列表右缘正好 panelWidth，落在 360/580 ≈ 62% 处，此处仍保持 0.9 不透明度
             width: panelWidth + 220,
             background:
               'linear-gradient(to left, rgba(10,10,15,0.94) 0%, rgba(10,10,15,0.9) 62%, rgba(10,10,15,0) 100%)',
@@ -141,14 +168,20 @@ export function ActivitiesMapPanel({
         />
       )}
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 px-4 pt-6 sm:px-6 sm:pt-6">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
         <div
-          className="min-w-0"
-          style={{ textShadow: '0 1px 3px rgba(0,0,0,0.95), 0 0 18px rgba(0,0,0,0.7)' }}
+          // lg:px-12（48px）必须与 ACTIVITIES_CONTENT_PADDING 一致：列表与压暗层按同一内边距对齐
+          className="mx-auto flex w-full items-start justify-between gap-3 px-4 pt-6 sm:px-6 sm:pt-6 lg:px-12"
+          style={{ maxWidth: ACTIVITIES_CONTENT_MAX_WIDTH }}
         >
-          {caption}
+          <div
+            className="min-w-0"
+            style={{ textShadow: '0 1px 3px rgba(0,0,0,0.95), 0 0 18px rgba(0,0,0,0.7)' }}
+          >
+            {caption}
+          </div>
+          {action && <div className="pointer-events-auto shrink-0">{action}</div>}
         </div>
-        {action && <div className="pointer-events-auto shrink-0">{action}</div>}
       </div>
     </div>
   );

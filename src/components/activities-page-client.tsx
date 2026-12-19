@@ -3,7 +3,11 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import Image from 'next/image';
 import { Calendar } from 'lucide-react';
-import { ActivitiesMapPanel } from '@/components/activities-map-panel';
+import {
+  ActivitiesMapPanel,
+  ACTIVITIES_CONTENT_MAX_WIDTH,
+  ACTIVITIES_PANEL_RIGHT,
+} from '@/components/activities-map-panel';
 import { sizedImageUrl } from '@/lib/image-url';
 import { tripImageUrl, type TripHikingMetric } from '@/lib/trip-settings';
 import type { TripTrackData, TripTrackFeature } from '@/lib/trip-gps';
@@ -450,7 +454,11 @@ export function ActivitiesPageClient({
                 />
 
                 {/* 浮层内容：桌面=右侧栏，移动端=底部抽屉；无背景板，靠文字阴影保证可读性 */}
-                <div className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col lg:top-6 lg:bottom-12 lg:left-auto lg:right-0 lg:h-auto lg:max-h-none lg:w-[360px]">
+                <div
+                  className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px]"
+                  // 桌面端与地图左上说明共用同一条内容边界（居中留白 + 内边距）；移动端仍是全宽抽屉
+                  style={{ ['--act-panel-right' as string]: ACTIVITIES_PANEL_RIGHT }}
+                >
                   <div className="px-4 pb-2 pt-3 lg:pt-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-2xl font-semibold text-white">运动</span>
@@ -615,7 +623,10 @@ export function ActivitiesPageClient({
                       aria-hidden="true"
                       className={`bg-[#0a0a0f] ${checkinMapHeightClassName}`}
                     />
-                    <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 px-4 pt-6 sm:px-6 sm:pt-6">
+                    <div
+                      className="pointer-events-none absolute inset-x-0 top-0 z-20 mx-auto flex items-start justify-between gap-3 px-4 pt-6 sm:px-6 sm:pt-6 lg:px-12"
+                      style={{ maxWidth: ACTIVITIES_CONTENT_MAX_WIDTH }}
+                    >
                       <div
                         className="min-w-0"
                         style={{
@@ -629,7 +640,11 @@ export function ActivitiesPageClient({
                 )}
 
                 {/* 浮层内容：桌面=右侧栏，移动端=底部抽屉；无背景板，靠文字阴影保证可读性 */}
-                <div className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col lg:top-6 lg:bottom-12 lg:left-auto lg:right-0 lg:h-auto lg:max-h-none lg:w-[360px]">
+                <div
+                  className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px]"
+                  // 桌面端与地图左上说明共用同一条内容边界（居中留白 + 内边距）；移动端仍是全宽抽屉
+                  style={{ ['--act-panel-right' as string]: ACTIVITIES_PANEL_RIGHT }}
+                >
                   <div className="px-4 pb-2 pt-3 lg:pt-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-2xl font-semibold text-white">打卡</span>
