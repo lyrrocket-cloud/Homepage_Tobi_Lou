@@ -754,7 +754,7 @@ function TripSettingsDialog({
         if (i !== index) return note;
         const stats = { ...(note.stats ?? {}) };
         const text = value.trim();
-        if (text) stats[key] = { value: text, unit: key === 'distance' ? 'Km' : 'm' };
+        if (text) stats[key] = { value: text, unit: key === 'distance' ? 'km' : 'm' };
         else delete stats[key];
         const next = { ...note };
         if (stats.distance || stats.ascent) next.stats = stats;

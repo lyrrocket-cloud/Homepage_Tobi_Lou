@@ -121,7 +121,8 @@ function sortByDateDesc<T extends { date: string }>(items: T[]): T[] {
 
 function metricText(metric?: TripHikingMetric, fallbackUnit = ''): string {
   if (!metric) return '';
-  return `${metric.value}${metric.unit || fallbackUnit}`;
+  const unit = metric.unit || fallbackUnit;
+  return `${metric.value}${unit.toLowerCase() === 'km' ? 'km' : unit}`;
 }
 
 export function ActivitiesPageClient({
