@@ -17,7 +17,7 @@ interface ActivityMapPoint {
 
 // 浮层内容（左上说明 / 右侧记录列表 / 渐变压暗层）的统一最大宽度：
 // 视口更宽时左右留白并水平居中，<= 该宽度时不再居中（地图本身始终横向铺满）。
-export const ACTIVITIES_CONTENT_MAX_WIDTH = 1440;
+export const ACTIVITIES_CONTENT_MAX_WIDTH = 1280;
 // 容器左右内边距（桌面端生效）：再收一道，文字与列表不贴屏幕/容器边缘；
 // 与说明行的 lg:px-12（48px）必须一致，否则三块内容会错位。
 export const ACTIVITIES_CONTENT_PADDING = 48;
