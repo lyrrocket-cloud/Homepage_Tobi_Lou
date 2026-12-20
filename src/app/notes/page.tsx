@@ -33,11 +33,12 @@ export default async function NotesPage() {
       <div className="max-w-5xl mx-auto">
         <div className="space-y-4 sm:space-y-6 photo-grid-fade">
           {/* Trip Gallery 在游记列表里作为第一项，和 NoteCard 间距一致 */}
-          {trips.map(trip => (
+          {trips.map((trip, index) => (
             <Link
               key={trip.slug}
               href={`/trips/${trip.slug}`}
               className="photo-card group border-0 rounded-none bg-black/40 backdrop-blur-sm hover:bg-black/60 transition-all duration-500 cursor-pointer overflow-hidden flex flex-col sm:flex-row"
+              style={{ ['--pc-delay' as string]: `${index * 40}ms` }}
             >
               <div className="relative w-full h-44 sm:w-72 md:w-80 sm:h-auto shrink-0 overflow-hidden bg-black/40">
                 <Image
