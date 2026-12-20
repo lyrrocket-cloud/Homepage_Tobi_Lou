@@ -135,6 +135,11 @@
     /* 全局背景色兜底（配合 layout 中的全局背景图） */
     background-color: #0a0a0f;
   }
+  :focus-visible {
+    outline: 2px solid #CEA472;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
 }
 
 body {
