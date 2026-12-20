@@ -367,12 +367,12 @@ export function ActivitiesPageClient({
   // 打卡区左上角说明：占位阶段地图面板不渲染，这段文字要单独保留在浮层上
   const checkinCaption = (
     <div>
-      <div className="text-xl font-semibold leading-snug text-white sm:text-2xl">
+      <div className="text-xl font-semibold leading-snug text-white">
         {selectedCheckin
           ? selectedCheckin.title
           : checkinFilter === ALL_FILTER
             ? '全部'
-            : `全部${checkinFilter}`}
+            : checkinFilter}
       </div>
       <div className="mt-2 text-[13px] text-white/55">
         {selectedCheckin
@@ -381,7 +381,7 @@ export function ActivitiesPageClient({
               .join(' · ')
           : checkinFilter === ALL_FILTER
             ? checkinSummary
-            : `${checkinFilter}，${checkinCategoryCounts.get(checkinFilter) ?? 0}个${checkinFilter}`}
+            : `${checkinCategoryCounts.get(checkinFilter) ?? 0} 条`}
       </div>
     </div>
   );
@@ -430,12 +430,12 @@ export function ActivitiesPageClient({
                   panelWidth={360}
                   caption={
                     <div>
-                      <div className="text-xl font-semibold leading-snug text-white sm:text-2xl">
+                      <div className="text-xl font-semibold leading-snug text-white">
                         {selectedSport
                           ? selectedSport.title
                           : filter === ALL_FILTER
                             ? '全部'
-                            : `全部${filter}`}
+                            : filter}
                       </div>
                       <div className="mt-2 text-[13px] text-white/55">
                         {selectedSport
@@ -448,7 +448,7 @@ export function ActivitiesPageClient({
                               .join(' · ')
                           : filter === ALL_FILTER
                             ? sportSummary
-                            : `${filter}，${typeCounts.get(filter) ?? 0}次${filter}`}
+                            : `${typeCounts.get(filter) ?? 0} 条`}
                       </div>
                     </div>
                   }
@@ -462,7 +462,7 @@ export function ActivitiesPageClient({
                 >
                   <div className="px-4 pb-2 pt-3 lg:pt-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-2xl font-semibold text-white">运动</span>
+                      <span className="truncate text-xl font-semibold text-white">运动</span>
                     </div>
                     {/* 类型筛选：视觉与影像集（/photos）分类筛选一致 */}
                     <div
@@ -508,82 +508,88 @@ export function ActivitiesPageClient({
                     </div>
                   </div>
 
-                  <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent">
-                    {sportActivities.map((item, index) => {
-                      const active = item.key === sportKey;
-                      // 关联了照片就用这张照片做封面，取消关联回到行程封面
-                      const cover = coverUrl(item.photo ?? item.cover, 200);
-                      // 附加信息行：优先用该活动的统计（里程 · 爬升），没有统计时回退到类型
-                      const statText = [
-                        metricText(item.distance, 'km'),
-                        metricText(item.ascent, 'm'),
-                      ]
-                        .filter(Boolean)
-                        .join(' · ');
-                      return (
-                        <div
-                          key={item.key}
-                          className="photo-card relative"
-                          style={{ ['--pc-delay' as string]: `${index * 40}ms` }}
-                        >
-                          <button
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => {
-                              // 再次点击同一条 = 回到全览
-                              setSportKey(prev => (prev === item.key ? null : item.key));
-                              revealMap(sportsMapRef);
-                            }}
-                            className={`group flex w-full items-stretch gap-3 overflow-hidden text-left transition-colors duration-500 ${
-                              active
-                                ? 'bg-[#CEA472]/10'
-                                : 'bg-black/40 backdrop-blur-sm hover:bg-black/60'
-                            }`}
+                  <div className="relative min-h-0 flex-1">
+                    <div className="h-full space-y-2 overflow-y-auto px-3 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent">
+                      {sportActivities.map((item, index) => {
+                        const active = item.key === sportKey;
+                        // 关联了照片就用这张照片做封面，取消关联回到行程封面
+                        const cover = coverUrl(item.photo ?? item.cover, 200);
+                        // 统计文本：里程 · 爬升（缺失的不显示）
+                        const statText = [
+                          metricText(item.distance, 'km'),
+                          metricText(item.ascent, 'm'),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ');
+                        return (
+                          <div
+                            key={item.key}
+                            className="photo-card relative"
+                            style={{ ['--pc-delay' as string]: `${index * 40}ms` }}
                           >
-                            <div className="relative w-[84px] shrink-0 self-stretch overflow-hidden bg-black/40 sm:w-[92px]">
-                              {cover && (
-                                <Image
-                                  src={cover}
-                                  alt=""
-                                  fill
-                                  sizes="92px"
-                                  className="object-cover transition-transform duration-700 group-hover:scale-110"
-                                />
-                              )}
-                            </div>
-                            <div className="min-w-0 flex-1 py-2 pr-3">
-                              <h4
-                                className={`truncate text-sm font-semibold transition-colors ${
-                                  active ? 'text-[#CEA472]' : 'text-white group-hover:text-[#CEA472]'
-                                }`}
-                              >
-                                {item.title}
-                              </h4>
-                              <p className="mt-0.5 truncate text-[11px] text-white/40">
-                                {[item.tripTitle, item.location].filter(Boolean).join(' · ')}
-                              </p>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-white/50">
-                                <span className="inline-flex items-center gap-1">
-                                  <Calendar className="h-3 w-3 text-[#CEA472]/70" />
-                                  {item.date}
-                                </span>
-                                <span className="truncate text-[#CEA472]/70">{item.type}</span>
+                            <button
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => {
+                                // 再次点击同一条 = 回到全览
+                                setSportKey(prev => (prev === item.key ? null : item.key));
+                                revealMap(sportsMapRef);
+                              }}
+                              className={`group flex w-full items-stretch gap-3 overflow-hidden text-left transition-colors duration-500 ${
+                                active
+                                  ? 'bg-[#CEA472]/10'
+                                  : 'bg-black/40 backdrop-blur-sm hover:bg-black/60'
+                              }`}
+                            >
+                              <div className="relative w-[84px] shrink-0 self-stretch overflow-hidden bg-black/40 sm:w-[92px]">
+                                {cover && (
+                                  <Image
+                                    src={cover}
+                                    alt=""
+                                    fill
+                                    sizes="92px"
+                                    className="object-cover transition-transform duration-700 group-hover:scale-110"
+                                  />
+                                )}
                               </div>
-                              <p className="mt-0.5 truncate text-[11px] text-white/40">
-                                {statText || item.type}
-                              </p>
-                            </div>
-                          </button>
-                          {/* 选中金线：独立覆盖层，图片/内容不会压住它 */}
-                          {active && (
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-0 z-10 ring-1 ring-inset ring-[#CEA472]"
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
+                              <div className="min-w-0 flex-1 py-2 pr-3">
+                                <h4
+                                  className={`truncate text-sm font-semibold transition-colors ${
+                                    active ? 'text-[#CEA472]' : 'text-white group-hover:text-[#CEA472]'
+                                  }`}
+                                >
+                                  {item.title}
+                                </h4>
+                                <p className="mt-0.5 truncate text-[11px] text-white/40">
+                                  {[item.tripTitle, item.location].filter(Boolean).join(' · ')}
+                                </p>
+                                <div className="mt-0.5 inline-flex max-w-full items-center gap-1 text-[11px] text-white/50">
+                                  <Calendar className="h-3 w-3 shrink-0 text-[#CEA472]/70" />
+                                  <span className="shrink-0">
+                                    {(item.date ?? '').replace(/-/g, '.')}
+                                  </span>
+                                  <span className="shrink-0 text-white/30">·</span>
+                                  <span className="truncate text-[#CEA472]/70">{item.type}</span>
+                                  {statText ? (
+                                    <>
+                                      <span className="shrink-0 text-white/30">·</span>
+                                      <span className="truncate">{statText}</span>
+                                    </>
+                                  ) : null}
+                                </div>
+                              </div>
+                            </button>
+                            {/* 选中金线：独立覆盖层，图片/内容不会压住它 */}
+                            {active && (
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 z-10 ring-1 ring-inset ring-[#CEA472]"
+                              />
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -648,7 +654,7 @@ export function ActivitiesPageClient({
                 >
                   <div className="px-4 pb-2 pt-3 lg:pt-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-2xl font-semibold text-white">打卡</span>
+                      <span className="truncate text-xl font-semibold text-white">打卡</span>
                     </div>
                     {/* 分类筛选：形式与运动筛选条一致，筛选项为打卡分类 */}
                     <div
@@ -694,81 +700,80 @@ export function ActivitiesPageClient({
                     </div>
                   </div>
 
-                  <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent">
-                    {visibleCheckins.map((item, index) => {
-                      const active = item.key === checkinKey;
-                      // 关联照片优先作为封面，未关联时回退到行程封面
-                      const cover = coverUrl(item.photo || item.cover, 200);
-                      return (
-                        <div
-                          key={item.key}
-                          className="photo-card relative"
-                          style={{ ['--pc-delay' as string]: `${index * 40}ms` }}
-                        >
-                          <button
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => {
-                              // 再次点击同一条 = 回到全览
-                              setCheckinKey(prev => (prev === item.key ? null : item.key));
-                              revealMap(checkinMapRef);
-                            }}
-                            className={`group flex w-full items-stretch gap-3 overflow-hidden text-left transition-colors duration-500 ${
-                              active
-                                ? 'bg-[#CEA472]/10'
-                                : 'bg-black/40 backdrop-blur-sm hover:bg-black/60'
-                            }`}
+                  <div className="relative min-h-0 flex-1">
+                    <div className="h-full space-y-2 overflow-y-auto px-3 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent">
+                      {visibleCheckins.map((item, index) => {
+                        const active = item.key === checkinKey;
+                        // 关联照片优先作为封面，未关联时回退到行程封面
+                        const cover = coverUrl(item.photo || item.cover, 200);
+                        return (
+                          <div
+                            key={item.key}
+                            className="photo-card relative"
+                            style={{ ['--pc-delay' as string]: `${index * 40}ms` }}
                           >
-                            <div className="relative w-[84px] shrink-0 self-stretch overflow-hidden bg-black/40 sm:w-[92px]">
-                              {cover && (
-                                <Image
-                                  src={cover}
-                                  alt=""
-                                  fill
-                                  sizes="92px"
-                                  className="object-cover transition-transform duration-700 group-hover:scale-110"
-                                />
-                              )}
-                            </div>
-                            <div className="min-w-0 flex-1 py-2 pr-3">
-                              <h4
-                                className={`truncate text-sm font-semibold transition-colors ${
-                                  active
-                                    ? 'text-[#CEA472]'
-                                    : 'text-white group-hover:text-[#CEA472]'
-                                }`}
-                              >
-                                {item.title}
-                              </h4>
-                              <p className="mt-0.5 truncate text-[11px] text-white/40">
-                                {[item.tripTitle, item.location].filter(Boolean).join(' · ')}
-                              </p>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-white/50">
-                                <span className="inline-flex items-center gap-1">
-                                  <Calendar className="h-3 w-3 text-[#CEA472]/70" />
-                                  {item.date}
-                                </span>
-                                <span className="truncate text-[#CEA472]/70">
-                                  {item.category}
-                                </span>
+                            <button
+                              type="button"
+                              aria-pressed={active}
+                              title={item.note}
+                              onClick={() => {
+                                // 再次点击同一条 = 回到全览
+                                setCheckinKey(prev => (prev === item.key ? null : item.key));
+                                revealMap(checkinMapRef);
+                              }}
+                              className={`group flex w-full items-stretch gap-3 overflow-hidden text-left transition-colors duration-500 ${
+                                active
+                                  ? 'bg-[#CEA472]/10'
+                                  : 'bg-black/40 backdrop-blur-sm hover:bg-black/60'
+                              }`}
+                            >
+                              <div className="relative w-[84px] shrink-0 self-stretch overflow-hidden bg-black/40 sm:w-[92px]">
+                                {cover && (
+                                  <Image
+                                    src={cover}
+                                    alt=""
+                                    fill
+                                    sizes="92px"
+                                    className="object-cover transition-transform duration-700 group-hover:scale-110"
+                                  />
+                                )}
                               </div>
-                              {item.note && (
+                              <div className="min-w-0 flex-1 py-2 pr-3">
+                                <h4
+                                  className={`truncate text-sm font-semibold transition-colors ${
+                                    active
+                                      ? 'text-[#CEA472]'
+                                      : 'text-white group-hover:text-[#CEA472]'
+                                  }`}
+                                >
+                                  {item.title}
+                                </h4>
                                 <p className="mt-0.5 truncate text-[11px] text-white/40">
-                                  {item.note}
+                                  {[item.tripTitle, item.location].filter(Boolean).join(' · ')}
                                 </p>
-                              )}
-                            </div>
-                          </button>
-                          {/* 选中金线：独立覆盖层，图片/内容不会压住它 */}
-                          {active && (
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-0 z-10 ring-1 ring-inset ring-[#CEA472]"
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
+                                <div className="mt-0.5 inline-flex max-w-full items-center gap-1 text-[11px] text-white/50">
+                                  <Calendar className="h-3 w-3 shrink-0 text-[#CEA472]/70" />
+                                  <span className="shrink-0">
+                                    {(item.date ?? '').replace(/-/g, '.')}
+                                  </span>
+                                  <span className="shrink-0 text-white/30">·</span>
+                                  <span className="truncate text-[#CEA472]/70">
+                                    {item.category}
+                                  </span>
+                                </div>
+                              </div>
+                            </button>
+                            {/* 选中金线：独立覆盖层，图片/内容不会压住它 */}
+                            {active && (
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 z-10 ring-1 ring-inset ring-[#CEA472]"
+                              />
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
