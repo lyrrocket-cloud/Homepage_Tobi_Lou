@@ -118,3 +118,9 @@ public/tiles/
 
 # 行程设置：运行时由接口写入
 data/trips/*/settings.json
+
+# 本机安全事件报告（仅本地留存，不入库）
+SECURITY_INCIDENT_REPORT_2026-12-06.md
+
+# 本机会话附件（仅本地留存，不入库）
+.trae/attachments/
