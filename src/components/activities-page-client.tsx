@@ -366,7 +366,7 @@ export function ActivitiesPageClient({
 
   // 打卡区左上角说明：占位阶段地图面板不渲染，这段文字要单独保留在浮层上
   const checkinCaption = (
-    <div>
+    <div className="animate-section-in" style={{ animationDelay: '200ms' }}>
       <div className="text-xl font-semibold leading-snug text-white">
         {selectedCheckin
           ? selectedCheckin.title
@@ -429,7 +429,7 @@ export function ActivitiesPageClient({
                   heightClassName="h-[76svh] min-h-[420px] lg:h-[calc(100svh-6.5rem)] lg:min-h-[560px]"
                   panelWidth={360}
                   caption={
-                    <div>
+                    <div className="animate-section-in" style={{ animationDelay: '200ms' }}>
                       <div className="text-xl font-semibold leading-snug text-white">
                         {selectedSport
                           ? selectedSport.title
@@ -454,13 +454,20 @@ export function ActivitiesPageClient({
                   }
                 />
 
-                {/* 浮层内容：桌面=右侧栏，移动端=底部抽屉；无背景板，靠文字阴影保证可读性 */}
+                {/* 浮层内容：桌面=右侧栏，移动端=底部抽屉；无背景板，移动端头部垫一层渐变、靠文字阴影保证可读性 */}
                 <div
                   className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px]"
                   // 桌面端与地图左上说明共用同一条内容边界（居中留白 + 内边距）；移动端仍是全宽抽屉
                   style={{ ['--act-panel-right' as string]: ACTIVITIES_PANEL_RIGHT }}
                 >
-                  <div className="px-4 pb-2 pt-3 lg:pt-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[92px] bg-[linear-gradient(to_bottom,rgba(10,10,15,0.94)_0%,rgba(10,10,15,0.86)_62%,rgba(10,10,15,0.55)_82%,rgba(10,10,15,0)_100%)] lg:hidden"
+                  />
+                  <div
+                    className="relative z-10 animate-section-in px-4 pb-2 pt-3 lg:pt-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]"
+                    style={{ animationDelay: '300ms' }}
+                  >
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-xl font-semibold text-white">运动</span>
                     </div>
@@ -509,7 +516,10 @@ export function ActivitiesPageClient({
                   </div>
 
                   <div className="relative min-h-0 flex-1">
-                    <div className="h-full space-y-2 overflow-y-auto px-3 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent">
+                    <div
+                      key={filter}
+                      className="photo-grid-fade h-full space-y-2 overflow-y-auto px-3 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent"
+                    >
                       {sportActivities.map((item, index) => {
                         const active = item.key === sportKey;
                         // 关联了照片就用这张照片做封面，取消关联回到行程封面
@@ -650,13 +660,20 @@ export function ActivitiesPageClient({
                   </>
                 )}
 
-                {/* 浮层内容：桌面=右侧栏，移动端=底部抽屉；无背景板，靠文字阴影保证可读性 */}
+                {/* 浮层内容：桌面=右侧栏，移动端=底部抽屉；无背景板，移动端头部垫一层渐变、靠文字阴影保证可读性 */}
                 <div
                   className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px]"
                   // 桌面端与地图左上说明共用同一条内容边界（居中留白 + 内边距）；移动端仍是全宽抽屉
                   style={{ ['--act-panel-right' as string]: ACTIVITIES_PANEL_RIGHT }}
                 >
-                  <div className="px-4 pb-2 pt-3 lg:pt-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[92px] bg-[linear-gradient(to_bottom,rgba(10,10,15,0.94)_0%,rgba(10,10,15,0.86)_62%,rgba(10,10,15,0.55)_82%,rgba(10,10,15,0)_100%)] lg:hidden"
+                  />
+                  <div
+                    className="relative z-10 animate-section-in px-4 pb-2 pt-3 lg:pt-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]"
+                    style={{ animationDelay: '300ms' }}
+                  >
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-xl font-semibold text-white">打卡</span>
                     </div>
@@ -705,7 +722,10 @@ export function ActivitiesPageClient({
                   </div>
 
                   <div className="relative min-h-0 flex-1">
-                    <div className="h-full space-y-2 overflow-y-auto px-3 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent">
+                    <div
+                      key={checkinFilter}
+                      className="photo-grid-fade h-full space-y-2 overflow-y-auto px-3 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent"
+                    >
                       {visibleCheckins.map((item, index) => {
                         const active = item.key === checkinKey;
                         // 关联照片优先作为封面，未关联时回退到行程封面
