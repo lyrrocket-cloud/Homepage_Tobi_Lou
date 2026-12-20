@@ -456,7 +456,7 @@ export function ActivitiesPageClient({
 
                 {/* 浮层内容：桌面=右侧栏，移动端=底部抽屉；无背景板，移动端头部垫一层渐变、靠文字阴影保证可读性 */}
                 <div
-                  className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px]"
+                  className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] animate-section-in flex-col transition-[opacity,transform] duration-[240ms] ease-out lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px]"
                   // 桌面端与地图左上说明共用同一条内容边界（居中留白 + 内边距）；移动端仍是全宽抽屉
                   style={{ ['--act-panel-right' as string]: ACTIVITIES_PANEL_RIGHT }}
                 >
@@ -545,7 +545,7 @@ export function ActivitiesPageClient({
                                 setSportKey(prev => (prev === item.key ? null : item.key));
                                 revealMap(sportsMapRef);
                               }}
-                              className={`group flex w-full items-stretch gap-3 overflow-hidden text-left transition-colors duration-500 ${
+                              className={`group flex w-full items-stretch gap-3 overflow-hidden text-left transition-[background-color,color] duration-300 ${
                                 active
                                   ? 'bg-[#CEA472]/10'
                                   : 'bg-black/40 backdrop-blur-sm hover:bg-black/60'
@@ -589,13 +589,13 @@ export function ActivitiesPageClient({
                                 </div>
                               </div>
                             </button>
-                            {/* 选中金线：独立覆盖层，图片/内容不会压住它 */}
-                            {active && (
-                              <span
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-0 z-10 ring-1 ring-inset ring-[#CEA472]"
-                              />
-                            )}
+                            {/* 选中金线：独立覆盖层，常驻并靠 opacity 淡入淡出，图片/内容不会压住它 */}
+                            <span
+                              aria-hidden="true"
+                              className={`pointer-events-none absolute inset-0 z-10 ring-1 ring-inset ring-[#CEA472] transition-opacity duration-150 ${
+                                active ? 'opacity-100' : 'opacity-0'
+                              }`}
+                            />
                           </div>
                         );
                       })}
@@ -662,7 +662,7 @@ export function ActivitiesPageClient({
 
                 {/* 浮层内容：桌面=右侧栏，移动端=底部抽屉；无背景板，移动端头部垫一层渐变、靠文字阴影保证可读性 */}
                 <div
-                  className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px]"
+                  className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] animate-section-in flex-col transition-[opacity,transform] duration-[240ms] ease-out lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px]"
                   // 桌面端与地图左上说明共用同一条内容边界（居中留白 + 内边距）；移动端仍是全宽抽屉
                   style={{ ['--act-panel-right' as string]: ACTIVITIES_PANEL_RIGHT }}
                 >
@@ -745,7 +745,7 @@ export function ActivitiesPageClient({
                                 setCheckinKey(prev => (prev === item.key ? null : item.key));
                                 revealMap(checkinMapRef);
                               }}
-                              className={`group flex w-full items-stretch gap-3 overflow-hidden text-left transition-colors duration-500 ${
+                              className={`group flex w-full items-stretch gap-3 overflow-hidden text-left transition-[background-color,color] duration-300 ${
                                 active
                                   ? 'bg-[#CEA472]/10'
                                   : 'bg-black/40 backdrop-blur-sm hover:bg-black/60'
@@ -787,13 +787,13 @@ export function ActivitiesPageClient({
                                 </div>
                               </div>
                             </button>
-                            {/* 选中金线：独立覆盖层，图片/内容不会压住它 */}
-                            {active && (
-                              <span
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-0 z-10 ring-1 ring-inset ring-[#CEA472]"
-                              />
-                            )}
+                            {/* 选中金线：独立覆盖层，常驻并靠 opacity 淡入淡出，图片/内容不会压住它 */}
+                            <span
+                              aria-hidden="true"
+                              className={`pointer-events-none absolute inset-0 z-10 ring-1 ring-inset ring-[#CEA472] transition-opacity duration-150 ${
+                                active ? 'opacity-100' : 'opacity-0'
+                              }`}
+                            />
                           </div>
                         );
                       })}
