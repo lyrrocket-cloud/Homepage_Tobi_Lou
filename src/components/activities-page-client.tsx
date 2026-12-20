@@ -590,6 +590,10 @@ export function ActivitiesPageClient({
                         );
                       })}
                     </div>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#0a0a0f] to-transparent"
+                    />
                   </div>
                 </div>
               </div>
@@ -774,6 +778,10 @@ export function ActivitiesPageClient({
                         );
                       })}
                     </div>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#0a0a0f] to-transparent"
+                    />
                   </div>
                 </div>
               </div>

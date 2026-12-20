@@ -130,7 +130,8 @@ export function ActivitiesMapPanel({
 
       {/*
         浮层文字区渐变压暗：只压地图、不拦鼠标（pointer-events: none）。
-        桌面端左侧标题区 + 右侧记录面板区各一条横向渐变；移动端底部抽屉一条自下而上。
+        桌面端左侧标题区 + 右侧记录面板区各一条横向渐变；移动端底部抽屉一条自下而上，
+        顶部再来一条自上而下（只有移动端会把说明文字压在地图上，桌面端已有左侧渐变）。
         渐变色与页面底色 #0a0a0f 同源，边缘不会出现色带。
       */}
       <div
@@ -139,6 +140,14 @@ export function ActivitiesMapPanel({
         style={{
           background:
             'linear-gradient(to top, rgba(10,10,15,0.93) 0%, rgba(10,10,15,0.88) 46%, rgba(10,10,15,0.55) 74%, rgba(10,10,15,0) 100%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[140px] lg:hidden"
+        style={{
+          background:
+            'linear-gradient(to bottom, rgba(10,10,15,0.92) 0%, rgba(10,10,15,0.72) 48%, rgba(10,10,15,0) 100%)',
         }}
       />
       <div
