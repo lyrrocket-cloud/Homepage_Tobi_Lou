@@ -456,13 +456,13 @@ export function ActivitiesPageClient({
 
                 {/* 浮层内容：桌面=右侧栏，移动端=底部抽屉；无背景板，移动端头部垫一层渐变、靠文字阴影保证可读性 */}
                 <div
-                  className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] animate-section-in flex-col transition-[opacity,transform] duration-[240ms] ease-out lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px]"
+                  className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px]"
                   // 桌面端与地图左上说明共用同一条内容边界（居中留白 + 内边距）；移动端仍是全宽抽屉
                   style={{ ['--act-panel-right' as string]: ACTIVITIES_PANEL_RIGHT }}
                 >
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-[92px] bg-[linear-gradient(to_bottom,rgba(10,10,15,0.94)_0%,rgba(10,10,15,0.86)_62%,rgba(10,10,15,0.55)_82%,rgba(10,10,15,0)_100%)] lg:hidden"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[78px] bg-[linear-gradient(to_bottom,rgba(10,10,15,0.94)_0%,rgba(10,10,15,0.86)_62%,rgba(10,10,15,0.55)_82%,rgba(10,10,15,0)_100%)] lg:hidden"
                   />
                   <div
                     className="relative z-10 animate-section-in px-4 pb-2 pt-3 lg:pt-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]"
@@ -482,7 +482,7 @@ export function ActivitiesPageClient({
                         type="button"
                         aria-pressed={filter === ALL_FILTER}
                         onClick={() => setFilter(ALL_FILTER)}
-                        className={`animate-chip-in shrink-0 px-1.5 py-1 text-[13px] font-medium transition-colors ${
+                        className={`animate-chip-in shrink-0 px-1.5 py-1 text-[13px] font-medium transition-[color,background-color] ${
                           filter === ALL_FILTER
                             ? 'text-[#CEA472]'
                             : 'text-white/80 hover:text-[#CEA472]'
@@ -504,7 +504,7 @@ export function ActivitiesPageClient({
                               disabled={disabled}
                               aria-pressed={active}
                               onClick={() => setFilter(type)}
-                              className={`animate-chip-in shrink-0 px-1.5 py-1 text-[13px] font-medium transition-colors ${
+                              className={`animate-chip-in shrink-0 px-1.5 py-1 text-[13px] font-medium transition-[color,background-color] ${
                                 active ? 'text-[#CEA472]' : 'text-white/80 hover:text-[#CEA472]'
                               } ${disabled ? 'cursor-not-allowed opacity-40' : ''}`}
                             >
@@ -662,13 +662,13 @@ export function ActivitiesPageClient({
 
                 {/* 浮层内容：桌面=右侧栏，移动端=底部抽屉；无背景板，移动端头部垫一层渐变、靠文字阴影保证可读性 */}
                 <div
-                  className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] animate-section-in flex-col transition-[opacity,transform] duration-[240ms] ease-out lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px]"
+                  className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px]"
                   // 桌面端与地图左上说明共用同一条内容边界（居中留白 + 内边距）；移动端仍是全宽抽屉
                   style={{ ['--act-panel-right' as string]: ACTIVITIES_PANEL_RIGHT }}
                 >
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-[92px] bg-[linear-gradient(to_bottom,rgba(10,10,15,0.94)_0%,rgba(10,10,15,0.86)_62%,rgba(10,10,15,0.55)_82%,rgba(10,10,15,0)_100%)] lg:hidden"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[78px] bg-[linear-gradient(to_bottom,rgba(10,10,15,0.94)_0%,rgba(10,10,15,0.86)_62%,rgba(10,10,15,0.55)_82%,rgba(10,10,15,0)_100%)] lg:hidden"
                   />
                   <div
                     className="relative z-10 animate-section-in px-4 pb-2 pt-3 lg:pt-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]"
@@ -688,7 +688,7 @@ export function ActivitiesPageClient({
                         type="button"
                         aria-pressed={checkinFilter === ALL_FILTER}
                         onClick={() => setCheckinFilter(ALL_FILTER)}
-                        className={`animate-chip-in shrink-0 px-1.5 py-1 text-[13px] font-medium transition-colors ${
+                        className={`animate-chip-in shrink-0 px-1.5 py-1 text-[13px] font-medium transition-[color,background-color] ${
                           checkinFilter === ALL_FILTER
                             ? 'text-[#CEA472]'
                             : 'text-white/80 hover:text-[#CEA472]'
@@ -710,7 +710,7 @@ export function ActivitiesPageClient({
                               disabled={disabled}
                               aria-pressed={active}
                               onClick={() => setCheckinFilter(category)}
-                              className={`animate-chip-in shrink-0 px-1.5 py-1 text-[13px] font-medium transition-colors ${
+                              className={`animate-chip-in shrink-0 px-1.5 py-1 text-[13px] font-medium transition-[color,background-color] ${
                                 active ? 'text-[#CEA472]' : 'text-white/80 hover:text-[#CEA472]'
                               } ${disabled ? 'cursor-not-allowed opacity-40' : ''}`}
                             >
