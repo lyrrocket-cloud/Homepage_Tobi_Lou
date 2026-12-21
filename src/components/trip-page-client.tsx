@@ -8,6 +8,7 @@ import type { TripData } from '@/lib/trips';
 import { applyTripSettings, tripImageUrl, type TripCheckin, type TripHikingMetric, type TripHikingNote, type TripSettings } from '@/lib/trip-settings';
 import type { TripGpsData, TripTrackData } from '@/lib/trip-gps';
 import { isActivityHiddenPhoto } from '@/lib/trip-gps';
+import { CONTENT_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -485,7 +486,7 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos', g
           showDayCarousel ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}
       >
-        <div className="trip-enter-carousel mx-auto max-w-7xl px-5 pb-10 md:px-6 md:pb-14">
+        <div className={`trip-enter-carousel mx-auto ${CONTENT_MAX_WIDTH_CLASS} px-5 pb-10 md:px-6 md:pb-14`}>
           <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <div className="hidden md:block md:w-[34%] md:flex-shrink-0" aria-hidden="true" />
             <div
@@ -513,7 +514,7 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos', g
           viewDay === null ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center px-5 md:px-6">
+        <div className={`mx-auto flex ${CONTENT_MAX_WIDTH_CLASS} items-center px-5 md:px-6`}>
           <Link
             href="/notes"
             aria-label="返回旅行集"
@@ -535,7 +536,7 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos', g
         }`}
         style={{ ['--title-bottom' as string]: 'calc(clamp(59px, 15.6vw, 78px) * 1.7 + 84px)' }}
       >
-        <div className="mx-auto flex max-w-7xl items-end px-5 pb-0 md:px-6 md:pb-16">
+        <div className={`mx-auto flex ${CONTENT_MAX_WIDTH_CLASS} items-end px-5 pb-0 md:px-6 md:pb-16`}>
           <div className="trip-enter-title w-full md:w-[34%] md:flex-shrink-0">
             <div>
               {fullTrip.destination && (
@@ -2226,7 +2227,7 @@ function TripActivitiesView({
           data-hiking-note
           className="pointer-events-none absolute inset-x-0 top-28 z-10"
         >
-          <div className="mx-auto max-w-7xl px-5 md:px-6">
+          <div className={`mx-auto ${CONTENT_MAX_WIDTH_CLASS} px-5 md:px-6`}>
             <div
               data-hiking-note-content
               className="w-full md:w-[34%]"
@@ -2415,7 +2416,7 @@ function TripDayView({
 
       {/* 顶部：返回 */}
       <div className="absolute inset-x-0 top-16 z-30 md:top-20">
-        <div className="mx-auto flex max-w-7xl items-center px-5 md:px-6">
+        <div className={`mx-auto flex ${CONTENT_MAX_WIDTH_CLASS} items-center px-5 md:px-6`}>
           <button
             type="button"
             onClick={onBack}
@@ -2429,7 +2430,7 @@ function TripDayView({
 
       {/* 底部：左侧 Day 信息 + 右侧照片轮播（与总览布局一致） */}
       <div className="absolute inset-x-0 bottom-0 z-20">
-        <div className="mx-auto max-w-7xl px-5 pb-10 md:px-6 md:pb-14">
+        <div className={`mx-auto ${CONTENT_MAX_WIDTH_CLASS} px-5 pb-10 md:px-6 md:pb-14`}>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             {/* Day 信息：手机端与总览标题使用同一固定位置规则，桌面端保持原布局 */}
             <div
@@ -2722,7 +2723,7 @@ function TripVideoView({
 
       {/* 底部：左侧留给固定标题 + 右侧视频帧轮播；手机端卡片贴底 */}
       <div className="absolute inset-x-0 bottom-0 z-20">
-        <div className="mx-auto max-w-7xl px-5 pb-10 md:px-6 md:pb-14">
+        <div className={`mx-auto ${CONTENT_MAX_WIDTH_CLASS} px-5 pb-10 md:px-6 md:pb-14`}>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             {/* 左下角标题由页面固定层渲染，这里只占位 */}
             <div className="hidden md:block md:w-[34%] md:flex-shrink-0" aria-hidden="true" />

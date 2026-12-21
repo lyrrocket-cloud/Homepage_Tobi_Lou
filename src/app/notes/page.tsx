@@ -8,6 +8,7 @@ import { applyTripSettings, tripImageUrl } from '@/lib/trip-settings';
 import { sizedImageUrl } from '@/lib/image-url';
 import { readTripSettings } from '@/lib/trip-settings-server';
 import { tripEntries } from '@/lib/trips-generated';
+import { CONTENT_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
 
 export const metadata: Metadata = {
   title: '旅行集',
@@ -30,7 +31,7 @@ export default async function NotesPage() {
 
   return (
     <main className="relative z-10 min-h-screen pt-28 pb-24 px-4">
-      <div className="max-w-5xl mx-auto">
+      <div className={`${CONTENT_MAX_WIDTH_CLASS} mx-auto`}>
         <div className="space-y-4 sm:space-y-6 photo-grid-fade">
           {/* Trip Gallery 在游记列表里作为第一项，和 NoteCard 间距一致 */}
           {trips.map((trip, index) => (

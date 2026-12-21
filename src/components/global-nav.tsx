@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
+import { CONTENT_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
 
 interface Tool {
   id: number;
@@ -107,7 +108,7 @@ export function GlobalNav() {
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-[100] bg-black/20 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 py-3">
+      <div className={`${CONTENT_MAX_WIDTH_CLASS} mx-auto px-4 py-3`}>
         <div className="flex items-center justify-between">
           {/* 左侧占位 */}
           <div className="w-0 md:w-10"></div>

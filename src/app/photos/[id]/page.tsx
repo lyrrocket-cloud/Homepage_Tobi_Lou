@@ -12,6 +12,7 @@ import {
   type SharedPhoto,
 } from '@/lib/photo-transition';
 import { sizedImageUrl } from '@/lib/image-url';
+import { GALLERY_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
 
 /** 分类 id → 中文名（兼容直接存中文的分类） */
 const CATEGORY_LABELS: Record<string, string> = {
@@ -177,7 +178,7 @@ export default function PhotoDetailPage() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/80 to-black/90" />
       </div>
 
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-24 pb-16">
+      <div className={`relative z-10 ${GALLERY_MAX_WIDTH_CLASS} mx-auto px-4 sm:px-6 pt-24 pb-16`}>
         <button
           onClick={handleBack}
           className="mb-6 inline-flex items-center gap-2 text-sm text-[#CEA472] hover:text-[#CEA472]/80 transition-colors"
@@ -208,7 +209,7 @@ export default function PhotoDetailPage() {
                   alt={photo.title}
                   fill
                   priority
-                  sizes="(max-width: 1024px) 100vw, 1024px"
+                  sizes="(max-width: 1024px) 100vw, 1536px"
                   className="object-cover"
                   style={{
                     opacity: revealed && imageReady ? 1 : 0,

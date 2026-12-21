@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { TripTrackData } from '@/lib/trip-gps';
+import { MAP_OVERLAY_MAX_WIDTH } from '@/lib/layout-widths';
 
 const TripActivitiesMap = dynamic(
   () => import('@/components/trip-activities-map').then(mod => ({ default: mod.TripActivitiesMap })),
@@ -17,7 +18,8 @@ interface ActivityMapPoint {
 
 // 浮层内容（左上说明 / 右侧记录列表 / 渐变压暗层）的统一最大宽度：
 // 视口更宽时左右留白并水平居中，<= 该宽度时不再居中（地图本身始终横向铺满）。
-export const ACTIVITIES_CONTENT_MAX_WIDTH = 1280;
+// 取自主内容宽度档，活动集文字与列表因此与其他页面的内容边界对齐。
+export const ACTIVITIES_CONTENT_MAX_WIDTH = MAP_OVERLAY_MAX_WIDTH;
 // 容器左右内边距（桌面端生效）：再收一道，文字与列表不贴屏幕/容器边缘；
 // 与说明行的 lg:px-12（48px）必须一致，否则三块内容会错位。
 export const ACTIVITIES_CONTENT_PADDING = 48;

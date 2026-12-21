@@ -9,6 +9,7 @@ import {
   ACTIVITIES_PANEL_RIGHT,
 } from '@/components/activities-map-panel';
 import { sizedImageUrl } from '@/lib/image-url';
+import { CONTENT_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
 import { tripImageUrl, type TripHikingMetric } from '@/lib/trip-settings';
 import type { TripTrackData, TripTrackFeature } from '@/lib/trip-gps';
 
@@ -401,7 +402,7 @@ export function ActivitiesPageClient({
 
             {sportActivities.length === 0 ||
             (sportPoints.length === 0 && trackCount === 0 && trackLoaded) ? (
-              <div className="mx-auto mt-4 flex h-40 max-w-6xl flex-col items-center justify-center border border-white/5 bg-black/30 px-4 text-white/40">
+              <div className={`mx-auto mt-4 flex h-40 ${CONTENT_MAX_WIDTH_CLASS} flex-col items-center justify-center border border-white/5 bg-black/30 px-4 text-white/40`}>
                 <p className="text-sm">
                   {filter === ALL_FILTER ? '暂无运动记录' : `「${filter}」暂无记录`}
                 </p>
@@ -614,7 +615,7 @@ export function ActivitiesPageClient({
             </h2>
 
             {checkins.length === 0 ? (
-              <div className="mx-auto mt-4 flex h-40 max-w-6xl flex-col items-center justify-center border border-white/5 bg-black/30 px-4 text-white/40">
+              <div className={`mx-auto mt-4 flex h-40 ${CONTENT_MAX_WIDTH_CLASS} flex-col items-center justify-center border border-white/5 bg-black/30 px-4 text-white/40`}>
                 <p className="text-sm">暂无打卡条目</p>
                 <p className="mt-1 text-xs">在行程设置 → 活动 → 打卡里添加条目后会自动出现在这里</p>
               </div>

@@ -81,11 +81,11 @@ export function NoteContent({ markdown, imageSizes }: NoteContentProps) {
           return (
             <figure key={index} className="my-8">
               <Image
-                src={sizedImageUrl(block.src, 900)}
+                src={sizedImageUrl(block.src, 1200)}
                 alt={block.alt || '游记配图'}
                 width={size.w}
                 height={size.h}
-                sizes="(max-width: 768px) 100vw, 768px"
+                sizes="(max-width: 768px) 100vw, 960px"
                 className="w-full h-auto"
               />
               {block.alt ? (

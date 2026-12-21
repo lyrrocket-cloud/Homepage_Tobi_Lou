@@ -3,6 +3,7 @@
 import { Suspense } from 'react';
 import { PhotoGallery } from '@/components/photo-gallery';
 import Image from 'next/image';
+import { GALLERY_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
 
 // 加载中组件
 function PhotoGalleryLoading() {
@@ -18,7 +19,7 @@ function PhotoGalleryLoading() {
         <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0f] via-[#0a0a0f]/95 to-[#0a0a0f]/80" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0f]/60 via-transparent to-[#0a0a0f]" />
       </div>
-      <div className="relative z-10 max-w-7xl mx-auto px-6 pt-28">
+      <div className={`relative z-10 ${GALLERY_MAX_WIDTH_CLASS} mx-auto px-6 pt-28`}>
         <div className="photo-grid-skeleton">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="photo-skeleton-card">

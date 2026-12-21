@@ -6,6 +6,7 @@ import { ArrowLeft, MapPin, Calendar, ExternalLink } from 'lucide-react';
 import { notes, getNoteMeta, getNoteBody, getImageSizes, formatNoteDate } from '@/lib/notes';
 import { NoteContent } from '@/components/note-content';
 import { sizedImageUrl } from '@/lib/image-url';
+import { CONTENT_MAX_WIDTH_CLASS, READING_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
 
 export const dynamicParams = false;
 
@@ -48,7 +49,7 @@ export default async function NoteDetailPage({
 
   return (
     <main className="relative z-10 min-h-screen pt-24 pb-16 px-4">
-      <div className="max-w-5xl mx-auto">
+      <div className={`${CONTENT_MAX_WIDTH_CLASS} mx-auto`}>
         <div className="animate-section-in" style={{ animationDelay: '200ms' }}>
           <Link
             href="/notes"
@@ -62,17 +63,18 @@ export default async function NoteDetailPage({
         <div className="mt-6 animate-section-in" style={{ animationDelay: '300ms' }}>
           <div className="relative w-full overflow-hidden bg-black/40 border border-[#CEA472]/20">
             <Image
-              src={sizedImageUrl(note.cover, 900)}
+              src={sizedImageUrl(note.cover, 1400)}
               alt={note.title}
               width={note.coverWidth}
               height={note.coverHeight}
               priority
-              sizes="(max-width: 1024px) 100vw, 1024px"
+              sizes="(max-width: 1024px) 100vw, 1440px"
               className="w-full h-auto"
             />
           </div>
 
-          <div className="mt-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          {/* 标题与正文同处一条居中的阅读列：封面更宽，正文行宽仍可控 */}
+          <div className={`mt-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 ${READING_MAX_WIDTH_CLASS} mx-auto`}>
             <div>
               <h1 className="text-2xl sm:text-3xl font-semibold text-white">{note.title}</h1>
               <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-white/70">
@@ -98,7 +100,7 @@ export default async function NoteDetailPage({
           </div>
         </div>
 
-        <div className="mt-10 animate-section-in" style={{ animationDelay: '400ms' }}>
+        <div className={`mt-10 animate-section-in ${READING_MAX_WIDTH_CLASS} mx-auto`} style={{ animationDelay: '400ms' }}>
           <NoteContent markdown={body} imageSizes={imageSizes} />
         </div>
 

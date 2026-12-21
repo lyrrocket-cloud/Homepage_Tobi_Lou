@@ -21,6 +21,7 @@ import { Compass } from 'lucide-react';
 import { cachedFetch } from '@/lib/request-cache';
 import { isChinaRegionId, isWorldRegionId } from '@/lib/region-mapping';
 import { useTripVisits } from '@/lib/trip-visits';
+import { CONTENT_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
 
 // 格式化日期：将 '2025.01' 转换为 '2025年01月'
 function formatDate(dateStr: string): string {
@@ -292,7 +293,7 @@ export default function Home() {
     <div className="min-h-screen bg-transparent text-white relative font-sans">
       {/* Hero 区域 */}
       <section ref={hero.ref} className="relative py-20 pt-32 px-4">
-        <div className="max-w-7xl mx-auto">
+        <div className={`${CONTENT_MAX_WIDTH_CLASS} mx-auto`}>
           <div className="flex flex-col items-center text-center">
             {/* 头像 */}
             <div className={`relative mb-8 ${hero.onceVisible ? 'animate-hero-avatar' : 'opacity-0 scale-90 transition-all duration-500'}`}>
@@ -344,7 +345,7 @@ export default function Home() {
         ref={visits.ref}
         className={`relative py-20 reveal ${visits.onceVisible ? 'is-visible' : ''}`}
       >
-        <div className="relative max-w-7xl mx-auto px-4 space-y-8">
+        <div className={`relative ${CONTENT_MAX_WIDTH_CLASS} mx-auto px-4 space-y-8`}>
           {/* 图例 - 两幅地图共用 */}
           <div ref={visitsLegend.ref} className={`flex items-center gap-6 text-sm reveal reveal-delayed-1 ${visitsLegend.onceVisible ? 'is-visible' : ''}`}>
             <div className="flex items-center gap-2">
@@ -378,7 +379,7 @@ export default function Home() {
         ref={footer.ref}
         className={`relative py-12 px-4 reveal reveal-delayed-2 ${footer.onceVisible ? 'is-visible' : ''}`}
       >
-        <div className="max-w-7xl mx-auto text-center">
+        <div className={`${CONTENT_MAX_WIDTH_CLASS} mx-auto text-center`}>
           <div className="flex items-center justify-center gap-3 mb-4">
             <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-[#CEA472]/50 shadow-lg shadow-[#CEA472]/30">
               <Image
