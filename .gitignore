@@ -124,3 +124,10 @@ SECURITY_INCIDENT_REPORT_2026-12-06.md
 
 # 本机会话附件（仅本地留存，不入库）
 .trae/attachments/
+
+# 本机会话截图残留（仅本地留存，不入库）
+.trae/*.jpg
+.trae/screenshots/
+
+# 本机缩略图缓存（构建/预览时生成，不入库）
+data/.thumbs/
