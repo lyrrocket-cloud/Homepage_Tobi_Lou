@@ -16,14 +16,15 @@ interface ActivityMapPoint {
   day: number;
 }
 
-// 浮层内容（左上说明 / 右侧记录列表 / 渐变压暗层）的统一最大宽度：
-// 视口更宽时左右留白并水平居中，<= 该宽度时不再居中（地图本身始终横向铺满）。
+// 浮层内容（左上说明 / 右侧记录列表 / 取景安全区）的统一最大宽度：
+// 视口更宽时左右留白并水平居中，<= 该宽度时不再居中（地图本身始终横向铺满，
+// 不受这个上限约束：桌面端已去掉左右压暗层，地图连续铺到屏幕边缘）。
 // 取自主内容宽度档，活动集文字与列表因此与其他页面的内容边界对齐。
 export const ACTIVITIES_CONTENT_MAX_WIDTH = MAP_OVERLAY_MAX_WIDTH;
 // 容器左右内边距（桌面端生效）：再收一道，文字与列表不贴屏幕/容器边缘；
-// 与说明行的 lg:px-12（48px）必须一致，否则三块内容会错位。
+// 与说明行的 lg:px-12（48px）必须一致，否则两块内容会错位。
 export const ACTIVITIES_CONTENT_PADDING = 48;
-// 右侧列表与压暗层的右缘：居中留白 + 内边距，与左上说明共用同一条内容边界
+// 右侧列表的右缘：居中留白 + 内边距，与左上说明共用同一条内容边界
 export const ACTIVITIES_PANEL_RIGHT = `calc(max(0px, (100% - ${ACTIVITIES_CONTENT_MAX_WIDTH}px) / 2) + ${ACTIVITIES_CONTENT_PADDING}px)`;
 
 interface ActivitiesMapPanelProps {
@@ -136,9 +137,11 @@ export function ActivitiesMapPanel({
 
       {/*
         浮层文字区渐变压暗：只压地图、不拦鼠标（pointer-events: none）。
-        桌面端左侧标题区 + 右侧记录面板区各一条横向渐变；移动端底部一条自下而上（让地图底边压到
-        与列表同色的近实底，两者拼接处不出现色差），顶部再来一条自上而下（只有移动端会把说明文字
-        压在地图上，桌面端已有左侧渐变）。
+        移动端底部一条自下而上（让地图底边压到与列表同色的近实底，两者拼接处不出现色差），
+        顶部再来一条自上而下（只有移动端会把说明文字直接压在地图上）。
+        桌面端不再有左右两侧的大范围压暗层：地图从左缘一直连续铺到屏幕右缘，
+        不会再被左侧 0.92 渐变与右侧 panelWidth+220 渐变切出明暗分区；
+        文字可读性交给说明文字的 text-shadow 和右侧浮层自己的毛玻璃面板。
         渐变色与页面底色 #0a0a0f 同源，边缘不会出现色带。
       */}
       <div
@@ -157,36 +160,10 @@ export function ActivitiesMapPanel({
             'linear-gradient(to bottom, rgba(10,10,15,0.92) 0%, rgba(10,10,15,0.72) 48%, rgba(10,10,15,0) 100%)',
         }}
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 z-10 hidden h-[240px] w-[52%] lg:block"
-        style={{
-          background:
-            'linear-gradient(to right, rgba(10,10,15,0.92) 0%, rgba(10,10,15,0.7) 38%, rgba(10,10,15,0) 100%)',
-          maskImage: 'linear-gradient(to bottom, #000 0, #000 55%, transparent 100%)',
-          WebkitMaskImage: 'linear-gradient(to bottom, #000 0, #000 55%, transparent 100%)',
-          maskRepeat: 'no-repeat',
-          WebkitMaskRepeat: 'no-repeat',
-        }}
-      />
-      {panelWidth > 0 && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 z-10 hidden lg:block"
-          style={{
-            // 右缘与右侧列表共用同一条内容边界：列表居中内缩时压暗层一起移动
-            right: ACTIVITIES_PANEL_RIGHT,
-            // 面板左缘距列表右缘正好 panelWidth，落在 360/580 ≈ 62% 处，此处仍保持 0.9 不透明度
-            width: panelWidth + 220,
-            background:
-              'linear-gradient(to left, rgba(10,10,15,0.94) 0%, rgba(10,10,15,0.9) 62%, rgba(10,10,15,0) 100%)',
-          }}
-        />
-      )}
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
         <div
-          // lg:px-12（48px）必须与 ACTIVITIES_CONTENT_PADDING 一致：列表与压暗层按同一内边距对齐
+          // lg:px-12（48px）必须与 ACTIVITIES_CONTENT_PADDING 一致：说明与右侧列表按同一内边距对齐
           className="mx-auto flex w-full items-start justify-between gap-3 px-4 pt-6 sm:px-6 sm:pt-6 lg:px-12"
           style={{ maxWidth: ACTIVITIES_CONTENT_MAX_WIDTH }}
         >

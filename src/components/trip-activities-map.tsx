@@ -345,15 +345,16 @@ export function TripActivitiesMap({
     let abort: AbortController | null = null;
 
     // 浅色 OSM 瓦片做深色化处理，贴合站点深色风格
-    // 桌面与移动端统一滤镜：反相 + 降饱和压到近 #0a0a0f 的深色底，
-    // brightness 0.42 把地名从「亮灰」压成「暗灰」，地名不再抢浮层文字的视线。
+    // 桌面与移动端统一滤镜：反相 + 降饱和压到近 #0a0a0f 的深色底。
+    // brightness 0.66（原 0.42）把地名从近黑的暗灰抬到可读的中间灰，陆地/水系/等高线也能看出层次；
+    // contrast 1.04 让反相后的暗部保留边界而不发灰，整体仍是深色暗金基调，不向亮色地图靠。
     // 滤镜只挂在瓦片 pane 上，轨迹图层、点位与浮层都不受影响。
     let tilePane: HTMLElement | undefined = undefined;
     const applyTileStyle = () => {
       isCompactRef.current = window.innerWidth < 768;
       if (!tilePane) return;
       tilePane.style.filter =
-        'invert(1) grayscale(0.85) brightness(0.42) saturate(0.45) contrast(1.05)';
+        'invert(1) grayscale(0.82) brightness(0.66) saturate(0.5) contrast(1.04)';
       tilePane.style.opacity = '1';
     };
 
