@@ -81,7 +81,7 @@ export function NoteContent({ markdown, imageSizes }: NoteContentProps) {
           return (
             <figure key={index} className="my-8">
               <Image
-                src={sizedImageUrl(block.src, 1200)}
+                src={sizedImageUrl(block.src, 1600)}
                 alt={block.alt || '游记配图'}
                 width={size.w}
                 height={size.h}

@@ -63,7 +63,7 @@ export default async function NoteDetailPage({
         <div className="mt-6 animate-section-in" style={{ animationDelay: '300ms' }}>
           <div className="relative w-full overflow-hidden bg-black/40 border border-[#CEA472]/20">
             <Image
-              src={sizedImageUrl(note.cover, 1400)}
+              src={sizedImageUrl(note.cover, 1600)}
               alt={note.title}
               width={note.coverWidth}
               height={note.coverHeight}
