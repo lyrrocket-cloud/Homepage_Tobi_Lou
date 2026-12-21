@@ -454,16 +454,13 @@ export function ActivitiesPageClient({
                   }
                 />
 
-                {/* 浮层内容：桌面=右侧栏，移动端=底部抽屉；无背景板，移动端头部垫一层渐变、靠文字阴影保证可读性 */}
+                {/* 桌面=地图右侧浮层；移动端=地图下方的文档流区块（上下分区，不再压在地图上）。
+                    移动端补一层与地图同色的深底：列表背后不再是地图而是全局背景照片，没有底色会露出亮带 */}
                 <div
-                  className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px]"
-                  // 桌面端与地图左上说明共用同一条内容边界（居中留白 + 内边距）；移动端仍是全宽抽屉
+                  className="pointer-events-auto z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col bg-[#0a0a0f] lg:absolute lg:inset-x-0 lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px] lg:bg-transparent"
+                  // 桌面端与地图左上说明共用同一条内容边界（居中留白 + 内边距）；移动端与地图同宽上下堆叠
                   style={{ ['--act-panel-right' as string]: ACTIVITIES_PANEL_RIGHT }}
                 >
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-[78px] bg-[linear-gradient(to_bottom,rgba(10,10,15,0.94)_0%,rgba(10,10,15,0.86)_62%,rgba(10,10,15,0.55)_82%,rgba(10,10,15,0)_100%)] lg:hidden"
-                  />
                   <div
                     className="relative z-10 animate-section-in px-4 pb-2 pt-3 lg:pt-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]"
                     style={{ animationDelay: '300ms' }}
@@ -660,16 +657,13 @@ export function ActivitiesPageClient({
                   </>
                 )}
 
-                {/* 浮层内容：桌面=右侧栏，移动端=底部抽屉；无背景板，移动端头部垫一层渐变、靠文字阴影保证可读性 */}
+                {/* 桌面=地图右侧浮层；移动端=地图下方的文档流区块（上下分区，不再压在地图上）。
+                    移动端补一层与地图同色的深底：列表背后不再是地图而是全局背景照片，没有底色会露出亮带 */}
                 <div
-                  className="pointer-events-auto absolute inset-x-0 bottom-8 z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px]"
-                  // 桌面端与地图左上说明共用同一条内容边界（居中留白 + 内边距）；移动端仍是全宽抽屉
+                  className="pointer-events-auto z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col bg-[#0a0a0f] lg:absolute lg:inset-x-0 lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px] lg:bg-transparent"
+                  // 桌面端与地图左上说明共用同一条内容边界（居中留白 + 内边距）；移动端与地图同宽上下堆叠
                   style={{ ['--act-panel-right' as string]: ACTIVITIES_PANEL_RIGHT }}
                 >
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-[78px] bg-[linear-gradient(to_bottom,rgba(10,10,15,0.94)_0%,rgba(10,10,15,0.86)_62%,rgba(10,10,15,0.55)_82%,rgba(10,10,15,0)_100%)] lg:hidden"
-                  />
                   <div
                     className="relative z-10 animate-section-in px-4 pb-2 pt-3 lg:pt-0 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]"
                     style={{ animationDelay: '300ms' }}

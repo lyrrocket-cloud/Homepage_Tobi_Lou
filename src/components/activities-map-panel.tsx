@@ -96,14 +96,18 @@ export function ActivitiesMapPanel({
         mask 打在这一层：它包含地图所有不透明底色（加载占位、TripActivitiesMap 外壳、Leaflet 容器），
         因此上下两块会真的透明到页面背景，而不是同色盖住；中间的说明文字在 mask 之外，不受影响。
         mask 不改变命中测试，点位/轨迹点击照旧。
+        桌面端底边淡出到页面背景；移动端列表就紧贴在地图下方（同色深底），底边再淡出会在两者之间
+        露出背景照片形成亮带，所以移动端底边保持不透明，地图与列表拼成一块连续的深色区域。
       */}
       <div
         className="absolute inset-0"
         style={{
-          maskImage:
-            'linear-gradient(to bottom, transparent 0, #000 96px, #000 calc(100% - 112px), transparent 100%)',
-          WebkitMaskImage:
-            'linear-gradient(to bottom, transparent 0, #000 96px, #000 calc(100% - 112px), transparent 100%)',
+          maskImage: wide
+            ? 'linear-gradient(to bottom, transparent 0, #000 96px, #000 calc(100% - 112px), transparent 100%)'
+            : 'linear-gradient(to bottom, transparent 0, #000 96px, #000 100%)',
+          WebkitMaskImage: wide
+            ? 'linear-gradient(to bottom, transparent 0, #000 96px, #000 calc(100% - 112px), transparent 100%)'
+            : 'linear-gradient(to bottom, transparent 0, #000 96px, #000 100%)',
           maskRepeat: 'no-repeat',
           WebkitMaskRepeat: 'no-repeat',
         }}
@@ -119,8 +123,8 @@ export function ActivitiesMapPanel({
           showAllTracks={showAllTracks}
           // 面板左上角是说明文字，给取景预留出安全区，避免轨迹被文字压住
           topInset={88}
-          // 移动端底部是抽屉浮层，桌面端底部留少量余量；左右由面板按宽度决定
-          bottomInsetRatio={wide ? 0.08 : 0.5}
+          // 底部安全区：桌面端右侧是浮层、底部留少量余量；移动端列表已挪到地图下方，只留淡化边缘的余量
+          bottomInsetRatio={wide ? 0.08 : 0.1}
           rightInset={wide ? panelWidth + gutter : 0}
           // 单条活动取景：四周再留 64px、最大 zoom 收到 13.5，避免轨迹贴满全屏
           fitPadding={80}
@@ -130,8 +134,9 @@ export function ActivitiesMapPanel({
 
       {/*
         浮层文字区渐变压暗：只压地图、不拦鼠标（pointer-events: none）。
-        桌面端左侧标题区 + 右侧记录面板区各一条横向渐变；移动端底部抽屉一条自下而上，
-        顶部再来一条自上而下（只有移动端会把说明文字压在地图上，桌面端已有左侧渐变）。
+        桌面端左侧标题区 + 右侧记录面板区各一条横向渐变；移动端底部一条自下而上（让地图底边压到
+        与列表同色的近实底，两者拼接处不出现色差），顶部再来一条自上而下（只有移动端会把说明文字
+        压在地图上，桌面端已有左侧渐变）。
         渐变色与页面底色 #0a0a0f 同源，边缘不会出现色带。
       */}
       <div
