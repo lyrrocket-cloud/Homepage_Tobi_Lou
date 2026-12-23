@@ -61,6 +61,9 @@ const maxTiles = Number(args['max-tiles'] ?? 20000);
 const outRoot = path.resolve(ROOT, String(args.out ?? 'public/tiles'));
 const gpsPath = allTrips ? null : path.resolve(ROOT, 'data', 'trips', slug, 'gps.json');
 const msPerTile = Number(args['ms-per-tile'] ?? 1200);
+// --keys-file：显式瓦片键清单（JSON 数组，形如 "12/3349/1786"）。
+// 由运行时逐取景实测的视口矩形差集产生，用于补齐既有 coverage 规则之外的地图边缘。
+const keysFile = args['keys-file'] ? path.resolve(ROOT, String(args['keys-file'])) : null;
 
 // 估算用平均体积（KB）；实测 z14 城市瓦片约 20-44KB，海面约 2-10KB，取偏保守值
 const avgKb = args['avg-kb'] ? Number(args['avg-kb']) : null;
@@ -124,14 +127,20 @@ async function loadDays() {
 }
 
 async function main() {
-  const days = await loadDays();
-  if (!days.length) {
+  const days = keysFile ? [] : await loadDays();
+  if (!keysFile && !days.length) {
     console.error('没有 days 数据');
     process.exit(1);
   }
 
   const union = new Set();
   const perDay = [];
+
+  if (keysFile) {
+    const rawKeys = JSON.parse(await fsp.readFile(keysFile, 'utf8'));
+    for (const k of rawKeys) if (/^\d+\/\d+\/\d+$/.test(String(k))) union.add(String(k));
+    console.log(`\n显式键清单：${keysFile}  有效键 ${union.size}`);
+  }
 
   for (const day of days) {
     const points = day.points ?? [];
