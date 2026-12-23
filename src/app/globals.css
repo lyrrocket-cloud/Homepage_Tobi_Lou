@@ -721,3 +721,28 @@ html.lenis body {
     filter: none;
   }
 }
+
+/* ===== 减少动态效果：关闭无限循环的环境动画（光斑/头像环/地图脉冲/骨架屏扫光） ===== */
+@media (prefers-reduced-motion: reduce) {
+  .bg-blob-a,
+  .bg-blob-b,
+  .bg-blob-c,
+  .animate-spin-slow,
+  .visited-glow,
+  .skeleton-shimmer,
+  .skeleton-breathe,
+  .photo-skeleton-card .skel-image,
+  .photo-skeleton-card .skel-line {
+    animation: none !important;
+  }
+
+  /* drift-c 的明暗只写在关键帧里，停动画后回到默认 opacity:1 会明显变亮，补回低谷值 */
+  .bg-blob-c {
+    opacity: 0.06;
+  }
+
+  /* visited-pulse 只做 drop-shadow 明暗，停掉后补一个静态微光，保留"已访问"的视觉强调 */
+  .visited-glow {
+    filter: drop-shadow(0 0 2px rgba(206, 164, 114, 0.4));
+  }
+}
