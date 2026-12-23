@@ -455,16 +455,16 @@ export function ActivitiesPageClient({
                   }
                 />
 
-                {/* 桌面=悬浮在地图之上的毛玻璃面板（半透明深底 + 背后模糊 + 细边框，能透出下方地图）；
+                {/* 桌面=悬浮在地图之上的毛玻璃面板（半透明深底 + 背后模糊，无边框无圆角，能透出下方地图）；
                     移动端=地图下方的文档流区块（上下分区，不重叠），保持不透明深底、不加 backdrop-filter。
                     移动端补一层与地图同色的深底：列表背后不再是地图而是全局背景照片，没有底色会露出亮带 */}
                 <div
-                  className="pointer-events-auto z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col bg-[#0a0a0f] lg:absolute lg:inset-x-0 lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px] lg:overflow-hidden lg:rounded-2xl lg:border lg:border-white/10 lg:bg-[#0a0a0f]/45 lg:shadow-[0_18px_50px_-12px_rgba(0,0,0,0.8)] lg:backdrop-blur-[10px]"
+                  className="pointer-events-auto z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col bg-[#0a0a0f] lg:absolute lg:inset-x-0 lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px] lg:bg-[#0a0a0f]/45 lg:shadow-[0_18px_50px_-12px_rgba(0,0,0,0.8)] lg:backdrop-blur-[10px]"
                   // 桌面端与地图左上说明共用同一条内容边界（居中留白 + 内边距）；移动端与地图同宽上下堆叠
                   style={{ ['--act-panel-right' as string]: ACTIVITIES_PANEL_RIGHT }}
                 >
                   <div
-                    className="relative z-10 animate-section-in px-4 pb-2 pt-3 lg:rounded-t-2xl lg:bg-gradient-to-b lg:from-black/30 lg:to-transparent lg:pt-2 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]"
+                    className="relative z-10 animate-section-in px-4 pb-2 pt-3 lg:bg-gradient-to-b lg:from-black/30 lg:to-transparent lg:pt-2 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]"
                     style={{ animationDelay: '300ms' }}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -660,16 +660,16 @@ export function ActivitiesPageClient({
                   </>
                 )}
 
-                {/* 桌面=悬浮在地图之上的毛玻璃面板（半透明深底 + 背后模糊 + 细边框，能透出下方地图）；
+                {/* 桌面=悬浮在地图之上的毛玻璃面板（半透明深底 + 背后模糊，无边框无圆角，能透出下方地图）；
                     移动端=地图下方的文档流区块（上下分区，不重叠），保持不透明深底、不加 backdrop-filter。
                     移动端补一层与地图同色的深底：列表背后不再是地图而是全局背景照片，没有底色会露出亮带 */}
                 <div
-                  className="pointer-events-auto z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col bg-[#0a0a0f] lg:absolute lg:inset-x-0 lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px] lg:overflow-hidden lg:rounded-2xl lg:border lg:border-white/10 lg:bg-[#0a0a0f]/45 lg:shadow-[0_18px_50px_-12px_rgba(0,0,0,0.8)] lg:backdrop-blur-[10px]"
+                  className="pointer-events-auto z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col bg-[#0a0a0f] lg:absolute lg:inset-x-0 lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px] lg:bg-[#0a0a0f]/45 lg:shadow-[0_18px_50px_-12px_rgba(0,0,0,0.8)] lg:backdrop-blur-[10px]"
                   // 桌面端与地图左上说明共用同一条内容边界（居中留白 + 内边距）；移动端与地图同宽上下堆叠
                   style={{ ['--act-panel-right' as string]: ACTIVITIES_PANEL_RIGHT }}
                 >
                   <div
-                    className="relative z-10 animate-section-in px-4 pb-2 pt-3 lg:rounded-t-2xl lg:bg-gradient-to-b lg:from-black/30 lg:to-transparent lg:pt-2 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]"
+                    className="relative z-10 animate-section-in px-4 pb-2 pt-3 lg:bg-gradient-to-b lg:from-black/30 lg:to-transparent lg:pt-2 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]"
                     style={{ animationDelay: '300ms' }}
                   >
                     <div className="flex items-center justify-between gap-2">
