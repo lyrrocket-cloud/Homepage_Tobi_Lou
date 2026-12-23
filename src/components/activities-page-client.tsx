@@ -522,7 +522,7 @@ export function ActivitiesPageClient({
                       {sportActivities.map((item, index) => {
                         const active = item.key === sportKey;
                         // 关联了照片就用这张照片做封面，取消关联回到行程封面
-                        const cover = coverUrl(item.photo ?? item.cover, 200);
+                        const cover = coverUrl(item.photo ?? item.cover, 400);
                         // 统计文本：里程 · 爬升（缺失的不显示）
                         const statText = [
                           metricText(item.distance, 'km'),
@@ -727,7 +727,7 @@ export function ActivitiesPageClient({
                       {visibleCheckins.map((item, index) => {
                         const active = item.key === checkinKey;
                         // 关联照片优先作为封面，未关联时回退到行程封面
-                        const cover = coverUrl(item.photo || item.cover, 200);
+                        const cover = coverUrl(item.photo || item.cover, 400);
                         return (
                           <div
                             key={item.key}
