@@ -9,6 +9,6 @@
  * 会自动更新下面的常量：瓦片更新 → 版本参数变化 → 用户下次进入即拿到新清单，
  * 不需要等 max-age 过期。
  */
-export const TILES_MANIFEST_VERSION = '448f515a';
+export const TILES_MANIFEST_VERSION = '72c5c6aa';
 
 export const TILES_MANIFEST_URL = `/tiles/manifest.json?v=${TILES_MANIFEST_VERSION}`;
