@@ -6,7 +6,8 @@ import trip1 from '@/content/trips/202610CSHK.json';
 import trip2 from '@/content/trips/202606JEJU.json';
 import trip3 from '@/content/trips/202605WN.json';
 import trip4 from '@/content/trips/202605QDH.json';
-import trip5 from '@/content/trips/iceland.json';
+import trip5 from '@/content/trips/202604SX.json';
+import trip6 from '@/content/trips/iceland.json';
 
 export interface TripEntry {
   slug: string;
@@ -19,7 +20,8 @@ export const tripEntries: TripEntry[] = [
   { slug: '202606JEJU', trip: trip2 as unknown as TripData },
   { slug: '202605WN', trip: trip3 as unknown as TripData },
   { slug: '202605QDH', trip: trip4 as unknown as TripData },
-  { slug: 'iceland', trip: trip5 as unknown as TripData },
+  { slug: '202604SX', trip: trip5 as unknown as TripData },
+  { slug: 'iceland', trip: trip6 as unknown as TripData },
 ];
 
 export const tripsBySlug: Record<string, TripData> = Object.fromEntries(

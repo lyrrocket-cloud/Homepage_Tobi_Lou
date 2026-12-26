@@ -1,0 +1,45 @@
+{
+  "slug": "202604SX",
+  "title": "绍兴",
+  "subtitle": "8 photos · 1 day",
+  "date": "2026-04",
+  "destination": "Zhejiang · Shaoxing",
+  "cover": "trips/shaoxing/001.webp",
+  "stats": {
+    "days": 1,
+    "photos": 8
+  },
+  "projection": {
+    "center": [
+      120.978547,
+      29.745211
+    ],
+    "scale": 1600
+  },
+  "days": [
+    {
+      "index": 1,
+      "title": "Day 01",
+      "subtitle": "2026-04-06",
+      "date": "2026-04-06",
+      "coords": [
+        120.978547,
+        29.745211
+      ],
+      "stats": {
+        "photos": 8
+      },
+      "cover": "trips/shaoxing/001.webp",
+      "photos": [
+        "trips/shaoxing/001.webp",
+        "trips/shaoxing/002.webp",
+        "trips/shaoxing/003.webp",
+        "trips/shaoxing/004.webp",
+        "trips/shaoxing/005.webp",
+        "trips/shaoxing/006.webp",
+        "trips/shaoxing/007.webp",
+        "trips/shaoxing/008.webp"
+      ]
+    }
+  ]
+}

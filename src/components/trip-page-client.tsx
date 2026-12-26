@@ -160,6 +160,15 @@ const TRIP_VIDEOS: Record<string, TripVideo[]> = {
         'https://i0.hdslb.com/bfs/archive/dc07be1b2d5da16819d12844692b13c3dd316c69.jpg@480w_270h_1c.webp',
     },
   ],
+  '202604SX': [
+    {
+      bvid: 'BV1nbQPB6Es1',
+      title: '【绍兴】反穿覆卮山｜4月花季这条线绝了',
+      short: '反穿覆卮山',
+      cover:
+        'https://i0.hdslb.com/bfs/archive/e4eb613f013c369a37ebac08328c7d928c650009.jpg@480w_270h_1c.webp',
+    },
+  ],
 };
 
 // 背景播放：走服务端代理的原生 video，muted 可直接控制且不触发重载
