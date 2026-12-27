@@ -5,9 +5,9 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { ArrowLeft, Check, Loader2, Plus, Settings, Trash2, Volume2, VolumeX, X } from 'lucide-react';
 import type { TripData } from '@/lib/trips';
-import { applyTripSettings, tripImageUrl, type TripCheckin, type TripHikingMetric, type TripHikingNote, type TripSettings } from '@/lib/trip-settings';
+import { applyTripSettings, tripImageUrl, type TripCheckin, type TripHikingNote, type TripSettings } from '@/lib/trip-settings';
 import type { TripGpsData, TripTrackData } from '@/lib/trip-gps';
-import { isActivityHiddenPhoto } from '@/lib/trip-gps';
+import { findPhotoGpsPointByKey, isActivityHiddenPhoto } from '@/lib/trip-gps';
 import { CONTENT_MAX_WIDTH, CONTENT_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -268,8 +268,6 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
       prev?.left === box?.left && prev?.width === box?.width && prev?.cw === box?.cw ? prev : box,
     );
   }, []);
-  // 活动页悬停预览的 Day（null = 使用 activeDay）
-  const [previewDay, setPreviewDay] = useState<number | null>(null);
   // 当前打开的日期视图（null = 总览）
   const [viewDay, setViewDay] = useState<number | null>(null);
   // 日期视图里保留当前（或最后一次）展示的 Day，保证退场动画期间内容不消失
@@ -279,33 +277,7 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
   useEffect(() => { shownDayRef.current = shownDay; }, [shownDay]);
   // Day 详情触发元素 ref：closeDay 后焦点归位
   const focusTriggerRef = useRef<HTMLElement | null>(null);
-  // 活动页底部安全区：由底部 Day 轮播实际高度决定
-  const [bottomInset, setBottomInset] = useState<number | null>(null);
   const carouselShellRef = useRef<HTMLDivElement | null>(null);
-
-  // ResizeObserver 测底部 Day 轮播的实际像素高度，作为活动页底部安全区
-  useEffect(() => {
-    const el = carouselShellRef.current;
-    if (!el) return;
-    const measure = () => {
-      const r = el.getBoundingClientRect();
-      if (!r.width && !r.height) return;
-      const rootH = window.innerHeight || document.documentElement.clientHeight;
-      const inset = Math.round(rootH - r.top);
-      setBottomInset(prev => (prev !== inset ? inset : prev));
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    const mo = new ResizeObserver(measure);
-    mo.observe(document.documentElement);
-    window.addEventListener('resize', measure);
-    return () => {
-      ro.disconnect();
-      mo.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, []);
 
   // 行程设置：标题/地点/日期/主封面/每日封面
   const [settings, setSettings] = useState<TripSettings>(initialSettings ?? {});
@@ -476,42 +448,11 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
   const changeTab = useCallback((next: TripTab) => {
     if (next === 'videos') setVideoMounted(true);
     if (next !== 'photos') setViewDay(null);
-    if (next !== 'activities') setPreviewDay(null);
     setTab(next);
   }, []);
 
-  // Day 轮播（照片总览 / 活动页共用同一个实例）
-  const handleDayHover = useCallback((index: number | null) => {
-    if (index == null) {
-      setPreviewDay(null);
-      return;
-    }
-    if (typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      setPreviewDay(index);
-    }
-  }, []);
-
-  const handleDayCarouselOrigin = useCallback((index: number) => {
-    if (tab !== 'activities') return;
-    setPreviewDay(null);
-    setActiveDay(index);
-  }, [tab]);
-
-  const handleDayCarouselActivate = useCallback((index: number) => {
-    if (tab === 'activities') {
-      setPreviewDay(null);
-      setActiveDay(index);
-      return;
-    }
-    openDay(index);
-  }, [tab, openDay]);
-
-  const handleMapSelectDay = useCallback((day: number) => {
-    setPreviewDay(null);
-    setActiveDay(day - 1);
-  }, []);
-
-  const showDayCarousel = tab === 'activities' || (tab === 'photos' && viewDay === null);
+  // Day 轮播只在照片总览出现（活动页不再按天切换，整页一次性展示全部活动）
+  const showDayCarousel = tab === 'photos' && viewDay === null;
 
   // 宽屏且左右留白明显时（如 1920×900 这类扁平视口），把返回按钮与标题块收进照片盒宽度内，
   // 两者共用同一条内容边界；留白很窄（1280/1440）或无留白时保持原来的满宽行为不变。
@@ -585,24 +526,19 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
         {tab === 'activities' && (
           <TripActivitiesView
             slug={trip.slug}
+            trip={fullTrip}
+            checkins={settings.checkins}
+            hikingNotes={settings.hikingNotes}
             gps={gps}
             track={track}
             status={activityStatus}
             onRetry={retryActivities}
-            activeDay={previewDay ?? activeDay}
-            onSelectDay={handleMapSelectDay}
             center={fullTrip.projection?.center}
-            hikingNote={
-              settings.hikingNotes?.find(
-                note => note.day === (previewDay ?? activeDay) + 1,
-              ) ?? null
-            }
-            bottomInset={bottomInset}
           />
         )}
       </div>
 
-      {/* 照片总览 / 活动页共用同一个 Day 轮播实例，切换视图不重新挂载/请求封面 */}
+      {/* 照片总览的 Day 轮播（活动页不按天展示，因此不再共用） */}
       <div
         ref={carouselShellRef}
         className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 transition-all duration-700 ease-out ${
@@ -617,14 +553,9 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
             >
               <TripCarousel
                 items={dayCarouselItems}
-                onActiveChange={tab === 'activities' ? undefined : setActiveDay}
-                onHoverChange={tab === 'activities' ? handleDayHover : undefined}
-                onOriginChange={tab === 'activities' ? handleDayCarouselOrigin : undefined}
-                onActivate={handleDayCarouselActivate}
-                focusIndex={tab === 'activities' ? activeDay : undefined}
+                onActiveChange={setActiveDay}
+                onActivate={openDay}
                 enabled={showDayCarousel}
-                autoPlay={tab !== 'activities'}
-                stopAutoOnInteract={tab === 'activities'}
               />
             </div>
           </div>
@@ -2418,26 +2349,24 @@ function OverviewBackground({
 // ===================== 活动（真实瓦片地图） =====================
 function TripActivitiesView({
   slug,
+  trip,
+  checkins,
+  hikingNotes,
   gps,
   track,
   status,
   onRetry,
-  activeDay,
-  onSelectDay,
   center,
-  hikingNote,
-  bottomInset,
 }: {
   slug: string;
+  trip: TripData;
+  checkins?: TripCheckin[];
+  hikingNotes?: TripHikingNote[];
   gps?: TripGpsData | null;
   track?: TripTrackData | null;
   status: 'idle' | 'loading' | 'ready' | 'error';
   onRetry: () => void;
-  activeDay: number;
-  onSelectDay: (day: number) => void;
   center?: [number, number];
-  hikingNote?: TripHikingNote | null;
-  bottomInset?: number | null;
 }) {
   const points = useMemo(() => {
     // 活动页按天移除指定描点；照片页数据不动；规则见 trip-gps 的 TRIP_ACTIVITY_HIDDEN_PHOTOS
@@ -2448,24 +2377,95 @@ function TripActivitiesView({
     );
   }, [gps, slug]);
 
-  // 统计项按配置渲染：未配置里程/爬升时不出现统计行，也不留空行
-  const noteStats = useMemo(() => {
-    const items: Array<{ label: string; metric: TripHikingMetric }> = [];
-    if (hikingNote?.stats?.distance) items.push({ label: '里程', metric: hikingNote.stats.distance });
-    if (hikingNote?.stats?.ascent) items.push({ label: '爬升', metric: hikingNote.stats.ascent });
-    return items;
-  }, [hikingNote]);
+  // 打卡条目（settings.checkins）：坐标来自关联照片的 GPS；
+  // 未关联照片 / 照片无 GPS 时该条仍进列表，只是地图上不描点
+  const checkinItems = useMemo(() => {
+    const firstDate = (trip.days[0]?.date ?? trip.date).slice(0, 10);
+    return (checkins ?? []).map((item, index) => {
+      const linked = findPhotoGpsPointByKey(gps, item.photo);
+      const day = item.day ? trip.days.find(entry => entry.index === item.day) : undefined;
+      return {
+        key: `checkin-${index}`,
+        title: item.title,
+        category: item.category,
+        note: item.note,
+        // 日期优先级与活动集一致：显式日期 → 第几天对应日期 → 行程首日所在月份
+        date: item.date || (day ? day.date.slice(0, 10) : firstDate.slice(0, 7)),
+        photo: item.photo,
+        poi: linked
+          ? {
+              key: `checkin-${index}`,
+              lat: linked.lat,
+              lng: linked.lng,
+              day: linked.day ?? item.day ?? 1,
+            }
+          : null,
+      };
+    });
+  }, [checkins, gps, trip]);
+
+  // 运动条目（settings.hikingNotes）：与打卡同一套文字块，选定照片（note.photo）作为左侧 3:2 图
+  const sportItems = useMemo(() => {
+    return (hikingNotes ?? []).map(note => {
+      // 统计项按配置渲染：未配置里程/爬升时不出现统计行，也不留空行（与原来徒步说明卡一致）
+      const stats: Array<{ label: string; value: string; unit?: string }> = [];
+      if (note.stats?.distance) {
+        stats.push({ label: '里程', value: note.stats.distance.value, unit: note.stats.distance.unit });
+      }
+      if (note.stats?.ascent) {
+        stats.push({ label: '爬升', value: note.stats.ascent.value, unit: note.stats.ascent.unit });
+      }
+      return {
+        key: `sport-${note.day}`,
+        day: note.day,
+        kicker: note.kicker,
+        title: note.title,
+        stats,
+        photo: note.photo,
+      };
+    });
+  }, [hikingNotes]);
+
+  const pois = useMemo(
+    () => checkinItems.flatMap(item => (item.poi ? [item.poi] : [])),
+    [checkinItems],
+  );
+
+  // 整页一次性展示：列表只有一个「选中项」，选中运动条目聚焦该天轨迹/点位，选中打卡聚焦该点位
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  // 聚焦的天（0 = 不聚焦任何一天，取景覆盖全部点位与轨迹）；
+  // 选中打卡时不改这里，避免按天取景与点位飞行互相抢镜
+  const [focusDay, setFocusDay] = useState(0);
+  // 条目按序号的 key 会随增删变化，条数变化时清掉选中，避免高亮落到别的条目上
+  const itemCount = (checkins?.length ?? 0) + (hikingNotes?.length ?? 0);
+  useEffect(() => {
+    setSelectedKey(null);
+    setFocusDay(0);
+  }, [itemCount]);
+
+  const selectedPoiKey =
+    selectedKey && checkinItems.some(item => item.key === selectedKey && item.poi)
+      ? selectedKey
+      : null;
+
+  // 运动 + 打卡合并成左上角的一份条目列表（运动在前，不再按天分组）
+  const hasItems = checkinItems.length > 0 || sportItems.length > 0;
 
   return (
     <div className="absolute inset-0 overflow-hidden">
       <TripActivitiesMap
         points={points}
+        pois={pois}
+        activePoiKey={selectedPoiKey}
+        onSelectPoi={setSelectedKey}
         track={track}
-        activeDay={activeDay + 1}
-        onSelectDay={onSelectDay}
+        activeDay={focusDay}
+        // 全部轨迹常显；未选中时按全部点位与轨迹一次取景，选中运动条目后飞到该天范围
+        showAllTracks
+        fitAllWhenIdle
         fallbackCenter={center ? [center[1], center[0]] : undefined}
-        hikingNoteDay={hikingNote?.day ?? null}
-        bottomInset={bottomInset}
+        // 左上角条目列表会占用一块区域：取景时为它留出顶部安全区
+        noteArea={hasItems}
       />
 
       {/* 活动数据加载失败：一行提示 + 重试，重试会先清掉失败缓存再重新请求 */}
@@ -2488,48 +2488,149 @@ function TripActivitiesView({
         </div>
       )}
 
-      {/* 活动说明：按 settings.hikingNotes 配置的 Day 显示（徒步/骑行/瀑降/桨板/冲浪等），纯文字，与左下标题栏同一栅格左对齐 */}
-      {hikingNote && (
-        <div
-          data-hiking-note
-          className="pointer-events-none absolute inset-x-0 top-28 z-10"
-        >
+      {/* 左上角活动条目：运动（settings.hikingNotes）+ 打卡（settings.checkins），
+          文字块沿用原来徒步说明卡的排版与位置（与左下标题栏同一条左边界），左侧配 3:2 选定照片。
+          整趟行程的所有条目同一页列出（不按天分组），只有选中的条目有选中态：
+          点运动条目聚焦该天轨迹与点位，点打卡条目飞到该点位 */}
+      {hasItems && (
+        <div data-hiking-note className="pointer-events-none absolute inset-x-0 top-28 z-10">
           <div className={`mx-auto ${CONTENT_MAX_WIDTH_CLASS} px-5 md:px-6`}>
-            <div
-              data-hiking-note-content
-              className="w-full md:w-[34%]"
-              style={{ textShadow: '0 1px 3px rgba(0,0,0,0.95), 0 0 20px rgba(0,0,0,0.65)' }}
-            >
-              <div className="text-sm uppercase tracking-[0.22em] text-[#CEA472]">
-                {hikingNote.kicker}
+            <div data-hiking-note-content className="w-full md:w-[34%]">
+              <div
+                role="group"
+                aria-label="活动条目"
+                className="pointer-events-auto max-h-[46svh] space-y-1.5 overflow-y-auto pr-1 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent"
+              >
+                {sportItems.map((item, index) => (
+                  <ActivityRowItem
+                    key={item.key}
+                    index={index}
+                    kicker={item.kicker}
+                    title={item.title}
+                    metaItems={item.stats}
+                    photo={item.photo}
+                    active={item.key === selectedKey}
+                    onClick={() => {
+                      setSelectedKey(item.key);
+                      // 只把地图飞到该天的点位与轨迹，不切换任何「当前天」
+                      setFocusDay(item.day);
+                    }}
+                  />
+                ))}
+                {checkinItems.map((item, index) => (
+                  <ActivityRowItem
+                    key={item.key}
+                    index={sportItems.length + index}
+                    kicker={item.category}
+                    title={item.title}
+                    metaItems={[
+                      { label: '日期', value: item.date.replace(/-/g, '.') },
+                      ...(item.note ? [{ value: item.note, muted: true }] : []),
+                    ]}
+                    hint={
+                      status === 'ready' && !item.poi
+                        ? item.photo
+                          ? '关联照片无坐标 · 地图上不显示点位'
+                          : '未关联照片 · 地图上不显示点位'
+                        : undefined
+                    }
+                    photo={item.photo}
+                    active={item.key === selectedKey}
+                    onClick={() => setSelectedKey(item.key)}
+                  />
+                ))}
               </div>
-              <div className="mt-1 text-xl font-semibold leading-snug text-white">
-                {hikingNote.title}
-              </div>
-              {noteStats.length > 0 && (
-                <div className="mt-2.5 flex items-center gap-2.5 text-sm text-white/80">
-                  {noteStats.map((item, index) => (
-                    <Fragment key={item.label}>
-                      {index > 0 && (
-                        <span className="h-3.5 w-px flex-none bg-white/25" aria-hidden="true" />
-                      )}
-                      <span className="inline-flex items-baseline gap-1 whitespace-nowrap">
-                        <span className="text-white/70">{item.label}</span>
-                        <span className="font-semibold tabular-nums text-white">
-                          {item.metric.value}
-                        </span>
-                        {item.metric.unit && (
-                          <span className="text-white/75">{item.metric.unit}</span>
-                        )}
-                      </span>
-                    </Fragment>
-                  ))}
-                </div>
-              )}
             </div>
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// 活动条目：运动与打卡共用，文字块沿用原来徒步说明卡的排版（金色 kicker / 白色标题 / 统计行），
+// 左侧配一张 3:2 的选定照片，没配图时不显示图片、文字块照原样排版
+function ActivityRowItem({
+  index,
+  kicker,
+  title,
+  metaItems,
+  hint,
+  photo,
+  active,
+  onClick,
+}: {
+  index: number;
+  kicker: string;
+  title: string;
+  metaItems: Array<{ label?: string; value: string; unit?: string; muted?: boolean }>;
+  hint?: string;
+  photo?: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <div className="relative" style={{ ['--pc-delay' as string]: `${index * 40}ms` }}>
+      {/* 当前条目：细金色竖线标记，保持文字块本来的样子，不额外包一层卡片 */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute bottom-1.5 left-0 top-1.5 z-10 w-[2px] rounded-full bg-[#CEA472] transition-opacity duration-200 ${
+          active ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+      <button
+        type="button"
+        aria-pressed={active}
+        title={title}
+        onClick={onClick}
+        className={`group flex w-full items-start gap-3 rounded-md px-1.5 py-1.5 text-left transition-colors duration-300 ${
+          active ? 'bg-black/20' : 'hover:bg-black/20'
+        }`}
+      >
+        {/* 选定照片：固定 3:2，按卡片高度自适应；没有配图时整块不渲染，避免留空占位 */}
+        {photo && (
+          <span className="relative block h-[72px] shrink-0 overflow-hidden bg-black/40 ring-1 ring-white/10 md:h-[84px] [aspect-ratio:3/2]">
+            <img
+              src={`${tripImageUrl(photo)}?w=400`}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+          </span>
+        )}
+        <span
+          className="min-w-0 flex-1"
+          style={{ textShadow: '0 1px 3px rgba(0,0,0,0.95), 0 0 20px rgba(0,0,0,0.65)' }}
+        >
+          <span className="block truncate text-sm uppercase tracking-[0.22em] text-[#CEA472]">
+            {kicker}
+          </span>
+          <span className="mt-1 block truncate text-xl font-semibold leading-snug text-white">
+            {title}
+          </span>
+          {metaItems.length > 0 && (
+            <span className="mt-2.5 flex items-center gap-2.5 text-sm text-white/80">
+              {metaItems.map((item, metaIndex) => (
+                <Fragment key={`${item.label ?? 'meta'}-${metaIndex}`}>
+                  {metaIndex > 0 && (
+                    <span className="h-3.5 w-px flex-none bg-white/25" aria-hidden="true" />
+                  )}
+                  {item.muted ? (
+                    <span className="min-w-0 truncate text-white/70">{item.value}</span>
+                  ) : (
+                    <span className="inline-flex items-baseline gap-1 whitespace-nowrap">
+                      {item.label && <span className="text-white/70">{item.label}</span>}
+                      <span className="font-semibold tabular-nums text-white">{item.value}</span>
+                      {item.unit && <span className="text-white/75">{item.unit}</span>}
+                    </span>
+                  )}
+                </Fragment>
+              ))}
+            </span>
+          )}
+          {hint && <span className="mt-1 block truncate text-sm text-white/50">{hint}</span>}
+        </span>
+      </button>
     </div>
   );
 }

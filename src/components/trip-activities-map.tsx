@@ -17,6 +17,16 @@ export interface TripMapPointLike {
   day: number;
 }
 
+// 打卡点位（行程设置里的 checkins）：坐标来自关联照片的 GPS，day 为该照片所在天。
+// 与照片散点分开维护：始终描点，但取景只纳入所属 Day 的点位，
+// 避免其他天的打卡点把当天的轨迹取景拉飞
+export interface TripMapPoi {
+  key: string;
+  lat: number;
+  lng: number;
+  day: number;
+}
+
 const TILE_ATTRIBUTION = '© OpenStreetMap contributors';
 const TILE_ATTRIBUTION_LOCAL = '© OpenStreetMap contributors · 本地离线瓦片';
 const LOCAL_TILE_ROOT = '/tiles';
@@ -35,8 +45,8 @@ interface TripActivitiesMapProps {
   onSelectDay?: (day: number) => void;
   // 没有点位时用于定位的地图中心 [lat, lng]
   fallbackCenter?: [number, number];
-  // 配置了徒步说明的 Day（1-based），用于给左上角文字预留取景空间
-  hikingNoteDay?: number | null;
+  // 左上角是否有活动条目区（运动/打卡），用于给那块文字预留取景空间
+  noteArea?: boolean;
   // 外部计算的底部安全区（像素），覆盖内部比例计算
   bottomInset?: number | null;
   // 无显式底部安全区时按地图高度取的比例（浮层抽屉场景传入）
@@ -52,6 +62,12 @@ interface TripActivitiesMapProps {
   // 单条取景时四周额外留白（px）与最大缩放级别；不传则维持原有紧贴取景
   fitPadding?: number;
   maxFitZoom?: number;
+  // 打卡点位：始终描点（金色，与照片散点同一套样式），取景只纳入当前 Day 的点位
+  pois?: TripMapPoi[];
+  // 选中的打卡点位 key：地图飞到该点并高亮
+  activePoiKey?: string | null;
+  // 点击打卡点位（与列表联动）
+  onSelectPoi?: (key: string) => void;
 }
 
 // GeoJSON（[lng, lat]）转 Leaflet 的 [lat, lng]，按 feature.properties.day 分组
@@ -291,7 +307,7 @@ export function TripActivitiesMap({
   activeDay,
   onSelectDay,
   fallbackCenter,
-  hikingNoteDay,
+  noteArea,
   bottomInset,
   bottomInsetRatio,
   rightInset,
@@ -300,10 +316,14 @@ export function TripActivitiesMap({
   showAllTracks,
   fitPadding = 0,
   maxFitZoom = 15,
+  pois,
+  activePoiKey,
+  onSelectPoi,
 }: TripActivitiesMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef<{ marker: L.CircleMarker; day: number }[]>([]);
+  const poiMarkersRef = useRef<{ marker: L.CircleMarker; poi: TripMapPoi }[]>([]);
   const trackLayersRef = useRef<L.Polyline[]>([]);
   // 已执行过的轨迹淡入次数：首次进入立即显示，之后等飞行动画快结束时再淡入
   const trackFadeCountRef = useRef(0);
@@ -314,8 +334,11 @@ export function TripActivitiesMap({
   const fitTimerRef = useRef<number | null>(null);
   const activeDayRef = useRef(activeDay);
   const onSelectDayRef = useRef(onSelectDay);
-  const hikingNoteDayRef = useRef(hikingNoteDay);
+  const onSelectPoiRef = useRef(onSelectPoi);
+  const activePoiKeyRef = useRef<string | null>(activePoiKey ?? null);
+  const noteAreaRef = useRef(Boolean(noteArea));
   const pointsRef = useRef(points);
+  const poisRef = useRef(pois);
   const fallbackCenterRef = useRef(fallbackCenter);
   const localTilesRef = useRef<Set<string>>(new Set());
   const bottomInsetRef = useRef<number | null>(bottomInset ?? null);
@@ -341,20 +364,21 @@ export function TripActivitiesMap({
   }, [onSelectDay]);
 
   useEffect(() => {
-    hikingNoteDayRef.current = hikingNoteDay;
-    if (!mapReady) return;
-    // 只有「同一天内说明变化」（桌面悬停预览）才需要单独补一次取景；
-    // Day 切换由下面的取景 effect 统一驱动，避免这里用非动画取景把飞行动画打断。
-    if (lastFitDayRef.current == null || lastFitDayRef.current !== activeDayRef.current) return;
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    fitDayRef.current(activeDayRef.current, !reduced);
-  }, [hikingNoteDay, mapReady]);
+    onSelectPoiRef.current = onSelectPoi;
+  }, [onSelectPoi]);
+
+  useEffect(() => {
+    noteAreaRef.current = Boolean(noteArea);
+    if (mapReady) refitRef.current();
+  }, [noteArea, mapReady]);
 
   useEffect(() => {
     pointsRef.current = points;
   }, [points]);
+
+  useEffect(() => {
+    poisRef.current = pois;
+  }, [pois]);
 
   useEffect(() => {
     trackSegmentsByDayRef.current = trackSegmentsByDay(track);
@@ -506,6 +530,7 @@ export function TripActivitiesMap({
       map?.remove();
       mapRef.current = null;
       markersRef.current = [];
+      poiMarkersRef.current = [];
     };
   }, []);
 
@@ -516,9 +541,18 @@ export function TripActivitiesMap({
 
     markersRef.current.forEach(({ marker }) => marker.remove());
     markersRef.current = [];
+    poiMarkersRef.current.forEach(({ marker }) => marker.remove());
+    poiMarkersRef.current = [];
 
     const valid = points.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
-    if (!valid.length) return;
+    const validPois = (pois ?? []).filter(
+      p => Number.isFinite(p.lat) && Number.isFinite(p.lng),
+    );
+    if (!valid.length && !validPois.length) return;
+
+    // 打卡点位与照片散点同一套金色样式；选中或所属 Day 为当天时高亮
+    const isPoiActive = (poi: TripMapPoi) =>
+      activePoiKeyRef.current === poi.key || poi.day === activeDayRef.current;
 
     markersRef.current = valid.map(point => {
       const marker = L.circleMarker([point.lat, point.lng], {
@@ -536,6 +570,22 @@ export function TripActivitiesMap({
       return { marker, day: point.day };
     });
 
+    poiMarkersRef.current = validPois.map(poi => {
+      const marker = L.circleMarker([poi.lat, poi.lng], {
+        radius: 4,
+        color: GOLD_STROKE_DIM,
+        weight: 0.8,
+        fillColor: GOLD_DIM,
+        fillOpacity: 0.45,
+        interactive: true,
+        className: 'trip-marker-gold',
+      });
+      marker.on('click', () => onSelectPoiRef.current?.(poi.key));
+      marker.addTo(map);
+      styleMarker(marker, isPoiActive(poi));
+      return { marker, poi };
+    });
+
     // 把给定点位集合装进可视安全区；单点或极小范围用固定 zoom
     const fitTo = (
       day: number,
@@ -547,32 +597,37 @@ export function TripActivitiesMap({
 
       const size = map.getSize();
       const isCompact = isCompactRef.current;
-      const padX = (isCompact ? 24 : 64) + fitPaddingRef.current;
+      const fitPad = fitPaddingRef.current;
       const explicitTop = topInsetRef.current;
-      // 配置了徒步说明的当天，左上角文字需要预留到文字底部以下；其他天不占这块
-      const hasNote = explicitTop == null && hikingNoteDayRef.current === day;
-      let topInset = explicitTop ?? (hasNote ? (isCompact ? 212 : 214) : isCompact ? 96 : 72);
+      // 左上角有活动条目区时按它的真实占位预留安全区
+      const hasNote = explicitTop == null && noteAreaRef.current;
+      let topInset = explicitTop ?? (hasNote ? (isCompact ? 212 : 96) : isCompact ? 96 : 72);
       // 底部：外部计算的安全区优先，其次按外部比例（浮层抽屉），最后按内置比例 + 最小兜底
       let bottomInset = bottomInsetRef.current;
       if (bottomInset == null) {
         const ratio = bottomInsetRatioRef.current;
         const rawBottom = Math.round(
-          size.y * (ratio != null ? ratio : isCompact ? 0.46 : 0.3),
+          size.y * (ratio != null ? ratio : isCompact ? 0.46 : hasNote ? 0.1 : 0.3),
         );
         bottomInset = Math.min(rawBottom, Math.max(40, size.y - topInset - 120));
       }
 
-      // 手机端：按真实文字占位计算上下安全区，避免轨迹被徒步说明或标题块盖住。
-      // 桌面端标题在左下 34% 栅格内、轨迹居中，保持原有取景不变。
-      // 外部显式给了 topInset（嵌入式地图面板）时不再探测行程页的文字节点。
-      if (explicitTop == null && isCompact && typeof document !== 'undefined') {
-        if (hasNote) {
-          const note = document.querySelector('[data-hiking-note-content]');
-          if (note) {
-            const rect = note.getBoundingClientRect();
-            if (rect.height > 0) topInset = Math.max(topInset, Math.round(rect.bottom + 16));
-          }
+      // 条目区占位：
+      // 手机端它占满宽度 → 取景放在它下方（顶部安全区 = 列表底部）；
+      // 桌面端它只占左侧一列 → 取景改用右侧那一列（左内缩 = 列表右缘），不再压缩上下空间。
+      let leftInset = 0;
+      if (explicitTop == null && hasNote && typeof document !== 'undefined') {
+        const note = document.querySelector('[data-hiking-note-content]');
+        const rect = note?.getBoundingClientRect();
+        if (rect && rect.height > 0) {
+          if (isCompact) topInset = Math.max(topInset, Math.round(rect.bottom + 16));
+          else leftInset = Math.round(rect.right + 16);
         }
+      }
+      const padX = (isCompact ? 24 : 64) + fitPad + leftInset;
+      // 手机端：按真实文字占位计算底部安全区，避免轨迹被左下标题块盖住。
+      // 桌面端标题在左下 34% 栅格内、轨迹居中，保持原有取景不变。
+      if (explicitTop == null && isCompact && typeof document !== 'undefined') {
         const title = document.querySelector('.trip-enter-title');
         if (title) {
           const textRects = [...title.querySelectorAll('h1, .truncate, button')]
@@ -596,7 +651,8 @@ export function TripActivitiesMap({
       }
 
       const bounds = L.latLngBounds([minLat, minLng], [maxLat, maxLng]);
-      const padRight = padX + rightInsetRef.current;
+      // 右侧内缩只来自外部面板（rightInset），不随左侧条目列一起加宽，避免左右都对半留白
+      const padRight = (isCompact ? 24 : 64) + fitPad + rightInsetRef.current;
       if (!animate) {
         map.fitBounds(bounds, {
           paddingTopLeft: [padX, topInset],
@@ -622,13 +678,14 @@ export function TripActivitiesMap({
       map.flyTo(center, targetZoom, { duration: 0.8, easeLinearity: 0.25 });
     };
 
-    // 按 Day 取景；「全部」总览时退化为全部点位 + 全部轨迹
+    // 按 Day 取景；「全部」总览时退化为全部点位 + 全部轨迹 + 全部打卡点
     const fitDay = (day: number, animate: boolean) => {
       const dayPoints = valid.filter(p => p.day === day);
+      const dayPois = validPois.filter(p => p.day === day);
       const trackLines = trackSegmentsByDayRef.current.get(day) ?? [];
-      if (!dayPoints.length && !trackLines.length) {
+      if (!dayPoints.length && !dayPois.length && !trackLines.length) {
         if (!fitAllRef.current) return;
-        const all: Array<{ lat: number; lng: number }> = [...valid];
+        const all: Array<{ lat: number; lng: number }> = [...valid, ...validPois];
         for (const segments of trackSegmentsByDayRef.current.values()) {
           for (const segment of segments) {
             for (const [lat, lng] of segment) all.push({ lat, lng });
@@ -637,13 +694,14 @@ export function TripActivitiesMap({
         fitTo(day, all, animate);
         return;
       }
-      // 取景同时包住当天点位与当天轨迹
-      const fitPoints: Array<{ lat: number; lng: number }> = trackLines.length
-        ? [
-            ...dayPoints,
-            ...trackLines.flatMap(segment => segment.map(([lat, lng]) => ({ lat, lng }))),
-          ]
-        : dayPoints;
+      // 取景同时包住当天点位、当天打卡点与当天轨迹，三者不互相挤出画面
+      const fitPoints: Array<{ lat: number; lng: number }> = [
+        ...dayPoints,
+        ...dayPois,
+        ...(trackLines.length
+          ? trackLines.flatMap(segment => segment.map(([lat, lng]) => ({ lat, lng })))
+          : []),
+      ];
       fitTo(day, fitPoints, animate);
     };
 
@@ -654,7 +712,25 @@ export function TripActivitiesMap({
     fitDay(activeDayRef.current, !firstFit);
     didFitRef.current = true;
     lastFitDayRef.current = activeDayRef.current;
-  }, [points, mapReady, track]);
+  }, [points, pois, mapReady, track]);
+
+  // 左上角条目列表（运动/打卡）出现或高度变化时重新取景：
+  // 设置晚于地图加载、或条目增删都会改变高度，否则首次取景按旧高度把轨迹塞到列表下面
+  useEffect(() => {
+    if (!noteArea || typeof document === 'undefined') return;
+    const el = document.querySelector('[data-hiking-note-content]');
+    if (!el) return;
+    let lastHeight = Math.round(el.getBoundingClientRect().height);
+    if (lastHeight > 0 && refitRef.current) refitRef.current();
+    const observer = new ResizeObserver(entries => {
+      const height = Math.round(entries[0]?.contentRect.height ?? 0);
+      if (Math.abs(height - lastHeight) < 4) return;
+      lastHeight = height;
+      refitRef.current?.();
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [noteArea]);
 
   // 当天金色轨迹：按 properties.day 自动匹配；轨迹 pane 位于压暗层之上、点位之下
   // 切换 Day 时旧轨迹淡出、新轨迹淡入，与地图 flyTo 配合
@@ -773,6 +849,9 @@ export function TripActivitiesMap({
     markersRef.current.forEach(({ marker, day }) => {
       styleMarker(marker, day === activeDay);
     });
+    poiMarkersRef.current.forEach(({ marker, poi }) => {
+      styleMarker(marker, activePoiKeyRef.current === poi.key || poi.day === activeDay);
+    });
     if (lastFitDayRef.current !== activeDay) {
       if (fitTimerRef.current) window.clearTimeout(fitTimerRef.current);
       fitTimerRef.current = window.setTimeout(() => {
@@ -791,6 +870,28 @@ export function TripActivitiesMap({
       }
     };
   }, [activeDay]);
+
+  // 打卡点位选中：高亮并飞到该点（右侧有浮层时把点位向左让开半个面板宽度）。
+  // 只随选中项变化飞行，设置保存导致 pois 重建时不重复飞行动画。
+  useEffect(() => {
+    activePoiKeyRef.current = activePoiKey ?? null;
+    const map = mapRef.current;
+    if (!map) return;
+    poiMarkersRef.current.forEach(({ marker, poi }) => {
+      styleMarker(marker, activePoiKeyRef.current === poi.key || poi.day === activeDayRef.current);
+    });
+    if (!activePoiKey || !mapReady) return;
+    const poi = (poisRef.current ?? []).find(item => item.key === activePoiKey);
+    if (!poi || !Number.isFinite(poi.lat) || !Number.isFinite(poi.lng)) return;
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const zoom = Math.min(maxFitZoomRef.current, 14);
+    const offset = rightInsetRef.current / 2;
+    const center = map.unproject(map.project([poi.lat, poi.lng], zoom).add([offset, 0]), zoom);
+    if (reduced) map.setView(center, zoom, { animate: false });
+    else map.flyTo(center, zoom, { duration: 0.8, easeLinearity: 0.25 });
+  }, [activePoiKey, mapReady]);
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0a0a0f]">
