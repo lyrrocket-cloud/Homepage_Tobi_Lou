@@ -212,6 +212,22 @@ const TRIP_VIDEOS: Record<string, TripVideo[]> = {
         'https://i0.hdslb.com/bfs/archive/e4eb613f013c369a37ebac08328c7d928c650009.jpg@480w_270h_1c.webp',
     },
   ],
+  '202601DDNXSBN': [
+    {
+      bvid: 'BV1chrQBEE4h',
+      title: '【西双版纳】新年第一野 基诺山 雨林徒步',
+      short: '基诺山雨林徒步',
+      cover:
+        'https://i1.hdslb.com/bfs/archive/c82391bf2cad4f965d34d2af50ea2fd3a4b6226d.jpg@480w_270h_1c.webp',
+    },
+    {
+      bvid: 'BV13MzzBZEQT',
+      title: '【云南】滇东南3日快闪「云→咖→夜」',
+      short: '滇东南三日',
+      cover:
+        'https://i2.hdslb.com/bfs/archive/668d24eee4a6720c856f212e45a64d3000f98775.jpg@480w_270h_1c.webp',
+    },
+  ],
 };
 
 // 背景播放：走服务端代理的原生 video，muted 可直接控制且不触发重载

@@ -1,0 +1,134 @@
+{
+  "slug": "202601DDNXSBN",
+  "title": "滇东南 西双版纳",
+  "subtitle": "65 photos · 3 days",
+  "date": "2026-01",
+  "destination": "Yunnan · Yuanyang · Xishuangbanna",
+  "cover": "trips/yunnan-ddn-xsbn/001.webp",
+  "stats": {
+    "days": 3,
+    "photos": 65
+  },
+  "projection": {
+    "center": [
+      100.962989,
+      22.102442
+    ],
+    "scale": 1600
+  },
+  "days": [
+    {
+      "index": 1,
+      "title": "Day 01",
+      "subtitle": "2026-01-01",
+      "date": "2026-01-01",
+      "coords": [
+        102.767153,
+        23.115006
+      ],
+      "stats": {
+        "photos": 21
+      },
+      "cover": "trips/yunnan-ddn-xsbn/001.webp",
+      "photos": [
+        "trips/yunnan-ddn-xsbn/001.webp",
+        "trips/yunnan-ddn-xsbn/002.webp",
+        "trips/yunnan-ddn-xsbn/003.webp",
+        "trips/yunnan-ddn-xsbn/004.webp",
+        "trips/yunnan-ddn-xsbn/005.webp",
+        "trips/yunnan-ddn-xsbn/006.webp",
+        "trips/yunnan-ddn-xsbn/007.webp",
+        "trips/yunnan-ddn-xsbn/008.webp",
+        "trips/yunnan-ddn-xsbn/009.webp",
+        "trips/yunnan-ddn-xsbn/010.webp",
+        "trips/yunnan-ddn-xsbn/011.webp",
+        "trips/yunnan-ddn-xsbn/012.webp",
+        "trips/yunnan-ddn-xsbn/013.webp",
+        "trips/yunnan-ddn-xsbn/014.webp",
+        "trips/yunnan-ddn-xsbn/015.webp",
+        "trips/yunnan-ddn-xsbn/016.webp",
+        "trips/yunnan-ddn-xsbn/017.webp",
+        "trips/yunnan-ddn-xsbn/018.webp",
+        "trips/yunnan-ddn-xsbn/019.webp",
+        "trips/yunnan-ddn-xsbn/020.webp",
+        "trips/yunnan-ddn-xsbn/021.webp"
+      ]
+    },
+    {
+      "index": 2,
+      "title": "Day 02",
+      "subtitle": "2026-01-02",
+      "date": "2026-01-02",
+      "coords": [
+        102.797914,
+        23.095217
+      ],
+      "stats": {
+        "photos": 8
+      },
+      "cover": "trips/yunnan-ddn-xsbn/022.webp",
+      "photos": [
+        "trips/yunnan-ddn-xsbn/022.webp",
+        "trips/yunnan-ddn-xsbn/023.webp",
+        "trips/yunnan-ddn-xsbn/024.webp",
+        "trips/yunnan-ddn-xsbn/025.webp",
+        "trips/yunnan-ddn-xsbn/026.webp",
+        "trips/yunnan-ddn-xsbn/027.webp",
+        "trips/yunnan-ddn-xsbn/028.webp",
+        "trips/yunnan-ddn-xsbn/029.webp"
+      ]
+    },
+    {
+      "index": 3,
+      "title": "Day 03",
+      "subtitle": "2026-01-03",
+      "date": "2026-01-03",
+      "coords": [
+        100.962989,
+        22.102147
+      ],
+      "stats": {
+        "photos": 36
+      },
+      "cover": "trips/yunnan-ddn-xsbn/030.webp",
+      "photos": [
+        "trips/yunnan-ddn-xsbn/030.webp",
+        "trips/yunnan-ddn-xsbn/031.webp",
+        "trips/yunnan-ddn-xsbn/032.webp",
+        "trips/yunnan-ddn-xsbn/033.webp",
+        "trips/yunnan-ddn-xsbn/034.webp",
+        "trips/yunnan-ddn-xsbn/035.webp",
+        "trips/yunnan-ddn-xsbn/036.webp",
+        "trips/yunnan-ddn-xsbn/037.webp",
+        "trips/yunnan-ddn-xsbn/038.webp",
+        "trips/yunnan-ddn-xsbn/039.webp",
+        "trips/yunnan-ddn-xsbn/040.webp",
+        "trips/yunnan-ddn-xsbn/041.webp",
+        "trips/yunnan-ddn-xsbn/042.webp",
+        "trips/yunnan-ddn-xsbn/043.webp",
+        "trips/yunnan-ddn-xsbn/044.webp",
+        "trips/yunnan-ddn-xsbn/045.webp",
+        "trips/yunnan-ddn-xsbn/046.webp",
+        "trips/yunnan-ddn-xsbn/047.webp",
+        "trips/yunnan-ddn-xsbn/048.webp",
+        "trips/yunnan-ddn-xsbn/049.webp",
+        "trips/yunnan-ddn-xsbn/050.webp",
+        "trips/yunnan-ddn-xsbn/051.webp",
+        "trips/yunnan-ddn-xsbn/052.webp",
+        "trips/yunnan-ddn-xsbn/053.webp",
+        "trips/yunnan-ddn-xsbn/054.webp",
+        "trips/yunnan-ddn-xsbn/055.webp",
+        "trips/yunnan-ddn-xsbn/056.webp",
+        "trips/yunnan-ddn-xsbn/057.webp",
+        "trips/yunnan-ddn-xsbn/058.webp",
+        "trips/yunnan-ddn-xsbn/059.webp",
+        "trips/yunnan-ddn-xsbn/060.webp",
+        "trips/yunnan-ddn-xsbn/061.webp",
+        "trips/yunnan-ddn-xsbn/062.webp",
+        "trips/yunnan-ddn-xsbn/063.webp",
+        "trips/yunnan-ddn-xsbn/064.webp",
+        "trips/yunnan-ddn-xsbn/065.webp"
+      ]
+    }
+  ]
+}
