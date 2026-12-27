@@ -1701,7 +1701,7 @@ function PictureBg({
 // 背景图层内容：
 // - 手机（<768px）：所有照片按宽度等比铺满、不裁切，空出的上下区域用同图模糊填充；
 // - 桌面（≥768px）：横图按宽度铺满、纵向裁切（不留左右黑边），竖图 contain 完整显示；
-// - fullPhoto：桌面端也整张完整显示（contain + 深色 letterbox），不裁掉 3:2 封面的上下。
+// - fullPhoto：桌面端也整张完整显示（contain），两侧留白用同图放大虚化副本填充，不裁掉 3:2 封面的上下。
 function PhotoLayerContent({
   src,
   loading = 'lazy',
@@ -1719,6 +1719,38 @@ function PhotoLayerContent({
   const [fitReady, setFitReady] = useState(false);
   // 桌面端标记：fullPhoto 只在桌面生效，手机端维持原来的模糊填充
   const [wide, setWide] = useState(false);
+  // contain 后照片在容器里实际占的像素盒：用于把主图边缘羽化进虚化留白，消掉接缝硬边
+  const [photoBox, setPhotoBox] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+    cw: number;
+    ch: number;
+  } | null>(null);
+
+  const syncBox = useCallback(() => {
+    const img = imgRef.current;
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    const cw = img.clientWidth;
+    const ch = img.clientHeight;
+    if (!cw || !ch) return;
+    const scale = Math.min(cw / img.naturalWidth, ch / img.naturalHeight);
+    const width = Math.round(img.naturalWidth * scale);
+    const height = Math.round(img.naturalHeight * scale);
+    const next = { left: Math.round((cw - width) / 2), top: Math.round((ch - height) / 2), width, height, cw, ch };
+    setPhotoBox(prev =>
+      prev &&
+      prev.left === next.left &&
+      prev.top === next.top &&
+      prev.width === next.width &&
+      prev.height === next.height &&
+      prev.cw === next.cw &&
+      prev.ch === next.ch
+        ? prev
+        : next,
+    );
+  }, []);
 
   const syncFit = useCallback(() => {
     const compact = window.matchMedia('(max-width: 767px)').matches;
@@ -1733,7 +1765,8 @@ function PhotoLayerContent({
     const landscape = img.naturalWidth >= img.naturalHeight;
     setFit(landscape ? 'cover' : 'contain');
     setFitReady(true);
-  }, []);
+    syncBox();
+  }, [syncBox]);
 
   // 缓存命中时在绘制前就能读到 naturalWidth，避免横图先闪一帧黑边
   useLayoutEffect(() => {
@@ -1752,12 +1785,67 @@ function PhotoLayerContent({
     return () => mq.removeEventListener('change', onChange);
   }, [syncFit]);
 
+  // 视口尺寸变化后重算照片盒（羽化位置跟着走）；ResizeObserver 兜住 100dvh 这类布局晚到的情况
+  useEffect(() => {
+    const onResize = () => syncBox();
+    window.addEventListener('resize', onResize);
+    const img = imgRef.current;
+    const ro = img ? new ResizeObserver(onResize) : null;
+    if (img && ro) ro.observe(img);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      ro?.disconnect();
+    };
+  }, [syncBox, src]);
+
   if (!src) return null;
-  // 桌面端 fullPhoto：强制 contain 完整显示，且不用模糊底图（改用页面深色 letterbox）
+  // 桌面端 fullPhoto：强制 contain 完整显示；两侧空白用同图放大虚化副本填充，不露页面底色
   const letterbox = fullPhoto && wide;
   const effectiveFit = letterbox ? 'contain' : fit;
+
+  // 主图边缘羽化：把照片盒左右（或上下）边缘 72px 淡出到虚化留白。
+  // 不羽化时亮照片边缘与虚化底之间会出现一条竖直硬边（实测 luma 台阶 50+）。
+  let featherStyle: CSSProperties | undefined;
+  if (letterbox && photoBox) {
+    const { left, top, width, height, cw, ch } = photoBox;
+    const gutterX = (cw - width) / 2;
+    const gutterY = (ch - height) / 2;
+    if (gutterX > 1) {
+      const f = Math.min(72, Math.max(24, gutterX), width / 4);
+      featherStyle = {
+        maskImage: `linear-gradient(to right, transparent ${left}px, #000 ${left + f}px, #000 ${
+          left + width - f
+        }px, transparent ${left + width}px)`,
+        WebkitMaskImage: `linear-gradient(to right, transparent ${left}px, #000 ${left + f}px, #000 ${
+          left + width - f
+        }px, transparent ${left + width}px)`,
+      };
+    } else if (gutterY > 1) {
+      const f = Math.min(72, Math.max(24, gutterY), height / 4);
+      featherStyle = {
+        maskImage: `linear-gradient(to bottom, transparent ${top}px, #000 ${top + f}px, #000 ${
+          top + height - f
+        }px, transparent ${top + height}px)`,
+        WebkitMaskImage: `linear-gradient(to bottom, transparent ${top}px, #000 ${top + f}px, #000 ${
+          top + height - f
+        }px, transparent ${top + height}px)`,
+      };
+    }
+  }
   return (
     <>
+      {/* 桌面端 fullPhoto：左右留白用同一张照片放大 + 大虚化铺满（不透明、略提亮），
+          让留白明确是这张照片的延伸而不是一片黑；压暗交给上层的渐变蒙版 */}
+      {letterbox && (
+        <img
+          src={withImageWidth(src, 900)}
+          alt=""
+          aria-hidden
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full scale-125 object-cover brightness-[1.25] saturate-110 blur-3xl"
+        />
+      )}
       {/* 仅 contain 且判定完成时渲染模糊填充；cover 时主图铺满，模糊底既看不见也无需请求 */}
       {fit === 'contain' && fitReady && !letterbox && (
         <img
@@ -1775,6 +1863,7 @@ function PhotoLayerContent({
         fetchPriority={fetchPriority}
         imgRef={imgRef}
         onLoad={syncFit}
+        style={featherStyle}
         className={`absolute inset-0 h-full w-full ${effectiveFit === 'cover' ? 'object-cover' : 'object-contain'}`}
       />
     </>
