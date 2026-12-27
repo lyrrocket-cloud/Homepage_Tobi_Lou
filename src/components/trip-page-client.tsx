@@ -597,7 +597,8 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
       >
         <div className={`mx-auto flex ${CONTENT_MAX_WIDTH_CLASS} items-end px-5 pb-0 md:px-6 md:pb-16`}>
           <div className="trip-enter-title w-full md:w-[34%] md:flex-shrink-0">
-            <div>
+            {/* 底部渐变收窄后，靠轻微 text-shadow 兜住标题/日期在亮照片上的可读性 */}
+            <div style={{ textShadow: '0 1px 3px rgba(0,0,0,0.85), 0 0 18px rgba(0,0,0,0.55)' }}>
               {fullTrip.destination && (
                 <div className="mb-3 truncate text-xs uppercase tracking-[0.3em] text-white/55 md:text-sm">
                   {fullTrip.destination}
@@ -1670,23 +1671,29 @@ function PictureBg({
 
 // 背景图层内容：
 // - 手机（<768px）：所有照片按宽度等比铺满、不裁切，空出的上下区域用同图模糊填充；
-// - 桌面（≥768px）：横图按宽度铺满、纵向裁切（不留左右黑边），竖图 contain 完整显示。
+// - 桌面（≥768px）：横图按宽度铺满、纵向裁切（不留左右黑边），竖图 contain 完整显示；
+// - fullPhoto：桌面端也整张完整显示（contain + 深色 letterbox），不裁掉 3:2 封面的上下。
 function PhotoLayerContent({
   src,
   loading = 'lazy',
   fetchPriority = 'auto',
+  fullPhoto = false,
 }: {
   src: string;
   loading?: 'lazy' | 'eager';
   fetchPriority?: 'high' | 'auto' | 'low';
+  fullPhoto?: boolean;
 }) {
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [fit, setFit] = useState<'cover' | 'contain'>('contain');
   // fit 判定完成前不挂载模糊底图：否则横图首帧会先发一次无用的 w=400 请求
   const [fitReady, setFitReady] = useState(false);
+  // 桌面端标记：fullPhoto 只在桌面生效，手机端维持原来的模糊填充
+  const [wide, setWide] = useState(false);
 
   const syncFit = useCallback(() => {
     const compact = window.matchMedia('(max-width: 767px)').matches;
+    setWide(!compact);
     if (compact) {
       setFit('contain');
       setFitReady(true);
@@ -1717,10 +1724,13 @@ function PhotoLayerContent({
   }, [syncFit]);
 
   if (!src) return null;
+  // 桌面端 fullPhoto：强制 contain 完整显示，且不用模糊底图（改用页面深色 letterbox）
+  const letterbox = fullPhoto && wide;
+  const effectiveFit = letterbox ? 'contain' : fit;
   return (
     <>
       {/* 仅 contain 且判定完成时渲染模糊填充；cover 时主图铺满，模糊底既看不见也无需请求 */}
-      {fit === 'contain' && fitReady && (
+      {fit === 'contain' && fitReady && !letterbox && (
         <img
           src={withImageWidth(src, 400)}
           alt=""
@@ -1736,7 +1746,7 @@ function PhotoLayerContent({
         fetchPriority={fetchPriority}
         imgRef={imgRef}
         onLoad={syncFit}
-        className={`absolute inset-0 h-full w-full ${fit === 'cover' ? 'object-cover' : 'object-contain'}`}
+        className={`absolute inset-0 h-full w-full ${effectiveFit === 'cover' ? 'object-cover' : 'object-contain'}`}
       />
     </>
   );
@@ -2217,15 +2227,19 @@ function OverviewBackground({
                 src={layer.src}
                 loading={index === 0 && isFirstDay ? 'eager' : 'lazy'}
                 fetchPriority={index === 0 && isFirstDay ? 'high' : 'auto'}
+                // 总览横幅：3:2 封面整张完整显示（不再为了填满视口裁掉上下）
+                fullPhoto
               />
             </div>
           );
         })}
-        {/* 蒙版：顶部压暗让导航清晰，底部压暗让文字可读（与视频页一致） */}
+        {/* 蒙版：顶部压暗让导航清晰，底部压暗让标题可读（与视频页一致）。
+            封面改成整张完整显示（contain）后不需要再盖住大半张图，
+            底部这层收到 36%，只保住左下角标题/日期所在的一段。 */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/20" />
         <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0a0a0f] via-[#0a0a0f]/80 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/70 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/70 to-transparent" />
       </div>
     </div>
   );
