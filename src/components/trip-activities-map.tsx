@@ -73,6 +73,30 @@ function trackSegmentsByDay(track?: TripTrackData | null): Map<number, [number, 
   return byDay;
 }
 
+// 公网入口（nginx → frp 隧道）对瞬时并发很敏感：一次铺满整屏会同时发上百个瓦片请求，
+// 边缘层会直接返回 503。这里限制同时进行中的瓦片请求数，把整屏请求摊开。
+const MAX_CONCURRENT_TILE_REQUESTS = 8;
+let activeTileRequests = 0;
+const tileRequestQueue: Array<() => void> = [];
+
+function acquireTileRequestSlot(): Promise<void> {
+  if (activeTileRequests < MAX_CONCURRENT_TILE_REQUESTS) {
+    activeTileRequests += 1;
+    return Promise.resolve();
+  }
+  return new Promise<void>(resolve => {
+    tileRequestQueue.push(() => {
+      activeTileRequests += 1;
+      resolve();
+    });
+  });
+}
+
+function releaseTileRequestSlot(): void {
+  activeTileRequests = Math.max(0, activeTileRequests - 1);
+  tileRequestQueue.shift()?.();
+}
+
 // 纯本地瓦片：清单命中才请求 /tiles 下的 WebP/PNG，未命中时先用上一级已托管瓦片的放大图铺底，
 // 连上一级也没有就保留深色底。默认不请求任何第三方瓦片服务。
 interface LocalTileLayerOptions extends L.TileLayerOptions {
@@ -175,35 +199,51 @@ class LocalFirstTileLayer extends L.TileLayer {
     let current: HTMLImageElement | null = null;
     const loadAt = (index: number) => {
       const url = candidates[index];
-      const el = this.createImg(url, tileW, tileH);
-      el.style.opacity = '0';
-      el.style.transition = 'opacity 180ms linear';
-      if (current && current !== el) current.remove();
-      current = el;
-      el.onload = () => {
-        el.style.opacity = '1';
-        if (url.startsWith(LOCAL_TILE_ROOT)) this.onLocalTile?.();
-        callDone();
-      };
-      el.onerror = () => {
-        if (url.startsWith(LOCAL_TILE_ROOT) && retries < 1) {
-          retries += 1;
-          setTimeout(() => {
-            if (!tile.isConnected) return;
-            loadAt(index);
-          }, 400 + Math.random() * 800);
+      void acquireTileRequestSlot().then(() => {
+        if (!tile.isConnected) {
+          releaseTileRequestSlot();
           return;
         }
-        el.remove();
-        if (index + 1 < candidates.length) {
-          loadAt(index + 1);
-          return;
-        }
-        // 本地文件缺失（清单与实际不符）时退回放大图，同样不发外部请求
-        if (hasLocal) fillWithAncestor();
-        callDone();
-      };
-      tile.appendChild(el);
+        let settledSlot = false;
+        const releaseSlot = () => {
+          if (settledSlot) return;
+          settledSlot = true;
+          releaseTileRequestSlot();
+        };
+        const el = this.createImg(url, tileW, tileH);
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 180ms linear';
+        if (current && current !== el) current.remove();
+        current = el;
+        el.onload = () => {
+          releaseSlot();
+          el.style.opacity = '1';
+          if (url.startsWith(LOCAL_TILE_ROOT)) this.onLocalTile?.();
+          callDone();
+        };
+        el.onerror = () => {
+          releaseSlot();
+          if (url.startsWith(LOCAL_TILE_ROOT) && retries < 1) {
+            retries += 1;
+            setTimeout(() => {
+              if (!tile.isConnected) return;
+              loadAt(index);
+            }, 400 + Math.random() * 800);
+            return;
+          }
+          el.remove();
+          if (index + 1 < candidates.length) {
+            loadAt(index + 1);
+            return;
+          }
+          // 本地文件缺失（清单与实际不符）时退回放大图，同样不发外部请求
+          if (hasLocal) fillWithAncestor();
+          callDone();
+        };
+        tile.appendChild(el);
+        // 极端情况（瓦片已被移出 DOM、请求悬挂）兜底释放槽位，避免队列卡死
+        window.setTimeout(releaseSlot, 20000);
+      });
     };
     loadAt(0);
     return tile;
