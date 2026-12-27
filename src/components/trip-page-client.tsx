@@ -31,26 +31,35 @@ interface TripPageClientProps {
 const tripGpsCache = new Map<string, Promise<TripGpsData | null>>();
 const tripTrackCache = new Map<string, Promise<TripTrackData | null>>();
 
+// 只在成功时写缓存：失败（网络错误 / 非 2xx）不落 Map，下次进入活动页会重新请求
 function loadTripGps(slug: string): Promise<TripGpsData | null> {
   const cached = tripGpsCache.get(slug);
   if (cached) return cached;
-  const promise = fetch(`/api/trips/${slug}/gps`)
-    .then(res => (res.ok ? (res.json() as Promise<{ gps?: TripGpsData | null }>) : null))
-    .then(data => data?.gps ?? null)
-    .catch(() => null);
-  tripGpsCache.set(slug, promise);
-  return promise;
+  return fetch(`/api/trips/${slug}/gps`)
+    .then(res => {
+      if (!res.ok) throw new Error(`gps ${res.status}`);
+      return res.json() as Promise<{ gps?: TripGpsData | null }>;
+    })
+    .then(data => {
+      const gps = data.gps ?? null;
+      if (gps) tripGpsCache.set(slug, Promise.resolve(gps));
+      return gps;
+    });
 }
 
 function loadTripTrack(slug: string): Promise<TripTrackData | null> {
   const cached = tripTrackCache.get(slug);
   if (cached) return cached;
-  const promise = fetch(`/api/trips/${slug}/track`)
-    .then(res => (res.ok ? (res.json() as Promise<{ track?: TripTrackData | null }>) : null))
-    .then(data => data?.track ?? null)
-    .catch(() => null);
-  tripTrackCache.set(slug, promise);
-  return promise;
+  return fetch(`/api/trips/${slug}/track`)
+    .then(res => {
+      if (!res.ok) throw new Error(`track ${res.status}`);
+      return res.json() as Promise<{ track?: TripTrackData | null }>;
+    })
+    .then(data => {
+      const track = data.track ?? null;
+      if (track) tripTrackCache.set(slug, Promise.resolve(track));
+      return track;
+    });
 }
 
 const TripActivitiesMap = dynamic(
@@ -289,18 +298,36 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
   // 活动数据：进入活动页时才拉取（体积大，避免拖慢从旅行集进来的导航）
   const [gps, setGps] = useState<TripGpsData | null>(null);
   const [track, setTrack] = useState<TripTrackData | null>(null);
+  const [activityStatus, setActivityStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  // 重试计数：值为变化即重新触发下面的 effect
+  const [activityRetry, setActivityRetry] = useState(0);
   useEffect(() => {
     if (tab !== 'activities') return;
     let cancelled = false;
-    Promise.all([loadTripGps(trip.slug), loadTripTrack(trip.slug)]).then(([nextGps, nextTrack]) => {
-      if (cancelled) return;
-      if (nextGps) setGps(nextGps);
-      if (nextTrack) setTrack(nextTrack);
-    });
+    setActivityStatus('loading');
+    Promise.all([loadTripGps(trip.slug), loadTripTrack(trip.slug)])
+      .then(([nextGps, nextTrack]) => {
+        if (cancelled) return;
+        setGps(nextGps);
+        setTrack(nextTrack);
+        setActivityStatus('ready');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setActivityStatus('error');
+      });
     return () => {
       cancelled = true;
     };
-  }, [tab, trip.slug]);
+  }, [tab, trip.slug, activityRetry]);
+
+  // 重试：先清掉该行程的失败残留，再回到 idle 重新请求
+  const retryActivities = useCallback(() => {
+    tripGpsCache.delete(trip.slug);
+    tripTrackCache.delete(trip.slug);
+    setActivityStatus('idle');
+    setActivityRetry(count => count + 1);
+  }, [trip.slug]);
 
   const fullTrip = useMemo(() => buildTrip(trip, settings), [trip, settings]);
 
@@ -525,6 +552,8 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
             slug={trip.slug}
             gps={gps}
             track={track}
+            status={activityStatus}
+            onRetry={retryActivities}
             activeDay={previewDay ?? activeDay}
             onSelectDay={handleMapSelectDay}
             center={fullTrip.projection?.center}
@@ -2250,6 +2279,8 @@ function TripActivitiesView({
   slug,
   gps,
   track,
+  status,
+  onRetry,
   activeDay,
   onSelectDay,
   center,
@@ -2259,6 +2290,8 @@ function TripActivitiesView({
   slug: string;
   gps?: TripGpsData | null;
   track?: TripTrackData | null;
+  status: 'idle' | 'loading' | 'ready' | 'error';
+  onRetry: () => void;
   activeDay: number;
   onSelectDay: (day: number) => void;
   center?: [number, number];
@@ -2293,6 +2326,26 @@ function TripActivitiesView({
         hikingNoteDay={hikingNote?.day ?? null}
         bottomInset={bottomInset}
       />
+
+      {/* 活动数据加载失败：一行提示 + 重试，重试会先清掉失败缓存再重新请求 */}
+      {status === 'error' && (
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 -translate-y-1/2">
+          <div className={`mx-auto flex justify-center ${CONTENT_MAX_WIDTH_CLASS} px-5 md:px-6`}>
+            <div className="pointer-events-auto flex items-center gap-3 rounded-md border border-[#CEA472]/30 bg-black/60 px-4 py-2 backdrop-blur-sm">
+              <span className="text-sm text-white/85">活动数据加载失败，请重试</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onRetry}
+                className="border-[#CEA472]/30 text-[#CEA472] hover:bg-[#CEA472]/10 hover:text-[#CEA472]"
+              >
+                重试
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 活动说明：按 settings.hikingNotes 配置的 Day 显示（徒步/骑行/瀑降/桨板/冲浪等），纯文字，与左下标题栏同一栅格左对齐 */}
       {hikingNote && (
