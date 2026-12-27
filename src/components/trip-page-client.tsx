@@ -1842,8 +1842,8 @@ function PhotoLayerContent({
     const gutterX = (cw - width) / 2;
     const gutterY = (ch - height) / 2;
     if (gutterX > 1) {
-      // 羽化宽度随留白自适应：留白越宽过渡带越宽（1920 下约 90px），同时不超过照片宽的 1/6，避免雾化到中心
-      const f = Math.round(Math.min(Math.max(gutterX * 0.6, 32), 120, width / 6));
+      // 只留很窄一条过渡消缝：0.25×留白宽，上限 40px（大视口也不把照片边缘雾化开）、下限 16px
+      const f = Math.round(Math.min(Math.max(gutterX * 0.25, 16), 40));
       featherStyle = {
         maskImage: `linear-gradient(to right, transparent ${left}px, #000 ${left + f}px, #000 ${
           left + width - f
@@ -1853,7 +1853,7 @@ function PhotoLayerContent({
         }px, transparent ${left + width}px)`,
       };
     } else if (gutterY > 1) {
-      const f = Math.round(Math.min(Math.max(gutterY * 0.6, 32), 120, height / 6));
+      const f = Math.round(Math.min(Math.max(gutterY * 0.25, 16), 40));
       featherStyle = {
         maskImage: `linear-gradient(to bottom, transparent ${top}px, #000 ${top + f}px, #000 ${
           top + height - f
