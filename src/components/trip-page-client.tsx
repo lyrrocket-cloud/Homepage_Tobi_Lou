@@ -160,6 +160,15 @@ const TRIP_VIDEOS: Record<string, TripVideo[]> = {
         'https://i0.hdslb.com/bfs/archive/dc07be1b2d5da16819d12844692b13c3dd316c69.jpg@480w_270h_1c.webp',
     },
   ],
+  '202604CS': [
+    {
+      bvid: 'BV1nf5B67EQn',
+      title: '【长沙】时光慢行｜从马王堆走到湘江边',
+      short: '时光慢行',
+      cover:
+        'https://i0.hdslb.com/bfs/archive/23d821ca52061edb57d41fd352a7ccb558d2b066.jpg@480w_270h_1c.webp',
+    },
+  ],
   '202604SX': [
     {
       bvid: 'BV1nbQPB6Es1',

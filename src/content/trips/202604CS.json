@@ -1,0 +1,117 @@
+{
+  "slug": "202604CS",
+  "title": "长沙",
+  "subtitle": "48 photos · 3 days",
+  "date": "2026-04",
+  "destination": "Hunan · Changsha",
+  "cover": "trips/202604CS/001.webp",
+  "stats": {
+    "days": 3,
+    "photos": 48
+  },
+  "projection": {
+    "center": [
+      112.878464,
+      28.167036
+    ],
+    "scale": 1600
+  },
+  "days": [
+    {
+      "index": 1,
+      "title": "Day 01",
+      "subtitle": "2026-04-18",
+      "date": "2026-04-18",
+      "coords": [
+        112.986756,
+        28.214886
+      ],
+      "stats": {
+        "photos": 6
+      },
+      "cover": "trips/202604CS/001.webp",
+      "photos": [
+        "trips/202604CS/001.webp",
+        "trips/202604CS/002.webp",
+        "trips/202604CS/003.webp",
+        "trips/202604CS/004.webp",
+        "trips/202604CS/005.webp",
+        "trips/202604CS/006.webp"
+      ]
+    },
+    {
+      "index": 2,
+      "title": "Day 02",
+      "subtitle": "2026-04-19",
+      "date": "2026-04-19",
+      "coords": [
+        112.489578,
+        27.912092
+      ],
+      "stats": {
+        "photos": 27
+      },
+      "cover": "trips/202604CS/007.webp",
+      "photos": [
+        "trips/202604CS/007.webp",
+        "trips/202604CS/008.webp",
+        "trips/202604CS/009.webp",
+        "trips/202604CS/010.webp",
+        "trips/202604CS/011.webp",
+        "trips/202604CS/012.webp",
+        "trips/202604CS/013.webp",
+        "trips/202604CS/014.webp",
+        "trips/202604CS/015.webp",
+        "trips/202604CS/016.webp",
+        "trips/202604CS/017.webp",
+        "trips/202604CS/018.webp",
+        "trips/202604CS/019.webp",
+        "trips/202604CS/020.webp",
+        "trips/202604CS/021.webp",
+        "trips/202604CS/022.webp",
+        "trips/202604CS/023.webp",
+        "trips/202604CS/024.webp",
+        "trips/202604CS/025.webp",
+        "trips/202604CS/026.webp",
+        "trips/202604CS/027.webp",
+        "trips/202604CS/028.webp",
+        "trips/202604CS/029.webp",
+        "trips/202604CS/030.webp",
+        "trips/202604CS/031.webp",
+        "trips/202604CS/032.webp",
+        "trips/202604CS/033.webp"
+      ]
+    },
+    {
+      "index": 3,
+      "title": "Day 03",
+      "subtitle": "2026-04-20",
+      "date": "2026-04-20",
+      "coords": [
+        112.94102,
+        28.180433
+      ],
+      "stats": {
+        "photos": 15
+      },
+      "cover": "trips/202604CS/034.webp",
+      "photos": [
+        "trips/202604CS/034.webp",
+        "trips/202604CS/035.webp",
+        "trips/202604CS/036.webp",
+        "trips/202604CS/037.webp",
+        "trips/202604CS/038.webp",
+        "trips/202604CS/039.webp",
+        "trips/202604CS/040.webp",
+        "trips/202604CS/041.webp",
+        "trips/202604CS/042.webp",
+        "trips/202604CS/043.webp",
+        "trips/202604CS/044.webp",
+        "trips/202604CS/045.webp",
+        "trips/202604CS/046.webp",
+        "trips/202604CS/047.webp",
+        "trips/202604CS/048.webp"
+      ]
+    }
+  ]
+}
