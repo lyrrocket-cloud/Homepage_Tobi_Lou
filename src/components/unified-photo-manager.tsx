@@ -197,17 +197,33 @@ async function getErrorMessage(response: Response, fallback: string) {
  * 管理面板专用：只读取数据库真实数据（scope=db）。
  * - 不会拿到公开接口的 fallback 演示照片，避免把幽灵记录当成可删除对象
  * - 网关/dev 重编译造成的瞬时 404 会重试，避免一次抖动就把列表清空
+ * - 失败时把服务端返回的可操作原因带出来（缺配置 / 超时 / 不可用）
  */
-async function fetchPhotosFromDb(): Promise<GalleryPhoto[] | null> {
+async function fetchPhotosFromDb(): Promise<{
+  photos: GalleryPhoto[] | null;
+  error?: string;
+  code?: string;
+}> {
   const response = await fetchWithTransientRetry('/api/gallery/photos?scope=db', {
     cache: 'no-store',
   });
-  if (!response.ok) return null;
+  if (!response.ok) {
+    let error = `读取照片失败（HTTP ${response.status}）`;
+    let code: string | undefined;
+    try {
+      const data = await response.json();
+      if (data?.error) error = data.error;
+      code = data?.code;
+    } catch {
+      // 网关返回的 HTML 错误页
+    }
+    return { photos: null, error, code };
+  }
   try {
     const data = await response.json();
-    return Array.isArray(data.photos) ? (data.photos as GalleryPhoto[]) : null;
+    return { photos: Array.isArray(data.photos) ? (data.photos as GalleryPhoto[]) : null };
   } catch {
-    return null;
+    return { photos: null, error: '照片数据解析失败，请刷新重试' };
   }
 }
 
@@ -278,12 +294,12 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
   const loadPhotos = async () => {
     setLoading(true);
     try {
-      const list = await fetchPhotosFromDb();
-      if (list) {
-        setPhotos(list);
+      const result = await fetchPhotosFromDb();
+      if (result.photos) {
+        setPhotos(result.photos);
         setLoadError('');
       } else {
-        setLoadError('照片数据读取失败，请稍后重试');
+        setLoadError(result.error ?? '照片数据读取失败，请稍后重试');
       }
     } finally {
       setLoading(false);
@@ -526,13 +542,15 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
 
       // 网关代理层的 404 或 dev 重编译窗口都会让响应不可信，
       // 所以以「重新读取数据库后这条记录是否还在」作为最终判定
-      const list = await fetchPhotosFromDb();
-      if (list) {
-        setPhotos(list);
+      const result = await fetchPhotosFromDb();
+      if (result.photos) {
+        setPhotos(result.photos);
         setLoadError('');
       }
 
-      const stillExists = list ? list.some(item => item.id === photo.id) : null;
+      const stillExists = result.photos
+        ? result.photos.some(item => item.id === photo.id)
+        : null;
       if (stillExists === false) {
         if (!response.ok) {
           console.warn('[PhotoManager] 删除响应异常但记录已不存在，按成功处理', response.status);
@@ -543,7 +561,12 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
       }
 
       if (stillExists === null) {
-        setFeedback({ type: 'error', text: '删除结果未知：列表刷新失败，请手动刷新页面确认' });
+        setFeedback({
+          type: 'error',
+          text: result.error
+            ? `删除结果未知：${result.error}`
+            : '删除结果未知：列表刷新失败，请手动刷新页面确认',
+        });
       } else {
         setFeedback({ type: 'error', text: await getErrorMessage(response, '删除失败') });
       }

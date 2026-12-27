@@ -130,6 +130,33 @@ const FALLBACK_PHOTOS: GalleryPhoto[] = [
   },
 ];
 
+// 把数据库异常翻译成「可操作」的错误：区分部署缺配置 / 超时 / 暂时不可用，
+// 避免管理面板只显示一句无从下手的「读取失败」
+function describeDbError(error: unknown): { status: number; code: string; message: string } {
+  const raw =
+    error instanceof Error
+      ? error.message
+      : typeof error === 'object' && error !== null && 'message' in error
+        ? String((error as { message?: unknown }).message ?? '')
+        : String(error ?? '');
+
+  if (/is not set|not configured/i.test(raw)) {
+    return {
+      status: 500,
+      code: 'DB_NOT_CONFIGURED',
+      message: `服务端缺少数据库配置（${raw}），请检查部署环境变量后重启服务`,
+    };
+  }
+  if (/timeout|timed out|ETIMEDOUT|abort/i.test(raw)) {
+    return { status: 503, code: 'DB_TIMEOUT', message: '数据库连接超时，请稍后重试' };
+  }
+  return {
+    status: 503,
+    code: 'DB_UNAVAILABLE',
+    message: `数据库暂时不可用：${raw || '未知错误'}`,
+  };
+}
+
 // ===== 只读 GET（公开，无鉴权） =====
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -158,10 +185,8 @@ export async function GET(request: NextRequest) {
     if (error) {
       console.error('[Gallery API] 读取照片失败:', error);
       if (dbOnly) {
-        return NextResponse.json(
-          { error: '照片数据读取失败，请稍后重试' },
-          { status: 503 },
-        );
+        const info = describeDbError(error);
+        return NextResponse.json({ error: info.message, code: info.code }, { status: info.status });
       }
       return reply({ photos: FALLBACK_PHOTOS, fallback: true });
     }
@@ -193,10 +218,8 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('[Gallery API] 读取照片异常:', error);
     if (dbOnly) {
-      return NextResponse.json(
-        { error: '照片数据读取失败，请稍后重试' },
-        { status: 503 },
-      );
+      const info = describeDbError(error);
+      return NextResponse.json({ error: info.message, code: info.code }, { status: info.status });
     }
     return reply({ photos: FALLBACK_PHOTOS, fallback: true });
   }
@@ -354,7 +377,8 @@ export async function DELETE(request: NextRequest) {
     console.log(`[Gallery API] 删除照片成功 id=${id} key=${imageKey ?? '-'}`);
     return NextResponse.json({ success: true, id });
   } catch (error) {
+    const info = describeDbError(error);
     console.error('删除照片失败:', error);
-    return NextResponse.json({ error: '删除照片失败' }, { status: 500 });
+    return NextResponse.json({ error: `删除照片失败：${info.message}`, code: info.code }, { status: 500 });
   }
 }
