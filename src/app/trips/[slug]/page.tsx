@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { TripPageClient } from '@/components/trip-page-client';
 import { readTripSettings } from '@/lib/trip-settings-server';
-import { readTripGps, readTripTrack } from '@/lib/trip-gps-server';
 import { tripsBySlug } from '@/lib/trips-generated';
 import { tripImageUrl } from '@/lib/trip-settings';
 
@@ -87,18 +86,14 @@ export default async function TripSlugPage({
     ? (viewParam as TripView)
     : 'photos';
 
-  const [settings, gps, track] = await Promise.all([
-    readTripSettings(slug),
-    readTripGps(slug),
-    readTripTrack(slug),
-  ]);
+  // 只读体积小的设置（约 1 KB）：GPS 描点与轨迹（数十到数百 KB）改为进入活动页后由客户端按需拉取，
+  // 避免从旅行集点进来时，导航必须等整包数据序列化 + 传输完成
+  const settings = await readTripSettings(slug);
   return (
     <TripPageClient
       trip={trip}
       initialSettings={settings}
       initialTab={initialTab}
-      gps={gps}
-      track={track}
     />
   );
 }

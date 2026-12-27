@@ -24,8 +24,33 @@ interface TripPageClientProps {
   initialSettings?: TripSettings;
   // 由 URL ?view= 指定的初始视图（默认照片）
   initialTab?: 'photos' | 'videos' | 'activities';
-  gps?: TripGpsData | null;
-  track?: TripTrackData | null;
+}
+
+// 活动数据（描点 + 轨迹）体积大，不随页面 RSC 下发：按行程拉一次后缓存，
+// 首次点进行程页的导航不必等这些数据序列化/传输
+const tripGpsCache = new Map<string, Promise<TripGpsData | null>>();
+const tripTrackCache = new Map<string, Promise<TripTrackData | null>>();
+
+function loadTripGps(slug: string): Promise<TripGpsData | null> {
+  const cached = tripGpsCache.get(slug);
+  if (cached) return cached;
+  const promise = fetch(`/api/trips/${slug}/gps`)
+    .then(res => (res.ok ? (res.json() as Promise<{ gps?: TripGpsData | null }>) : null))
+    .then(data => data?.gps ?? null)
+    .catch(() => null);
+  tripGpsCache.set(slug, promise);
+  return promise;
+}
+
+function loadTripTrack(slug: string): Promise<TripTrackData | null> {
+  const cached = tripTrackCache.get(slug);
+  if (cached) return cached;
+  const promise = fetch(`/api/trips/${slug}/track`)
+    .then(res => (res.ok ? (res.json() as Promise<{ track?: TripTrackData | null }>) : null))
+    .then(data => data?.track ?? null)
+    .catch(() => null);
+  tripTrackCache.set(slug, promise);
+  return promise;
 }
 
 const TripActivitiesMap = dynamic(
@@ -204,7 +229,7 @@ function photoName(key: string): string {
   return key.split('/').pop() ?? key;
 }
 
-export function TripPageClient({ trip, initialSettings, initialTab = 'photos', gps, track }: TripPageClientProps) {
+export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }: TripPageClientProps) {
   // 内容切换：照片 / 视频 / 活动
   const [tab, setTab] = useState<TripTab>(initialTab);
   // 视频层首次进入后再挂载，避免首屏就开始拉取视频流
@@ -260,6 +285,22 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos', g
   const [saveNotice, setSaveNotice] = useState('');
 
   // 手机端标题栏固定位置（不随轮播高度变化）
+
+  // 活动数据：进入活动页时才拉取（体积大，避免拖慢从旅行集进来的导航）
+  const [gps, setGps] = useState<TripGpsData | null>(null);
+  const [track, setTrack] = useState<TripTrackData | null>(null);
+  useEffect(() => {
+    if (tab !== 'activities') return;
+    let cancelled = false;
+    Promise.all([loadTripGps(trip.slug), loadTripTrack(trip.slug)]).then(([nextGps, nextTrack]) => {
+      if (cancelled) return;
+      if (nextGps) setGps(nextGps);
+      if (nextTrack) setTrack(nextTrack);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, trip.slug]);
 
   const fullTrip = useMemo(() => buildTrip(trip, settings), [trip, settings]);
 
