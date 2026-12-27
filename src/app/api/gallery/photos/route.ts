@@ -132,7 +132,11 @@ const FALLBACK_PHOTOS: GalleryPhoto[] = [
 
 // ===== 只读 GET（公开，无鉴权） =====
 export async function GET(request: NextRequest) {
-  const compact = request.nextUrl.searchParams.get('compact') === '1';
+  const params = request.nextUrl.searchParams;
+  const compact = params.get('compact') === '1';
+  // scope=db：管理后台专用，只返回数据库真实数据，绝不返回演示用的 fallback，
+  // 否则后台会显示出可点删除、但数据库里并不存在的「幽灵照片」
+  const dbOnly = params.get('scope') === 'db';
   const reply = (payload: Record<string, unknown>) =>
     NextResponse.json(
       compact
@@ -140,7 +144,7 @@ export async function GET(request: NextRequest) {
         : payload,
     );
 
-  if (cache && Date.now() - cache.timestamp < CACHE_TTL_MS) {
+  if (!dbOnly && cache && Date.now() - cache.timestamp < CACHE_TTL_MS) {
     return reply({ photos: cache.photos, cached: true });
   }
 
@@ -151,9 +155,23 @@ export async function GET(request: NextRequest) {
       .select('*, region:regions(id, name, type)')
       .order('date', { ascending: false });
 
-    if (error || !data || data.length === 0) {
-      console.warn('[Gallery API] Supabase unavailable or empty, using fallback');
+    if (error) {
+      console.error('[Gallery API] 读取照片失败:', error);
+      if (dbOnly) {
+        return NextResponse.json(
+          { error: '照片数据读取失败，请稍后重试' },
+          { status: 503 },
+        );
+      }
       return reply({ photos: FALLBACK_PHOTOS, fallback: true });
+    }
+
+    // 数据库里确实没有照片时返回空数组；不能回退到 fallback，
+    // 否则删空后会凭空出现 6 张删不掉的演示照片
+    if (!data || data.length === 0) {
+      console.warn('[Gallery API] gallery_photos 为空');
+      if (!dbOnly) cache = { photos: [], timestamp: Date.now() };
+      return reply({ photos: [] });
     }
 
     const photosWithUrls = await Promise.all(
@@ -170,10 +188,16 @@ export async function GET(request: NextRequest) {
       }),
     );
 
-    cache = { photos: photosWithUrls, timestamp: Date.now() };
+    if (!dbOnly) cache = { photos: photosWithUrls, timestamp: Date.now() };
     return reply({ photos: photosWithUrls });
   } catch (error) {
-    console.warn('[Gallery API] Error:', (error as Error).message);
+    console.error('[Gallery API] 读取照片异常:', error);
+    if (dbOnly) {
+      return NextResponse.json(
+        { error: '照片数据读取失败，请稍后重试' },
+        { status: 503 },
+      );
+    }
     return reply({ photos: FALLBACK_PHOTOS, fallback: true });
   }
 }
@@ -285,23 +309,50 @@ export async function DELETE(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
-    if (!id) return NextResponse.json({ error: '缺少照片 ID' }, { status: 400 });
-
-    const client = getSupabaseServiceClient();
-    const { data: photo } = await client.from('gallery_photos').select('image_key').eq('id', id).single();
-    const { error } = await client.from('gallery_photos').delete().eq('id', id);
-    if (error) {
-      console.error('删除照片失败:', error);
-      return NextResponse.json({ error: '删除照片失败' }, { status: 500 });
+    const id = Number(searchParams.get('id'));
+    if (!Number.isInteger(id) || id <= 0) {
+      return NextResponse.json({ error: '缺少照片 ID' }, { status: 400 });
     }
 
-    if (photo?.image_key) {
-      try { await storage.deleteFile({ fileKey: photo.image_key }); } catch { /* ignore */ }
+    const client = getSupabaseServiceClient();
+    // .select() 让 PostgREST 回传被删除的行：删除 0 行说明记录已不存在，
+    // 不能再当作成功返回，否则前端「删了但没删掉」完全无感知
+    const { data: deleted, error } = await client
+      .from('gallery_photos')
+      .delete()
+      .eq('id', id)
+      .select('image_key');
+
+    if (error) {
+      console.error(`[Gallery API] 删除照片失败 id=${id}:`, error);
+      return NextResponse.json(
+        { error: `删除照片失败：${error.message}` },
+        { status: 500 },
+      );
+    }
+
+    if (!deleted || deleted.length === 0) {
+      console.warn(`[Gallery API] 删除照片未命中任何记录 id=${id}（可能已被删除）`);
+      invalidateCache();
+      return NextResponse.json(
+        { error: '照片不存在或已删除', code: 'NOT_FOUND' },
+        { status: 404 },
+      );
+    }
+
+    const imageKey = (deleted[0] as { image_key?: string }).image_key;
+    if (imageKey) {
+      try {
+        await storage.deleteFile({ fileKey: imageKey });
+      } catch (storageError) {
+        // 图片文件删不掉不影响记录删除，只记录日志便于排查
+        console.warn(`[Gallery API] 删除图片文件失败 key=${imageKey}:`, storageError);
+      }
     }
 
     invalidateCache();
-    return NextResponse.json({ success: true });
+    console.log(`[Gallery API] 删除照片成功 id=${id} key=${imageKey ?? '-'}`);
+    return NextResponse.json({ success: true, id });
   } catch (error) {
     console.error('删除照片失败:', error);
     return NextResponse.json({ error: '删除照片失败' }, { status: 500 });

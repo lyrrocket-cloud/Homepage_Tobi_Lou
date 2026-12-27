@@ -9,6 +9,16 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -183,6 +193,24 @@ async function getErrorMessage(response: Response, fallback: string) {
   return `${fallback}（${response.status}）`;
 }
 
+/**
+ * 管理面板专用：只读取数据库真实数据（scope=db）。
+ * - 不会拿到公开接口的 fallback 演示照片，避免把幽灵记录当成可删除对象
+ * - 网关/dev 重编译造成的瞬时 404 会重试，避免一次抖动就把列表清空
+ */
+async function fetchPhotosFromDb(): Promise<GalleryPhoto[] | null> {
+  const response = await fetchWithTransientRetry('/api/gallery/photos?scope=db', {
+    cache: 'no-store',
+  });
+  if (!response.ok) return null;
+  try {
+    const data = await response.json();
+    return Array.isArray(data.photos) ? (data.photos as GalleryPhoto[]) : null;
+  } catch {
+    return null;
+  }
+}
+
 interface UnifiedPhotoManagerProps {
   onPhotoAdded?: () => void;
 }
@@ -205,6 +233,11 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
   const [photos, setPhotos] = useState<GalleryPhoto[]>([]);
   const [regions, setRegions] = useState<Region[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  // 待确认删除的照片 + 删除结果提示（都用应用内 UI，避免依赖可能被浏览器抑制的原生弹窗）
+  const [deleteTarget, setDeleteTarget] = useState<GalleryPhoto | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   
   // 添加/编辑弹窗
   const [isAddPhotoOpen, setIsAddPhotoOpen] = useState(false);
@@ -243,15 +276,15 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
   };
 
   const loadPhotos = async () => {
+    setLoading(true);
     try {
-      setLoading(true);
-      const response = await fetch('/api/gallery/photos');
-      const result = await response.json();
-      if (result.photos) {
-        setPhotos(result.photos);
+      const list = await fetchPhotosFromDb();
+      if (list) {
+        setPhotos(list);
+        setLoadError('');
+      } else {
+        setLoadError('照片数据读取失败，请稍后重试');
       }
-    } catch (error) {
-      console.error('加载照片失败:', error);
     } finally {
       setLoading(false);
     }
@@ -478,26 +511,47 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
     }
   };
 
-  // 删除照片
-  const handleDeletePhoto = async (id: number) => {
-    if (!confirm('确定要删除这张照片吗？')) return;
-
+  // 删除照片：用应用内弹窗确认，不用 window.confirm ——
+  // 原生 confirm 被浏览器抑制/取消时只会静默返回 false，表现为「点了删除完全没反应」
+  const handleDeletePhoto = async (photo: GalleryPhoto) => {
+    setDeleteTarget(null);
+    setDeletingId(photo.id);
+    setFeedback(null);
     try {
-      const response = await fetchWithTransientRetry(`/api/gallery/photos?id=${id}`, {
+      const response = await fetchWithTransientRetry(`/api/gallery/photos?id=${photo.id}`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: activePassword }),
       });
 
-      if (response.ok) {
-        await loadPhotos();
+      // 网关代理层的 404 或 dev 重编译窗口都会让响应不可信，
+      // 所以以「重新读取数据库后这条记录是否还在」作为最终判定
+      const list = await fetchPhotosFromDb();
+      if (list) {
+        setPhotos(list);
+        setLoadError('');
+      }
+
+      const stillExists = list ? list.some(item => item.id === photo.id) : null;
+      if (stillExists === false) {
+        if (!response.ok) {
+          console.warn('[PhotoManager] 删除响应异常但记录已不存在，按成功处理', response.status);
+        }
+        setFeedback({ type: 'success', text: `已删除「${photo.title}」` });
         if (onPhotoAdded) onPhotoAdded();
+        return;
+      }
+
+      if (stillExists === null) {
+        setFeedback({ type: 'error', text: '删除结果未知：列表刷新失败，请手动刷新页面确认' });
       } else {
-        alert(await getErrorMessage(response, '删除失败'));
+        setFeedback({ type: 'error', text: await getErrorMessage(response, '删除失败') });
       }
     } catch (error) {
       console.error('删除照片失败:', error);
-      alert('删除照片失败');
+      setFeedback({ type: 'error', text: '删除失败：网络异常，请重试' });
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -707,6 +761,20 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
               </div>
             </div>
 
+            {/* 删除结果提示（成功/失败都必须有明确反馈） */}
+            {feedback && (
+              <div
+                className={`px-3 py-2 text-sm border ${
+                  feedback.type === 'success'
+                    ? 'border-[#CEA472]/40 bg-[#CEA472]/10 text-[#CEA472]'
+                    : 'border-red-500/40 bg-red-500/10 text-red-400'
+                }`}
+                role="status"
+              >
+                {feedback.text}
+              </div>
+            )}
+
             {/* 照片统计 */}
             <div className="text-sm text-gray-400">
               共 {currentPhotos.length} 张照片
@@ -717,6 +785,18 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
             {loading ? (
               <div className="flex items-center justify-center h-32">
                 <Loader2 className="w-6 h-6 text-[#CEA472] animate-spin" />
+              </div>
+            ) : loadError ? (
+              <div className="text-center py-8 text-red-400">
+                <p>{loadError}</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={loadPhotos}
+                  className="mt-4 border-[#CEA472]/30 text-[#CEA472] hover:bg-[#CEA472]/10 hover:text-[#CEA472]"
+                >
+                  重新加载
+                </Button>
               </div>
             ) : currentPhotos.length === 0 ? (
               <div className="text-center py-8 text-gray-500">
@@ -757,10 +837,15 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
                       <Button
                         variant="outline"
                         size="icon"
-                        onClick={() => handleDeletePhoto(photo.id)}
+                        onClick={() => setDeleteTarget(photo)}
+                        disabled={deletingId === photo.id}
                         className="bg-black/40 border-red-500/30 hover:bg-red-500/20 hover:border-red-500/50"
                       >
-                        <Trash2 className="w-4 h-4 text-red-500" />
+                        {deletingId === photo.id ? (
+                          <Loader2 className="w-4 h-4 text-red-500 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-4 h-4 text-red-500" />
+                        )}
                       </Button>
                     </div>
                   </div>
@@ -1164,6 +1249,39 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
           )}
         </DialogContent>
       </Dialog>
+
+      {/* 删除确认弹窗（应用内，替代 window.confirm） */}
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent className="bg-[#0a0a0f] border-[#CEA472]/30 text-white max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-red-500">
+              <Trash2 className="w-5 h-5" />
+              确认删除
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-white/70">
+              确定要删除「{deleteTarget?.title}」吗？此操作无法撤销。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex gap-3">
+            <AlertDialogAction
+              onClick={() => {
+                if (deleteTarget) void handleDeletePhoto(deleteTarget);
+              }}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              确认删除
+            </AlertDialogAction>
+            <AlertDialogCancel className="border-[#CEA472]/30 text-[#CEA472] hover:bg-[#CEA472]/10 hover:text-[#CEA472]">
+              取消
+            </AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
