@@ -168,27 +168,44 @@ class LocalFirstTileLayer extends L.TileLayer {
     if (!hasLocal) fillWithAncestor();
     if (!candidates.length) return tile;
 
-    const img = this.createImg(candidates[0], tileW, tileH);
-    img.style.opacity = '0';
-    img.style.transition = 'opacity 180ms linear';
-    let phase = 0;
-    img.onload = () => {
-      img.style.opacity = '1';
-      if (candidates[phase].startsWith(LOCAL_TILE_ROOT)) this.onLocalTile?.();
-      callDone();
+    // 公网入口（nginx → frp 隧道）在并发瓦片请求过高时会返回 503。
+    // <img> 拿不到状态码，统一按瞬时故障处理：同一 URL 延迟重试一次再退化成放大铺底，
+    // 否则首屏并发拉瓦片时容易看到一片放大/空白。
+    let retries = 0;
+    let current: HTMLImageElement | null = null;
+    const loadAt = (index: number) => {
+      const url = candidates[index];
+      const el = this.createImg(url, tileW, tileH);
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 180ms linear';
+      if (current && current !== el) current.remove();
+      current = el;
+      el.onload = () => {
+        el.style.opacity = '1';
+        if (url.startsWith(LOCAL_TILE_ROOT)) this.onLocalTile?.();
+        callDone();
+      };
+      el.onerror = () => {
+        if (url.startsWith(LOCAL_TILE_ROOT) && retries < 1) {
+          retries += 1;
+          setTimeout(() => {
+            if (!tile.isConnected) return;
+            loadAt(index);
+          }, 400 + Math.random() * 800);
+          return;
+        }
+        el.remove();
+        if (index + 1 < candidates.length) {
+          loadAt(index + 1);
+          return;
+        }
+        // 本地文件缺失（清单与实际不符）时退回放大图，同样不发外部请求
+        if (hasLocal) fillWithAncestor();
+        callDone();
+      };
+      tile.appendChild(el);
     };
-    img.onerror = () => {
-      phase += 1;
-      if (phase < candidates.length) {
-        img.src = candidates[phase];
-        return;
-      }
-      // 本地文件缺失（清单与实际不符）时退回放大图，同样不发外部请求
-      img.remove();
-      if (hasLocal) fillWithAncestor();
-      callDone();
-    };
-    tile.appendChild(img);
+    loadAt(0);
     return tile;
   }
 }
