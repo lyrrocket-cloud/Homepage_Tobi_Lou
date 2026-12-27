@@ -8,7 +8,7 @@ import type { TripData } from '@/lib/trips';
 import { applyTripSettings, tripImageUrl, type TripCheckin, type TripHikingMetric, type TripHikingNote, type TripSettings } from '@/lib/trip-settings';
 import type { TripGpsData, TripTrackData } from '@/lib/trip-gps';
 import { isActivityHiddenPhoto } from '@/lib/trip-gps';
-import { CONTENT_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
+import { CONTENT_MAX_WIDTH, CONTENT_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -245,6 +245,13 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
   const [videoMounted, setVideoMounted] = useState(initialTab === 'videos');
   // 总览当前高亮/轮播到的 Day
   const [activeDay, setActiveDay] = useState(0);
+  // 总览封面照片的实际显示盒（只多出足够宽的左右留白时用于收窄内容边界）
+  const [coverBox, setCoverBox] = useState<{ left: number; width: number; cw: number } | null>(null);
+  const handleCoverBox = useCallback((box: { left: number; width: number; cw: number } | null) => {
+    setCoverBox(prev =>
+      prev?.left === box?.left && prev?.width === box?.width && prev?.cw === box?.cw ? prev : box,
+    );
+  }, []);
   // 活动页悬停预览的 Day（null = 使用 activeDay）
   const [previewDay, setPreviewDay] = useState<number | null>(null);
   // 当前打开的日期视图（null = 总览）
@@ -490,6 +497,13 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
 
   const showDayCarousel = tab === 'activities' || (tab === 'photos' && viewDay === null);
 
+  // 宽屏且左右留白明显时（如 1920×900 这类扁平视口），把返回按钮与标题块收进照片盒宽度内，
+  // 两者共用同一条内容边界；留白很窄（1280/1440）或无留白时保持原来的满宽行为不变。
+  const coverAlignStyle =
+    coverBox && coverBox.cw - coverBox.width >= 160
+      ? { maxWidth: Math.min(CONTENT_MAX_WIDTH, coverBox.width) }
+      : undefined;
+
   return (
     <div className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden text-white">
       {/* 照片层（总览背景） */}
@@ -500,7 +514,12 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
           tab === 'photos' ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
         }`}
       >
-        <OverviewBackground trip={fullTrip} activeDay={activeDay} hidden={viewDay !== null} />
+        <OverviewBackground
+          trip={fullTrip}
+          activeDay={activeDay}
+          hidden={viewDay !== null}
+          onPhotoBox={handleCoverBox}
+        />
       </div>
 
       {/* Day 详情层：顶层兄弟，避免祖先 inert 污染 */}
@@ -602,7 +621,7 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
           viewDay === null ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <div className={`mx-auto flex ${CONTENT_MAX_WIDTH_CLASS} items-center px-5 md:px-6`}>
+        <div className={`mx-auto flex ${CONTENT_MAX_WIDTH_CLASS} items-center px-5 md:px-6`} style={coverAlignStyle}>
           <Link
             href="/notes"
             aria-label="返回旅行集"
@@ -624,7 +643,10 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
         }`}
         style={{ ['--title-bottom' as string]: 'calc(clamp(59px, 15.6vw, 78px) * 1.7 + 84px)' }}
       >
-        <div className={`mx-auto flex ${CONTENT_MAX_WIDTH_CLASS} items-end px-5 pb-0 md:px-6 md:pb-16`}>
+        <div
+          className={`mx-auto flex ${CONTENT_MAX_WIDTH_CLASS} items-end px-5 pb-0 md:px-6 md:pb-16`}
+          style={coverAlignStyle}
+        >
           <div className="trip-enter-title w-full md:w-[34%] md:flex-shrink-0">
             {/* 底部渐变收窄后，靠轻微 text-shadow 兜住标题/日期在亮照片上的可读性 */}
             <div style={{ textShadow: '0 1px 3px rgba(0,0,0,0.85), 0 0 18px rgba(0,0,0,0.55)' }}>
@@ -1707,11 +1729,13 @@ function PhotoLayerContent({
   loading = 'lazy',
   fetchPriority = 'auto',
   fullPhoto = false,
+  onBox,
 }: {
   src: string;
   loading?: 'lazy' | 'eager';
   fetchPriority?: 'high' | 'auto' | 'low';
   fullPhoto?: boolean;
+  onBox?: (box: { left: number; width: number; cw: number } | null) => void;
 }) {
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [fit, setFit] = useState<'cover' | 'contain'>('contain');
@@ -1798,6 +1822,13 @@ function PhotoLayerContent({
     };
   }, [syncBox, src]);
 
+  // 把「照片实际显示盒」上报给外层：总览的返回按钮 / 标题块据此把内容收进照片范围内
+  useEffect(() => {
+    if (!onBox) return;
+    const isLetterbox = fullPhoto && wide;
+    onBox(isLetterbox && photoBox ? { left: photoBox.left, width: photoBox.width, cw: photoBox.cw } : null);
+  }, [onBox, fullPhoto, wide, photoBox]);
+
   if (!src) return null;
   // 桌面端 fullPhoto：强制 contain 完整显示；两侧空白用同图放大虚化副本填充，不露页面底色
   const letterbox = fullPhoto && wide;
@@ -1811,7 +1842,8 @@ function PhotoLayerContent({
     const gutterX = (cw - width) / 2;
     const gutterY = (ch - height) / 2;
     if (gutterX > 1) {
-      const f = Math.min(72, Math.max(24, gutterX), width / 4);
+      // 羽化宽度随留白自适应：留白越宽过渡带越宽（1920 下约 90px），同时不超过照片宽的 1/6，避免雾化到中心
+      const f = Math.round(Math.min(Math.max(gutterX * 0.6, 32), 120, width / 6));
       featherStyle = {
         maskImage: `linear-gradient(to right, transparent ${left}px, #000 ${left + f}px, #000 ${
           left + width - f
@@ -1821,7 +1853,7 @@ function PhotoLayerContent({
         }px, transparent ${left + width}px)`,
       };
     } else if (gutterY > 1) {
-      const f = Math.min(72, Math.max(24, gutterY), height / 4);
+      const f = Math.round(Math.min(Math.max(gutterY * 0.6, 32), 120, height / 6));
       featherStyle = {
         maskImage: `linear-gradient(to bottom, transparent ${top}px, #000 ${top + f}px, #000 ${
           top + height - f
@@ -1832,10 +1864,11 @@ function PhotoLayerContent({
       };
     }
   }
+
   return (
     <>
-      {/* 桌面端 fullPhoto：左右留白用同一张照片放大 + 大虚化铺满（不透明、略提亮），
-          让留白明确是这张照片的延伸而不是一片黑；压暗交给上层的渐变蒙版 */}
+      {/* 桌面端 fullPhoto：留白用同一张照片放大 + 失焦铺满到视口边缘（不向黑渐隐、不收边），
+          与主图边缘羽化衔接，读起来是照片本身的失焦延伸 */}
       {letterbox && (
         <img
           src={withImageWidth(src, 900)}
@@ -1843,7 +1876,7 @@ function PhotoLayerContent({
           aria-hidden
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 h-full w-full scale-125 object-cover brightness-[1.25] saturate-110 blur-3xl"
+          className="absolute inset-0 h-full w-full scale-110 object-cover brightness-[1.1] blur-2xl"
         />
       )}
       {/* 仅 contain 且判定完成时渲染模糊填充；cover 时主图铺满，模糊底既看不见也无需请求 */}
@@ -2270,10 +2303,12 @@ function OverviewBackground({
   trip,
   activeDay,
   hidden,
+  onPhotoBox,
 }: {
   trip: TripData;
   activeDay: number;
   hidden: boolean;
+  onPhotoBox?: (box: { left: number; width: number; cw: number } | null) => void;
 }) {
   const fallback = trip.cover ? tripImageUrl(trip.cover) : '';
   const currentDay = trip.days[activeDay] ?? trip.days[0];
@@ -2347,6 +2382,7 @@ function OverviewBackground({
                 fetchPriority={index === 0 && isFirstDay ? 'high' : 'auto'}
                 // 总览横幅：3:2 封面整张完整显示（不再为了填满视口裁掉上下）
                 fullPhoto
+                onBox={index === 0 ? onPhotoBox : undefined}
               />
             </div>
           );
@@ -2620,6 +2656,7 @@ function TripDayView({
               src={layer.src}
               loading={isTop ? 'eager' : 'lazy'}
               fetchPriority="auto"
+              fullPhoto
             />
           </div>
         );
