@@ -2507,36 +2507,54 @@ function TripActivitiesView({
   // 运动 + 打卡合并成左上角的一份条目列表（运动在前，不再按天分组）
   const hasItems = checkinItems.length > 0 || sportItems.length > 0;
 
-  // 移动端版式：地图只在「顶部导航下方 → 卡片条上沿」这条可视带里绘制，
-  // 卡片条贴在底部标题块上沿。两处高度都实测，避免和标题字数/换行耦合
+  // 移动端版式：地图占据和照片视图封面照片完全相同的矩形（3:2 contain 居中那块），
+  // 活动条目改成标题块下方的竖向列表。两处位置都实测，避免和标题字数/换行耦合
   const rootRef = useRef<HTMLDivElement>(null);
-  const stripRef = useRef<HTMLDivElement>(null);
-  const [mobileBand, setMobileBand] = useState<{ titleStack: number; stripH: number } | null>(null);
+  // 列表与标题块之间的间距
+  const LIST_GAP = 12;
+  const [mobileBox, setMobileBox] = useState<{
+    bandTop: number;
+    bandBottom: number;
+    clipBottom: number;
+    listTop: number;
+    listHeight: number;
+  } | null>(null);
   useLayoutEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
     const measure = () => {
       const root = rootRef.current;
-      // 标题块外层容器没有逐字入场动画的位移，用它的上沿量「视口底 → 标题上沿」
+      // 标题块外层容器没有逐字入场动画的位移，用它的下沿量「标题块底部」
       const titleBlock = document.querySelector('[data-trip-title-block]');
       if (!mq.matches || !root || !titleBlock) {
-        setMobileBand(null);
+        setMobileBox(null);
         return;
       }
       const rootRect = root.getBoundingClientRect();
-      // 没有活动条目时卡片条不渲染，只让出标题块
-      const stripH = stripRef.current
-        ? Math.round(stripRef.current.getBoundingClientRect().height)
-        : 0;
-      const titleStack = Math.round(rootRect.bottom - titleBlock.getBoundingClientRect().top);
-      setMobileBand(prev =>
-        prev && prev.stripH === stripH && prev.titleStack === titleStack
+      const cw = Math.round(rootRect.width);
+      const ch = Math.round(rootRect.height);
+      if (!cw || !ch) return;
+      // 与照片视图一致：3:2 封面照在 contain 下居中占据的矩形
+      const photoW = Math.min(cw, Math.round((ch * 3) / 2));
+      const photoH = Math.round(photoW / 1.5);
+      const bandTop = Math.round((ch - photoH) / 2);
+      const bandBottom = bandTop + photoH;
+      // 列表从标题块下沿往下 12px 开始，到视口底部留 16px
+      const titleBottomOffset = Math.round(rootRect.bottom - titleBlock.getBoundingClientRect().bottom);
+      const listTop = ch - titleBottomOffset + LIST_GAP;
+      const listHeight = Math.max(96, ch - listTop - 16);
+      setMobileBox(prev =>
+        prev &&
+        prev.bandTop === bandTop &&
+        prev.bandBottom === bandBottom &&
+        prev.listTop === listTop &&
+        prev.listHeight === listHeight
           ? prev
-          : { stripH, titleStack },
+          : { bandTop, bandBottom, clipBottom: ch - bandBottom, listTop, listHeight },
       );
     };
     measure();
     const observer = new ResizeObserver(measure);
-    if (stripRef.current) observer.observe(stripRef.current);
+    if (rootRef.current) observer.observe(rootRef.current);
     mq.addEventListener('change', measure);
     window.addEventListener('resize', measure);
     return () => {
@@ -2545,12 +2563,6 @@ function TripActivitiesView({
       window.removeEventListener('resize', measure);
     };
   }, [hasItems]);
-
-  // 卡片条与标题块之间的间距；可视带底边落在卡片条上沿（没有卡片条时落在标题上沿）
-  const STRIP_GAP = 12;
-  const stripTop = mobileBand
-    ? mobileBand.titleStack + (mobileBand.stripH > 0 ? STRIP_GAP + mobileBand.stripH : 0)
-    : null;
 
   return (
     <div ref={rootRef} className="absolute inset-0 overflow-hidden">
@@ -2568,10 +2580,12 @@ function TripActivitiesView({
         fallbackCenter={center ? [center[1], center[0]] : undefined}
         // 左上角条目列表会占用一块区域：取景时为它留出顶部安全区
         noteArea={hasItems}
-        // 移动端：可视带只保留顶部导航下方到卡片条上沿，底部安全区按实测高度让出
-        clipTop={mobileBand ? 96 : undefined}
-        clipBottom={stripTop ?? undefined}
-        bottomInset={mobileBand ? mobileBand.titleStack + mobileBand.stripH + 24 : undefined}
+        // 移动端：地图画在和照片视图封面照片同一块矩形里（可视带 = 该矩形），
+        // 取景安全区也按这条带子算（上下各再让 16px，轨迹不贴边）
+        clipTop={mobileBox ? mobileBox.bandTop : undefined}
+        clipBottom={mobileBox ? mobileBox.clipBottom : undefined}
+        topInset={mobileBox ? mobileBox.bandTop + 16 : undefined}
+        bottomInset={mobileBox ? mobileBox.clipBottom + 16 : undefined}
       />
 
       {/* 活动数据加载失败：一行提示 + 重试，重试会先清掉失败缓存再重新请求 */}
@@ -2595,22 +2609,32 @@ function TripActivitiesView({
       )}
 
       {/* 活动条目：运动（settings.hikingNotes）+ 打卡（settings.checkins）。
-          手机端是底部横向卡片条（贴在标题块上沿、地图可视带之外），
+          手机端是标题块下方的一列竖排条目（可视高度按实测给出，内部纵向滚动），
           md 以上仍是左上一列文字块，两套版式共用同一份条目与选中态。
           整趟行程的所有条目同一页列出（不按天分组），只有选中的条目有选中态：
           点运动条目聚焦该天轨迹与点位，点打卡条目飞到该点位 */}
       {hasItems && (
         <div
           data-hiking-note
-          className="pointer-events-none absolute inset-x-0 bottom-[var(--strip-bottom)] z-10 md:bottom-auto md:top-28"
-          style={{ ['--strip-bottom' as string]: `${(mobileBand?.titleStack ?? 0) + STRIP_GAP}px` }}
+          className="pointer-events-none absolute inset-x-0 top-[var(--list-top)] z-10 md:bottom-auto md:top-28"
+          style={{
+            ['--list-top' as string]: `${mobileBox?.listTop ?? 0}px`,
+            maxHeight: mobileBox ? `${mobileBox.listHeight}px` : undefined,
+          }}
         >
           <div className={`mx-auto ${CONTENT_MAX_WIDTH_CLASS} px-5 md:px-6`}>
-            <div data-hiking-note-content ref={stripRef} className="w-full md:w-[34%]">
+            <div data-hiking-note-content className="relative w-full md:w-[34%]">
+              {/* 条目区垫底：深色半透明 + 很轻的模糊，把文字与地图分开。
+                  绝对定位且不参与布局，内边距/条目排版/卡片高度与滚动都由内部容器自己负责 */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-[-4px] left-[4%] right-[4%] bg-[linear-gradient(to_right,rgba(10,10,15,0.72)_0%,rgba(10,10,15,0.58)_55%,rgba(10,10,15,0.34)_85%,rgba(10,10,15,0)_100%)] [mask-image:linear-gradient(to_bottom,transparent_0%,black_12%,black_88%,transparent_100%)]"
+              />
               <div
                 role="group"
                 aria-label="活动条目"
-                className="pointer-events-auto flex gap-3 overflow-x-auto pb-1 pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:h-0 md:block md:max-h-[46svh] md:space-y-1.5 md:overflow-y-auto md:pb-0 md:[scrollbar-width:thin] md:[scrollbar-color:rgba(206,164,114,0.45)_transparent] md:[&::-webkit-scrollbar]:w-1 md:[&::-webkit-scrollbar-thumb]:rounded-full md:[&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 md:[&::-webkit-scrollbar-track]:bg-transparent"
+                className="pointer-events-auto relative flex flex-col gap-2 overflow-y-auto pb-1 pr-1 [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,#000_0,#000_calc(100%_-_28px),transparent_100%)] [&::-webkit-scrollbar]:w-0 md:block md:max-h-[46svh] md:space-y-1.5 md:overflow-y-auto md:pb-0 md:[mask-image:none] md:[scrollbar-width:thin] md:[scrollbar-color:rgba(206,164,114,0.45)_transparent] md:[&::-webkit-scrollbar]:w-1 md:[&::-webkit-scrollbar-thumb]:rounded-full md:[&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 md:[&::-webkit-scrollbar-track]:bg-transparent"
+                style={{ maxHeight: mobileBox ? `${mobileBox.listHeight}px` : undefined }}
               >
                 {sportItems.map((item, index) => (
                   <ActivityRowItem
@@ -2697,7 +2721,7 @@ function ActivityRowItem({
 }) {
   return (
     <div
-      className="relative w-[240px] shrink-0 md:w-auto"
+      className="relative w-full shrink-0 md:w-auto"
       style={{ ['--pc-delay' as string]: `${index * 40}ms` }}
     >
       {/* 当前条目：细金色竖线标记，保持文字块本来的样子，不额外包一层卡片 */}
