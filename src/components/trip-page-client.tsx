@@ -585,6 +585,7 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
       {/* 固定左下：内容切换 + 标题（同一 DOM，跨标签不重挂载）。
           手机端标题位于底部轮播上方，桌面端仍固定在左下角 */}
       <div
+        data-trip-title-block
         className={`pointer-events-none absolute inset-x-0 z-30 bottom-[var(--title-bottom)] transition-all duration-700 ease-out md:bottom-0 ${
           viewDay === null ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
         }`}
@@ -2448,11 +2449,66 @@ function TripActivitiesView({
       ? selectedKey
       : null;
 
+  // 选中条目时只高亮它自己关联的那张照片点位；没有关联照片则一个都不点亮。
+  // 打卡条目只点该打卡点，所以照片散点一个都不亮。
+  // null = 没有选中任何条目（总览态，按 Day 高亮的既有口径）
+  const activePhotos = useMemo<string[] | null>(() => {
+    if (!selectedKey) return null;
+    const sport = sportItems.find(item => item.key === selectedKey);
+    if (!sport) return [];
+    return sport.photo ? [sport.photo] : [];
+  }, [selectedKey, sportItems]);
+
   // 运动 + 打卡合并成左上角的一份条目列表（运动在前，不再按天分组）
   const hasItems = checkinItems.length > 0 || sportItems.length > 0;
 
+  // 移动端版式：地图只在「顶部导航下方 → 卡片条上沿」这条可视带里绘制，
+  // 卡片条贴在底部标题块上沿。两处高度都实测，避免和标题字数/换行耦合
+  const rootRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const [mobileBand, setMobileBand] = useState<{ titleStack: number; stripH: number } | null>(null);
+  useLayoutEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const measure = () => {
+      const root = rootRef.current;
+      // 标题块外层容器没有逐字入场动画的位移，用它的上沿量「视口底 → 标题上沿」
+      const titleBlock = document.querySelector('[data-trip-title-block]');
+      if (!mq.matches || !root || !titleBlock) {
+        setMobileBand(null);
+        return;
+      }
+      const rootRect = root.getBoundingClientRect();
+      // 没有活动条目时卡片条不渲染，只让出标题块
+      const stripH = stripRef.current
+        ? Math.round(stripRef.current.getBoundingClientRect().height)
+        : 0;
+      const titleStack = Math.round(rootRect.bottom - titleBlock.getBoundingClientRect().top);
+      setMobileBand(prev =>
+        prev && prev.stripH === stripH && prev.titleStack === titleStack
+          ? prev
+          : { stripH, titleStack },
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    if (stripRef.current) observer.observe(stripRef.current);
+    mq.addEventListener('change', measure);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      mq.removeEventListener('change', measure);
+      window.removeEventListener('resize', measure);
+    };
+  }, [hasItems]);
+
+  // 卡片条与标题块之间的间距；可视带底边落在卡片条上沿（没有卡片条时落在标题上沿）
+  const STRIP_GAP = 12;
+  const stripTop = mobileBand
+    ? mobileBand.titleStack + (mobileBand.stripH > 0 ? STRIP_GAP + mobileBand.stripH : 0)
+    : null;
+
   return (
-    <div className="absolute inset-0 overflow-hidden">
+    <div ref={rootRef} className="absolute inset-0 overflow-hidden">
       <TripActivitiesMap
         points={points}
         pois={pois}
@@ -2460,12 +2516,17 @@ function TripActivitiesView({
         onSelectPoi={setSelectedKey}
         track={track}
         activeDay={focusDay}
+        activePhotos={activePhotos}
         // 全部轨迹常显；未选中时按全部点位与轨迹一次取景，选中运动条目后飞到该天范围
         showAllTracks
         fitAllWhenIdle
         fallbackCenter={center ? [center[1], center[0]] : undefined}
         // 左上角条目列表会占用一块区域：取景时为它留出顶部安全区
         noteArea={hasItems}
+        // 移动端：可视带只保留顶部导航下方到卡片条上沿，底部安全区按实测高度让出
+        clipTop={mobileBand ? 96 : undefined}
+        clipBottom={stripTop ?? undefined}
+        bottomInset={mobileBand ? mobileBand.titleStack + mobileBand.stripH + 24 : undefined}
       />
 
       {/* 活动数据加载失败：一行提示 + 重试，重试会先清掉失败缓存再重新请求 */}
@@ -2488,18 +2549,23 @@ function TripActivitiesView({
         </div>
       )}
 
-      {/* 左上角活动条目：运动（settings.hikingNotes）+ 打卡（settings.checkins），
-          文字块沿用原来徒步说明卡的排版与位置（与左下标题栏同一条左边界），左侧配 3:2 选定照片。
+      {/* 活动条目：运动（settings.hikingNotes）+ 打卡（settings.checkins）。
+          手机端是底部横向卡片条（贴在标题块上沿、地图可视带之外），
+          md 以上仍是左上一列文字块，两套版式共用同一份条目与选中态。
           整趟行程的所有条目同一页列出（不按天分组），只有选中的条目有选中态：
           点运动条目聚焦该天轨迹与点位，点打卡条目飞到该点位 */}
       {hasItems && (
-        <div data-hiking-note className="pointer-events-none absolute inset-x-0 top-28 z-10">
+        <div
+          data-hiking-note
+          className="pointer-events-none absolute inset-x-0 bottom-[var(--strip-bottom)] z-10 md:bottom-auto md:top-28"
+          style={{ ['--strip-bottom' as string]: `${(mobileBand?.titleStack ?? 0) + STRIP_GAP}px` }}
+        >
           <div className={`mx-auto ${CONTENT_MAX_WIDTH_CLASS} px-5 md:px-6`}>
-            <div data-hiking-note-content className="w-full md:w-[34%]">
+            <div data-hiking-note-content ref={stripRef} className="w-full md:w-[34%]">
               <div
                 role="group"
                 aria-label="活动条目"
-                className="pointer-events-auto max-h-[46svh] space-y-1.5 overflow-y-auto pr-1 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent"
+                className="pointer-events-auto flex gap-3 overflow-x-auto pb-1 pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:h-0 md:block md:max-h-[46svh] md:space-y-1.5 md:overflow-y-auto md:pb-0 md:[scrollbar-width:thin] md:[scrollbar-color:rgba(206,164,114,0.45)_transparent] md:[&::-webkit-scrollbar]:w-1 md:[&::-webkit-scrollbar-thumb]:rounded-full md:[&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 md:[&::-webkit-scrollbar-track]:bg-transparent"
               >
                 {sportItems.map((item, index) => (
                   <ActivityRowItem
@@ -2511,6 +2577,12 @@ function TripActivitiesView({
                     photo={item.photo}
                     active={item.key === selectedKey}
                     onClick={() => {
+                      // 再点一次取消选中，回到总览态
+                      if (item.key === selectedKey) {
+                        setSelectedKey(null);
+                        setFocusDay(0);
+                        return;
+                      }
                       setSelectedKey(item.key);
                       // 只把地图飞到该天的点位与轨迹，不切换任何「当前天」
                       setFocusDay(item.day);
@@ -2536,7 +2608,16 @@ function TripActivitiesView({
                     }
                     photo={item.photo}
                     active={item.key === selectedKey}
-                    onClick={() => setSelectedKey(item.key)}
+                    onClick={() => {
+                      // 打卡条目：再点一次取消选中并回总览；选中时清掉运动条目留下的 Day，
+                      // 避免顺带点亮当天其它照片散点
+                      if (item.key === selectedKey) {
+                        setSelectedKey(null);
+                        return;
+                      }
+                      setSelectedKey(item.key);
+                      setFocusDay(0);
+                    }}
                   />
                 ))}
               </div>
@@ -2570,7 +2651,10 @@ function ActivityRowItem({
   onClick: () => void;
 }) {
   return (
-    <div className="relative" style={{ ['--pc-delay' as string]: `${index * 40}ms` }}>
+    <div
+      className="relative w-[240px] shrink-0 md:w-auto"
+      style={{ ['--pc-delay' as string]: `${index * 40}ms` }}
+    >
       {/* 当前条目：细金色竖线标记，保持文字块本来的样子，不额外包一层卡片 */}
       <span
         aria-hidden="true"
@@ -2584,12 +2668,12 @@ function ActivityRowItem({
         title={title}
         onClick={onClick}
         className={`group flex w-full items-start gap-3 rounded-md px-1.5 py-1.5 text-left transition-colors duration-300 ${
-          active ? 'bg-black/20' : 'hover:bg-black/20'
+          active ? 'bg-black/20' : 'bg-black/10 hover:bg-black/20 md:bg-transparent'
         }`}
       >
         {/* 选定照片：固定 3:2，按卡片高度自适应；没有配图时整块不渲染，避免留空占位 */}
         {photo && (
-          <span className="relative block h-[72px] shrink-0 overflow-hidden bg-black/40 ring-1 ring-white/10 md:h-[84px] [aspect-ratio:3/2]">
+          <span className="relative block h-16 shrink-0 overflow-hidden bg-black/40 ring-1 ring-white/10 md:h-[84px] [aspect-ratio:3/2]">
             <img
               src={`${tripImageUrl(photo)}?w=400`}
               alt=""
@@ -2605,11 +2689,11 @@ function ActivityRowItem({
           <span className="block truncate text-sm uppercase tracking-[0.22em] text-[#CEA472]">
             {kicker}
           </span>
-          <span className="mt-1 block truncate text-xl font-semibold leading-snug text-white">
+          <span className="mt-1 block truncate text-base font-semibold leading-snug text-white md:text-xl">
             {title}
           </span>
           {metaItems.length > 0 && (
-            <span className="mt-2.5 flex items-center gap-2.5 text-sm text-white/80">
+            <span className="mt-2.5 hidden items-center gap-2.5 text-sm text-white/80 md:flex">
               {metaItems.map((item, metaIndex) => (
                 <Fragment key={`${item.label ?? 'meta'}-${metaIndex}`}>
                   {metaIndex > 0 && (
@@ -2628,7 +2712,7 @@ function ActivityRowItem({
               ))}
             </span>
           )}
-          {hint && <span className="mt-1 block truncate text-sm text-white/50">{hint}</span>}
+          {hint && <span className="mt-1 hidden truncate text-sm text-white/50 md:block">{hint}</span>}
         </span>
       </button>
     </div>

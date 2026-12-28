@@ -15,6 +15,8 @@ export interface TripMapPointLike {
   lat: number;
   lng: number;
   day: number;
+  // 关联照片 key：选中活动时用它收窄高亮与取景范围
+  photo?: string;
 }
 
 // 打卡点位（行程设置里的 checkins）：坐标来自关联照片的 GPS，day 为该照片所在天。
@@ -55,6 +57,10 @@ interface TripActivitiesMapProps {
   rightInset?: number;
   // 外部计算的顶部安全区（像素）；嵌入面板时覆盖按标题/说明文字估算的默认值
   topInset?: number | null;
+  // 移动端可视带裁剪（像素）：顶部导航下方到卡片条上沿之外的区域不绘制地图。
+  // Leaflet 容器仍是整屏尺寸（取景的像素空间与视口一致），只做视觉裁剪
+  clipTop?: number | null;
+  clipBottom?: number | null;
   // activeDay 未命中任何点位时（「全部」总览）按全部点位与轨迹取景
   fitAllWhenIdle?: boolean;
   // 非当前天的轨迹以暗金常显（活动集总览），当前天轨迹仍为亮金
@@ -62,6 +68,8 @@ interface TripActivitiesMapProps {
   // 单条取景时四周额外留白（px）与最大缩放级别；不传则维持原有紧贴取景
   fitPadding?: number;
   maxFitZoom?: number;
+  // 选中活动（运动条目）时只高亮它自己关联的照片点位，不传则按 Day 高亮
+  activePhotos?: string[] | null;
   // 打卡点位：始终描点（金色，与照片散点同一套样式），取景只纳入当前 Day 的点位
   pois?: TripMapPoi[];
   // 选中的打卡点位 key：地图飞到该点并高亮
@@ -284,6 +292,11 @@ function styleMarker(marker: L.CircleMarker, active: boolean) {
   if (active) marker.bringToFront();
 }
 
+// 取景签名：同一个 Day 内切换选中的活动（关联照片不同）也要重新取景
+function fitKey(day: number, photos: string[] | null): string {
+  return photos?.length ? `${day}|${[...photos].sort().join(',')}` : String(day);
+}
+
 function boundsOfDay(points: Array<{ lat: number; lng: number }>) {
   const lats = points.map(p => p.lat);
   const lngs = points.map(p => p.lng);
@@ -312,17 +325,20 @@ export function TripActivitiesMap({
   bottomInsetRatio,
   rightInset,
   topInset,
+  clipTop,
+  clipBottom,
   fitAllWhenIdle,
   showAllTracks,
   fitPadding = 0,
   maxFitZoom = 15,
+  activePhotos,
   pois,
   activePoiKey,
   onSelectPoi,
 }: TripActivitiesMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const markersRef = useRef<{ marker: L.CircleMarker; day: number }[]>([]);
+  const markersRef = useRef<{ marker: L.CircleMarker; day: number; photo: string }[]>([]);
   const poiMarkersRef = useRef<{ marker: L.CircleMarker; poi: TripMapPoi }[]>([]);
   const trackLayersRef = useRef<L.Polyline[]>([]);
   // 已执行过的轨迹淡入次数：首次进入立即显示，之后等飞行动画快结束时再淡入
@@ -330,9 +346,14 @@ export function TripActivitiesMap({
   const trackSegmentsByDayRef = useRef<Map<number, [number, number][][]>>(new Map());
   const refitRef = useRef<() => void>(() => {});
   const fitDayRef = useRef<(day: number, animate: boolean) => void>(() => {});
-  const lastFitDayRef = useRef<number | null>(null);
+  // 上一次取景的「Day + 选中活动」签名：同一 Day 内切换活动也要重新取景
+  const lastFitKeyRef = useRef<string | null>(null);
   const fitTimerRef = useRef<number | null>(null);
   const activeDayRef = useRef(activeDay);
+  // 选中的活动关联照片：非空时只有这些照片点位算作高亮/纳入取景
+  const activePhotosRef = useRef<string[] | null>(activePhotos ?? null);
+  // 上一次选中的打卡点位：由有变无＝取消选中，需要回总览取景
+  const lastPoiKeyRef = useRef<string | null>(null);
   const onSelectDayRef = useRef(onSelectDay);
   const onSelectPoiRef = useRef(onSelectPoi);
   const activePoiKeyRef = useRef<string | null>(activePoiKey ?? null);
@@ -358,6 +379,10 @@ export function TripActivitiesMap({
   useEffect(() => {
     activeDayRef.current = activeDay;
   }, [activeDay]);
+
+  useEffect(() => {
+    activePhotosRef.current = activePhotos ?? null;
+  }, [activePhotos]);
 
   useEffect(() => {
     onSelectDayRef.current = onSelectDay;
@@ -550,9 +575,16 @@ export function TripActivitiesMap({
     );
     if (!valid.length && !validPois.length) return;
 
-    // 打卡点位与照片散点同一套金色样式；选中或所属 Day 为当天时高亮
+    // 高亮口径：选中活动时只看它自己关联的照片点位；未选中时按 Day 高亮
+    const isPointActive = (point: TripMapPointLike) => {
+      const photos = activePhotosRef.current;
+      if (photos) return photos.includes(point.photo ?? '');
+      return point.day === activeDayRef.current;
+    };
+    // 打卡点位：选中该打卡点，或（没有选中活动时）所属 Day 为当天
     const isPoiActive = (poi: TripMapPoi) =>
-      activePoiKeyRef.current === poi.key || poi.day === activeDayRef.current;
+      activePoiKeyRef.current === poi.key ||
+      (activePhotosRef.current == null && poi.day === activeDayRef.current);
 
     markersRef.current = valid.map(point => {
       const marker = L.circleMarker([point.lat, point.lng], {
@@ -566,8 +598,8 @@ export function TripActivitiesMap({
       });
       marker.on('click', () => onSelectDayRef.current?.(point.day));
       marker.addTo(map);
-      styleMarker(marker, point.day === activeDayRef.current);
-      return { marker, day: point.day };
+      styleMarker(marker, isPointActive(point));
+      return { marker, day: point.day, photo: point.photo ?? '' };
     });
 
     poiMarkersRef.current = validPois.map(poi => {
@@ -601,7 +633,9 @@ export function TripActivitiesMap({
       const explicitTop = topInsetRef.current;
       // 左上角有活动条目区时按它的真实占位预留安全区
       const hasNote = explicitTop == null && noteAreaRef.current;
-      let topInset = explicitTop ?? (hasNote ? (isCompact ? 212 : 96) : isCompact ? 96 : 72);
+      // 手机端条目区是底部横向卡片条：顶部安全区固定为顶部导航高度，
+      // 底部安全区由外部按实测的「卡片条 + 标题块」高度传入
+      let topInset = explicitTop ?? (isCompact ? 96 : hasNote ? 96 : 72);
       // 底部：外部计算的安全区优先，其次按外部比例（浮层抽屉），最后按内置比例 + 最小兜底
       let bottomInset = bottomInsetRef.current;
       if (bottomInset == null) {
@@ -612,47 +646,38 @@ export function TripActivitiesMap({
         bottomInset = Math.min(rawBottom, Math.max(40, size.y - topInset - 120));
       }
 
-      // 条目区占位：
-      // 手机端它占满宽度 → 取景放在它下方（顶部安全区 = 列表底部）；
-      // 桌面端它只占左侧一列 → 取景改用右侧那一列（左内缩 = 列表右缘），不再压缩上下空间。
+      // 条目区占位：桌面端它只占左侧一列 → 取景改用右侧那一列（左内缩 = 列表右缘），
+      // 不再压缩上下空间。手机端的条目区在底部，不占左内缩。
       let leftInset = 0;
-      if (explicitTop == null && hasNote && typeof document !== 'undefined') {
+      if (!isCompact && explicitTop == null && hasNote && typeof document !== 'undefined') {
         const note = document.querySelector('[data-hiking-note-content]');
         const rect = note?.getBoundingClientRect();
-        if (rect && rect.height > 0) {
-          if (isCompact) topInset = Math.max(topInset, Math.round(rect.bottom + 16));
-          else leftInset = Math.round(rect.right + 16);
-        }
+        if (rect && rect.height > 0) leftInset = Math.round(rect.right + 16);
       }
       const padX = (isCompact ? 24 : 64) + fitPad + leftInset;
-      // 手机端：按真实文字占位计算底部安全区，避免轨迹被左下标题块盖住。
-      // 桌面端标题在左下 34% 栅格内、轨迹居中，保持原有取景不变。
-      if (explicitTop == null && isCompact && typeof document !== 'undefined') {
-        const title = document.querySelector('.trip-enter-title');
-        if (title) {
-          const textRects = [...title.querySelectorAll('h1, .truncate, button')]
-            .map(el => el.getBoundingClientRect())
-            .filter(r => r.width > 1 && r.height > 1);
-          if (textRects.length) {
-            const textTop = Math.min(...textRects.map(r => r.top));
-            bottomInset = Math.max(bottomInset, Math.round(size.y - textTop + 16));
-          }
-        }
-      }
+      // 右侧内缩只来自外部面板（rightInset），不随左侧条目列一起加宽，避免左右都对半留白
+      const padRight = (isCompact ? 24 : 64) + fitPad + rightInsetRef.current;
       // 兜底：上下安全区之和不能吃掉整块地图
       topInset = Math.min(topInset, Math.max(0, size.y - 120));
       bottomInset = Math.min(bottomInset, Math.max(40, size.y - topInset - 120));
 
       if (fitPoints.length === 1 || (maxLng - minLng < 0.002 && maxLat - minLat < 0.002)) {
         const center: [number, number] = [(minLat + maxLat) / 2, (minLng + maxLng) / 2];
-        if (animate) map.flyTo(center, maxFitZoomRef.current, { duration: 0.8, easeLinearity: 0.25 });
-        else map.setView(center, maxFitZoomRef.current, { animate: false });
+        // 手机端可视带被上下安全区夹住：把单点放到带子中间，而不是整屏中间
+        const target: [number, number] | L.LatLng = isCompact
+          ? (() => {
+              const zoom = maxFitZoomRef.current;
+              const offsetY = (topInset - bottomInset) / 2;
+              const offsetX = (padX - padRight) / 2;
+              return map.unproject(map.project(center, zoom).subtract([offsetX, offsetY]), zoom);
+            })()
+          : center;
+        if (animate) map.flyTo(target, maxFitZoomRef.current, { duration: 0.8, easeLinearity: 0.25 });
+        else map.setView(target, maxFitZoomRef.current, { animate: false });
         return;
       }
 
       const bounds = L.latLngBounds([minLat, minLng], [maxLat, maxLng]);
-      // 右侧内缩只来自外部面板（rightInset），不随左侧条目列一起加宽，避免左右都对半留白
-      const padRight = (isCompact ? 24 : 64) + fitPad + rightInsetRef.current;
       if (!animate) {
         map.fitBounds(bounds, {
           paddingTopLeft: [padX, topInset],
@@ -680,7 +705,11 @@ export function TripActivitiesMap({
 
     // 按 Day 取景；「全部」总览时退化为全部点位 + 全部轨迹 + 全部打卡点
     const fitDay = (day: number, animate: boolean) => {
-      const dayPoints = valid.filter(p => p.day === day);
+      const photos = activePhotosRef.current;
+      // 选中活动时取景只包住该活动的轨迹与该活动关联的照片点，不带上同一天的其他点位
+      const dayPoints = valid.filter(
+        p => p.day === day && (!photos || photos.includes(p.photo ?? '')),
+      );
       const dayPois = validPois.filter(p => p.day === day);
       const trackLines = trackSegmentsByDayRef.current.get(day) ?? [];
       if (!dayPoints.length && !dayPois.length && !trackLines.length) {
@@ -711,7 +740,7 @@ export function TripActivitiesMap({
     const firstFit = !didFitRef.current;
     fitDay(activeDayRef.current, !firstFit);
     didFitRef.current = true;
-    lastFitDayRef.current = activeDayRef.current;
+    lastFitKeyRef.current = fitKey(activeDayRef.current, activePhotosRef.current);
   }, [points, pois, mapReady, track]);
 
   // 左上角条目列表（运动/打卡）出现或高度变化时重新取景：
@@ -844,22 +873,30 @@ export function TripActivitiesMap({
     };
   }, [track, mapReady, showAllTracks]);
 
-  // Day 高亮联动 + 缩放到当天范围（手动触发，不自动取景）
+  // Day/选中活动 高亮联动 + 缩放到该活动范围（手动触发，不自动取景）
   useEffect(() => {
-    markersRef.current.forEach(({ marker, day }) => {
-      styleMarker(marker, day === activeDay);
+    const photos = activePhotosRef.current;
+    markersRef.current.forEach(({ marker, day, photo }) => {
+      styleMarker(marker, photos ? photos.includes(photo) : day === activeDay);
     });
     poiMarkersRef.current.forEach(({ marker, poi }) => {
-      styleMarker(marker, activePoiKeyRef.current === poi.key || poi.day === activeDay);
+      styleMarker(
+        marker,
+        activePoiKeyRef.current === poi.key || (photos == null && poi.day === activeDay),
+      );
     });
-    if (lastFitDayRef.current !== activeDay) {
+    const key = fitKey(activeDay, photos);
+    if (activePoiKey) {
+      // 打卡点位选中时相机归「飞到该点」管，这里只记下签名，避免随后被总览取景抢走
+      lastFitKeyRef.current = key;
+    } else if (lastFitKeyRef.current !== key) {
       if (fitTimerRef.current) window.clearTimeout(fitTimerRef.current);
       fitTimerRef.current = window.setTimeout(() => {
         const reduced =
           typeof window !== 'undefined' &&
           window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         fitDayRef.current(activeDay, !reduced);
-        lastFitDayRef.current = activeDay;
+        lastFitKeyRef.current = key;
         fitTimerRef.current = null;
       }, 100);
     }
@@ -869,7 +906,7 @@ export function TripActivitiesMap({
         fitTimerRef.current = null;
       }
     };
-  }, [activeDay]);
+  }, [activeDay, activePhotos, activePoiKey]);
 
   // 打卡点位选中：高亮并飞到该点（右侧有浮层时把点位向左让开半个面板宽度）。
   // 只随选中项变化飞行，设置保存导致 pois 重建时不重复飞行动画。
@@ -878,9 +915,25 @@ export function TripActivitiesMap({
     const map = mapRef.current;
     if (!map) return;
     poiMarkersRef.current.forEach(({ marker, poi }) => {
-      styleMarker(marker, activePoiKeyRef.current === poi.key || poi.day === activeDayRef.current);
+      styleMarker(
+        marker,
+        activePoiKeyRef.current === poi.key ||
+          (activePhotosRef.current == null && poi.day === activeDayRef.current),
+      );
     });
-    if (!activePoiKey || !mapReady) return;
+    if (!activePoiKey || !mapReady) {
+      // 取消选中打卡点：回到总览的 fitAll 取景（有选中活动时由活动取景接管）
+      if (!activePoiKey && lastPoiKeyRef.current && !activePhotosRef.current?.length) {
+        const reduced =
+          typeof window !== 'undefined' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        fitDayRef.current(0, !reduced);
+        lastFitKeyRef.current = fitKey(0, activePhotosRef.current);
+      }
+      lastPoiKeyRef.current = null;
+      return;
+    }
+    lastPoiKeyRef.current = activePoiKey;
     const poi = (poisRef.current ?? []).find(item => item.key === activePoiKey);
     if (!poi || !Number.isFinite(poi.lat) || !Number.isFinite(poi.lng)) return;
     const reduced =
@@ -888,7 +941,16 @@ export function TripActivitiesMap({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const zoom = Math.min(maxFitZoomRef.current, 14);
     const offset = rightInsetRef.current / 2;
-    const center = map.unproject(map.project([poi.lat, poi.lng], zoom).add([offset, 0]), zoom);
+    // 手机端可视带被上下安全区夹住：把点位放到带子中间，而不是整屏中间（桌面端不偏移）
+    const offsetY = isCompactRef.current
+      ? ((bottomInsetRef.current ?? Math.round(map.getSize().y * 0.46)) -
+          (topInsetRef.current ?? 96)) /
+        2
+      : 0;
+    const center = map.unproject(
+      map.project([poi.lat, poi.lng], zoom).add([offset, offsetY]),
+      zoom,
+    );
     if (reduced) map.setView(center, zoom, { animate: false });
     else map.flyTo(center, zoom, { duration: 0.8, easeLinearity: 0.25 });
   }, [activePoiKey, mapReady]);
@@ -906,7 +968,19 @@ export function TripActivitiesMap({
         .trip-track-gold-dim { filter: drop-shadow(0 0 1px rgba(0,0,0,0.9)) drop-shadow(0 0 3px rgba(232,200,122,0.55)) drop-shadow(0 0 9px rgba(232,200,122,0.28)); }
         .trip-track-glow { filter: drop-shadow(0 0 6px rgba(232,200,122,0.35)); }
       `}</style>
-      <div ref={containerRef} className="trip-activities-map absolute inset-0 z-0" style={{ isolation: 'isolate' }} />
+      <div
+        ref={containerRef}
+        className="trip-activities-map absolute inset-0 z-0"
+        style={{
+          isolation: 'isolate',
+          // 移动端：只保留「顶部导航下方 → 卡片条上沿」这条可视带，
+          // 容器尺寸仍是整屏，取景的像素空间与视口坐标保持一致
+          clipPath:
+            clipTop != null || clipBottom != null
+              ? `inset(${clipTop ?? 0}px 0 ${clipBottom ?? 0}px 0)`
+              : undefined,
+        }}
+      />
 
       {/* 极简版权署名（OSM 要求）；Day 切换由底部轮播完成 */}
       <a
@@ -914,6 +988,7 @@ export function TripActivitiesMap({
         target="_blank"
         rel="noreferrer"
         className="pointer-events-auto absolute bottom-1 right-3 z-20 text-[9px] text-white/30 transition-colors hover:text-white/60 md:bottom-1.5 md:right-6"
+        style={clipBottom != null ? { bottom: clipBottom + 4 } : undefined}
       >
         {usingLocalTiles ? TILE_ATTRIBUTION_LOCAL : TILE_ATTRIBUTION}
       </a>
