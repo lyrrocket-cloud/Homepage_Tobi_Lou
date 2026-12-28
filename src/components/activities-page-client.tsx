@@ -429,6 +429,8 @@ export function ActivitiesPageClient({
                   }}
                   heightClassName="h-[76svh] min-h-[420px] lg:h-[calc(100svh-6.5rem)] lg:min-h-[560px]"
                   panelWidth={360}
+                  // 运动轨迹地图与行程页同一套取景（最大 zoom 15）：选中单条活动时轨迹尺寸可比
+                  maxFitZoom={15}
                   caption={
                     <div className="animate-section-in" style={{ animationDelay: '200ms' }}>
                       <div className="text-xl font-semibold leading-snug text-white">

@@ -68,6 +68,8 @@ interface TripActivitiesMapProps {
   // 单条取景时四周额外留白（px）与最大缩放级别；不传则维持原有紧贴取景
   fitPadding?: number;
   maxFitZoom?: number;
+  // 只有一个点的取景单独封顶（不传则与 maxFitZoom 一致）
+  singlePointMaxZoom?: number | null;
   // 选中活动（运动条目）时只高亮它自己关联的照片点位，不传则按 Day 高亮
   activePhotos?: string[] | null;
   // 打卡点位：始终描点（金色，与照片散点同一套样式），取景只纳入当前 Day 的点位
@@ -331,6 +333,7 @@ export function TripActivitiesMap({
   showAllTracks,
   fitPadding = 0,
   maxFitZoom = 15,
+  singlePointMaxZoom = null,
   activePhotos,
   pois,
   activePoiKey,
@@ -369,6 +372,7 @@ export function TripActivitiesMap({
   // 单条活动取景：额外留白与最大缩放（活动集用它放大取景范围）
   const fitPaddingRef = useRef<number>(fitPadding ?? 0);
   const maxFitZoomRef = useRef<number>(maxFitZoom ?? 15);
+  const singlePointMaxZoomRef = useRef<number | null>(singlePointMaxZoom ?? null);
   const fitAllRef = useRef(fitAllWhenIdle ?? false);
   const didFitRef = useRef(false);
   const isCompactRef = useRef(false);
@@ -438,8 +442,9 @@ export function TripActivitiesMap({
   useEffect(() => {
     fitPaddingRef.current = fitPadding;
     maxFitZoomRef.current = maxFitZoom;
+    singlePointMaxZoomRef.current = singlePointMaxZoom ?? null;
     if (mapReady) refitRef.current();
-  }, [fitPadding, maxFitZoom, mapReady]);
+  }, [fitPadding, maxFitZoom, singlePointMaxZoom, mapReady]);
 
   // 初始化地图：先读本地瓦片清单；清单不可用时退化为深色底 + 放大图，不请求外部瓦片
   useEffect(() => {
@@ -662,18 +667,21 @@ export function TripActivitiesMap({
       bottomInset = Math.min(bottomInset, Math.max(40, size.y - topInset - 120));
 
       if (fitPoints.length === 1 || (maxLng - minLng < 0.002 && maxLat - minLat < 0.002)) {
+        // 单点取景不跟着轨迹的最大缩放一起放大：活动集里 13 只够看清周边路网，
+        // 再放大（15）会把点位周围压成一片细节，看不出在哪
+        const pointZoom = Math.min(maxFitZoomRef.current, singlePointMaxZoomRef.current ?? maxFitZoomRef.current);
         const center: [number, number] = [(minLat + maxLat) / 2, (minLng + maxLng) / 2];
         // 手机端可视带被上下安全区夹住：把单点放到带子中间，而不是整屏中间
         const target: [number, number] | L.LatLng = isCompact
           ? (() => {
-              const zoom = maxFitZoomRef.current;
+              const zoom = pointZoom;
               const offsetY = (topInset - bottomInset) / 2;
               const offsetX = (padX - padRight) / 2;
               return map.unproject(map.project(center, zoom).subtract([offsetX, offsetY]), zoom);
             })()
           : center;
-        if (animate) map.flyTo(target, maxFitZoomRef.current, { duration: 0.8, easeLinearity: 0.25 });
-        else map.setView(target, maxFitZoomRef.current, { animate: false });
+        if (animate) map.flyTo(target, pointZoom, { duration: 0.8, easeLinearity: 0.25 });
+        else map.setView(target, pointZoom, { animate: false });
         return;
       }
 
@@ -710,7 +718,9 @@ export function TripActivitiesMap({
       const dayPoints = valid.filter(
         p => p.day === day && (!photos || photos.includes(p.photo ?? '')),
       );
-      const dayPois = validPois.filter(p => p.day === day);
+      // 选中活动时取景只跟「该活动轨迹 + 该活动关联照片」走；当天的打卡点可能离得很远（比如住宿点），
+      // 并进来会把轨迹挤到画面角落，因此这时不纳入打卡点
+      const dayPois = photos ? [] : validPois.filter(p => p.day === day);
       const trackLines = trackSegmentsByDayRef.current.get(day) ?? [];
       if (!dayPoints.length && !dayPois.length && !trackLines.length) {
         if (!fitAllRef.current) return;

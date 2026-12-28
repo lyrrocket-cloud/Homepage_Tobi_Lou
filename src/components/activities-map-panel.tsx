@@ -45,6 +45,8 @@ interface ActivitiesMapPanelProps {
   heightClassName?: string;
   // 右侧浮层宽度：桌面端取景时为面板预留空间；0/未传表示不留
   panelWidth?: number;
+  // 单条取景的最大缩放级别：轨迹较长时不该被提前封顶，短轨迹才需要收住
+  maxFitZoom?: number;
 }
 
 // 活动集地图面板：复用行程页活动视图的地图实现（Leaflet + 本地瓦片 + 金色轨迹）
@@ -62,6 +64,7 @@ export function ActivitiesMapPanel({
   className,
   heightClassName = 'h-[240px] sm:h-[300px] lg:h-[440px]',
   panelWidth = 0,
+  maxFitZoom = 13,
 }: ActivitiesMapPanelProps) {
   // 桌面端（lg 及以上）右侧记录面板为浮层：取景避开它，轨迹不被压住
   const [wide, setWide] = useState(false);
@@ -129,9 +132,12 @@ export function ActivitiesMapPanel({
           // 底部安全区：桌面端右侧是浮层、底部留少量余量；移动端列表已挪到地图下方，只留淡化边缘的余量
           bottomInsetRatio={wide ? 0.08 : 0.1}
           rightInset={wide ? panelWidth + gutter : 0}
-          // 单条活动取景：四周再留 64px、最大 zoom 收到 13.5，避免轨迹贴满全屏
+          // 单条活动取景：四周再留 80px；最大缩放与行程页保持一致（15），
+          // 否则短轨迹会被 13 这个封顶值缩小一半，看起来只有行程页的四分之一大小
           fitPadding={80}
-          maxFitZoom={13}
+          maxFitZoom={maxFitZoom}
+          // 只有一个点的活动（骑行/桨板等没有轨迹）保持原来的 13：再放大反而看不出位置
+          singlePointMaxZoom={13}
         />
       </div>
 
