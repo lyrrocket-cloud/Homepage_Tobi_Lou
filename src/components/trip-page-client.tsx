@@ -261,12 +261,10 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
   const [videoMounted, setVideoMounted] = useState(initialTab === 'videos');
   // 总览当前高亮/轮播到的 Day
   const [activeDay, setActiveDay] = useState(0);
-  // 总览封面照片的实际显示盒（只多出足够宽的左右留白时用于收窄内容边界）
-  const [coverBox, setCoverBox] = useState<{ left: number; width: number; cw: number } | null>(null);
-  const handleCoverBox = useCallback((box: { left: number; width: number; cw: number } | null) => {
-    setCoverBox(prev =>
-      prev?.left === box?.left && prev?.width === box?.width && prev?.cw === box?.cw ? prev : box,
-    );
+  // 横幅容器的尺寸（与当前这张照片的比例无关），用来算固定的 3:2 参考画框
+  const [coverStage, setCoverStage] = useState<{ cw: number; ch: number } | null>(null);
+  const handleCoverBox = useCallback((box: { cw: number; ch: number } | null) => {
+    setCoverStage(prev => (prev?.cw === box?.cw && prev?.ch === box?.ch ? prev : box));
   }, []);
   // 当前打开的日期视图（null = 总览）
   const [viewDay, setViewDay] = useState<number | null>(null);
@@ -456,9 +454,17 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
 
   // 宽屏且左右留白明显时（如 1920×900 这类扁平视口），把返回按钮与标题块收进照片盒宽度内，
   // 两者共用同一条内容边界；留白很窄（1280/1440）或无留白时保持原来的满宽行为不变。
+  // 边界固定取「3:2 照片在 contain 下会占的居中画框」（宽 = min(容器宽, 容器高 × 3/2)，左右对称），
+  // 这样轮播切到 4:3 / 16:9 / 竖图时文字不会跟着当前照片的画框左右移动。
+  const coverFrame = coverStage
+    ? (() => {
+        const width = Math.min(coverStage.cw, Math.round((coverStage.ch * 3) / 2));
+        return { left: Math.round((coverStage.cw - width) / 2), width, cw: coverStage.cw };
+      })()
+    : null;
   const coverAlignStyle =
-    coverBox && coverBox.cw - coverBox.width >= 160
-      ? { maxWidth: Math.min(CONTENT_MAX_WIDTH, coverBox.width) }
+    coverFrame && coverFrame.cw - coverFrame.width >= 160
+      ? { maxWidth: Math.min(CONTENT_MAX_WIDTH, coverFrame.width) }
       : undefined;
 
   return (
@@ -1683,7 +1689,7 @@ function PhotoLayerContent({
   loading?: 'lazy' | 'eager';
   fetchPriority?: 'high' | 'auto' | 'low';
   fullPhoto?: boolean;
-  onBox?: (box: { left: number; width: number; cw: number } | null) => void;
+  onBox?: (box: { cw: number; ch: number } | null) => void;
 }) {
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [fit, setFit] = useState<'cover' | 'contain'>('contain');
@@ -1700,6 +1706,22 @@ function PhotoLayerContent({
     cw: number;
     ch: number;
   } | null>(null);
+
+  // 主图 / 虚化底各自的 decode 状态：两层都就绪才一起显示，避免「先清楚照片、后补失焦底」
+  const [heroReady, setHeroReady] = useState(false);
+  const [fillReady, setFillReady] = useState(false);
+  const fillRef = useRef<HTMLImageElement | null>(null);
+  useEffect(() => {
+    setHeroReady(false);
+    setFillReady(false);
+  }, [src]);
+  // 缓存命中时 onLoad 可能已经错过，用 complete 兜底再确认一次
+  useEffect(() => {
+    const main = imgRef.current;
+    if (main?.complete && main.naturalWidth > 0) setHeroReady(true);
+    const fill = fillRef.current;
+    if (fill?.complete) setFillReady(true);
+  }, [src, fullPhoto, wide, fit, fitReady, imgRef]);
 
   const syncBox = useCallback(() => {
     const img = imgRef.current;
@@ -1770,17 +1792,25 @@ function PhotoLayerContent({
     };
   }, [syncBox, src]);
 
-  // 把「照片实际显示盒」上报给外层：总览的返回按钮 / 标题块据此把内容收进照片范围内
+  // 把「横幅容器尺寸」上报给外层：总览的返回按钮 / 标题块据此用固定的 3:2 参考画框收内容边界。
+  // 只报容器尺寸、不读照片自身比例，切图时边界不会跟着变。
   useEffect(() => {
     if (!onBox) return;
+    const img = imgRef.current;
+    if (!img) return;
     const isLetterbox = fullPhoto && wide;
-    onBox(isLetterbox && photoBox ? { left: photoBox.left, width: photoBox.width, cw: photoBox.cw } : null);
+    const cw = img.clientWidth;
+    const ch = img.clientHeight;
+    onBox(isLetterbox && cw > 0 && ch > 0 ? { cw, ch } : null);
   }, [onBox, fullPhoto, wide, photoBox]);
 
   if (!src) return null;
   // 桌面端 fullPhoto：强制 contain 完整显示；两侧空白用同图放大虚化副本填充，不露页面底色
   const letterbox = fullPhoto && wide;
   const effectiveFit = letterbox ? 'contain' : fit;
+  // 主图 + 虚化底「同帧可见」：两层都 decode 完再一起淡入，避免先出清晰照片、后补失焦底
+  const showFill = letterbox || (fit === 'contain' && fitReady && !letterbox);
+  const layerVisible = heroReady && (!showFill || fillReady);
 
   // 主图边缘羽化：把照片盒左右（或上下）边缘 72px 淡出到虚化留白。
   // 不羽化时亮照片边缘与虚化底之间会出现一条竖直硬边（实测 luma 台阶 50+）。
@@ -1815,38 +1845,53 @@ function PhotoLayerContent({
 
   return (
     <>
-      {/* 桌面端 fullPhoto：留白用同一张照片放大 + 失焦铺满到视口边缘（不向黑渐隐、不收边），
-          与主图边缘羽化衔接，读起来是照片本身的失焦延伸 */}
-      {letterbox && (
-        <img
-          src={withImageWidth(src, 900)}
-          alt=""
-          aria-hidden
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 h-full w-full scale-110 object-cover brightness-[1.1] blur-2xl"
+      {/* 两层共用一个 ready 状态与同一个淡入：任何一层没 decode 完都不显示，杜绝「先图后底」 */}
+      <div
+        className="absolute inset-0 transition-opacity duration-200 ease-out"
+        style={{ opacity: layerVisible ? 1 : 0 }}
+      >
+        {/* 桌面端 fullPhoto：留白用同一张照片放大 + 失焦铺满到视口边缘（不向黑渐隐、不收边），
+            与主图边缘羽化衔接，读起来是照片本身的失焦延伸 */}
+        {letterbox && (
+          <img
+            ref={fillRef}
+            src={withImageWidth(src, 900)}
+            alt=""
+            aria-hidden
+            loading="eager"
+            decoding="async"
+            onLoad={() => setFillReady(true)}
+            onError={() => setFillReady(true)}
+            className="absolute inset-0 h-full w-full scale-110 object-cover brightness-[1.1] blur-2xl"
+          />
+        )}
+        {/* 仅 contain 且判定完成时渲染模糊填充；cover 时主图铺满，模糊底既看不见也无需请求 */}
+        {!letterbox && fit === 'contain' && fitReady && (
+          <img
+            ref={fillRef}
+            src={withImageWidth(src, 400)}
+            alt=""
+            aria-hidden
+            loading="eager"
+            decoding="async"
+            onLoad={() => setFillReady(true)}
+            onError={() => setFillReady(true)}
+            className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl"
+          />
+        )}
+        <PictureBg
+          src={src}
+          loading={loading}
+          fetchPriority={fetchPriority}
+          imgRef={imgRef}
+          onLoad={() => {
+            setHeroReady(true);
+            syncFit();
+          }}
+          style={featherStyle}
+          className={`absolute inset-0 h-full w-full ${effectiveFit === 'cover' ? 'object-cover' : 'object-contain'}`}
         />
-      )}
-      {/* 仅 contain 且判定完成时渲染模糊填充；cover 时主图铺满，模糊底既看不见也无需请求 */}
-      {fit === 'contain' && fitReady && !letterbox && (
-        <img
-          src={withImageWidth(src, 400)}
-          alt=""
-          aria-hidden
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl"
-        />
-      )}
-      <PictureBg
-        src={src}
-        loading={loading}
-        fetchPriority={fetchPriority}
-        imgRef={imgRef}
-        onLoad={syncFit}
-        style={featherStyle}
-        className={`absolute inset-0 h-full w-full ${effectiveFit === 'cover' ? 'object-cover' : 'object-contain'}`}
-      />
+      </div>
     </>
   );
 }
@@ -2256,7 +2301,7 @@ function OverviewBackground({
   trip: TripData;
   activeDay: number;
   hidden: boolean;
-  onPhotoBox?: (box: { left: number; width: number; cw: number } | null) => void;
+  onPhotoBox?: (box: { cw: number; ch: number } | null) => void;
 }) {
   const fallback = trip.cover ? tripImageUrl(trip.cover) : '';
   const currentDay = trip.days[activeDay] ?? trip.days[0];
@@ -2340,7 +2385,7 @@ function OverviewBackground({
             底部这层收到 36%，只保住左下角标题/日期所在的一段。 */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/20" />
-        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0a0a0f] via-[#0a0a0f]/80 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0a0a0f]/15 via-[#0a0a0f]/8 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/70 to-transparent" />
       </div>
     </div>
@@ -2864,7 +2909,7 @@ function TripDayView({
       })}
       <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
       <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/20" />
-      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0a0a0f] via-[#0a0a0f]/80 to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0a0a0f]/15 via-[#0a0a0f]/8 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/70 to-transparent" />
 
       {/* 顶部：返回 */}
@@ -3157,7 +3202,7 @@ function TripVideoView({
       <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/75" />
       <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/20" />
       {/* 压暗顶部/底部，遮住播放器自带控件，保证标题与卡片可读 */}
-      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0a0a0f] via-[#0a0a0f]/80 to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0a0a0f]/15 via-[#0a0a0f]/8 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/70 to-transparent" />
 
       {/* 视频错误态：覆盖层 + 重试按钮 */}
