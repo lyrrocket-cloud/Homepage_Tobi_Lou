@@ -2407,7 +2407,7 @@ type ActivityItem = {
   hint?: string;
   photo?: string;
   date: string;
-  day: number;
+  day?: number;
 };
 
 function TripActivitiesView({
@@ -2449,8 +2449,6 @@ function TripActivitiesView({
       const day = item.day ? trip.days.find(entry => entry.index === item.day) : undefined;
       // 日期优先级与活动集一致：显式日期 → 第几天对应日期 → 行程首日所在月份
       const displayDate = item.date || (day ? day.date.slice(0, 10) : firstDate.slice(0, 7));
-      // 排序用 10 位日期（YYYY-MM 补成 YYYY-MM-01），显示仍用原串
-      const sortDate = displayDate.length === 7 ? `${displayDate}-01` : displayDate;
       return {
         key: `checkin-${index}`,
         kind: 'checkin' as const,
@@ -2467,8 +2465,8 @@ function TripActivitiesView({
               ? '关联照片无坐标 · 地图上不显示点位'
               : '未关联照片 · 地图上不显示点位'
             : undefined,
-        date: sortDate,
-        day: linked?.day ?? item.day ?? 1,
+        // 存原始串（可能是 YYYY-MM），排序时才补成 10 位
+        date: displayDate,
         photo: item.photo,
         poi: linked
           ? {
@@ -2509,11 +2507,15 @@ function TripActivitiesView({
 
   // 运动 + 打卡按日期混排成一份列表：升序；同日运动在前；没有日期的排末尾（稳定排序保留原相对顺序）
   const activityItems = useMemo<ActivityItem[]>(() => {
+    // 打卡日期可能只到月份（YYYY-MM），排序时补成 YYYY-MM-01；空值仍按空值处理
+    const sortKey = (d: string) => (d.length === 7 ? `${d}-01` : d);
     return [...sportItems, ...checkinItems].sort((a, b) => {
       if (!a.date && !b.date) return 0;
       if (!a.date) return 1;
       if (!b.date) return -1;
-      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      const dateA = sortKey(a.date);
+      const dateB = sortKey(b.date);
+      if (dateA !== dateB) return dateA < dateB ? -1 : 1;
       if (a.kind !== b.kind) return a.kind === 'sport' ? -1 : 1;
       return 0;
     });
@@ -2594,7 +2596,7 @@ function TripActivitiesView({
       // 只跟尺寸、锚点就再也回不来
       const header = document.querySelector<HTMLElement>('header') ?? document.querySelector<HTMLElement>('nav');
       const navBottom = header ? header.offsetHeight : 44;
-      const freeTop = Math.max(navBottom + LIST_GAP, 56);
+      const freeTop = navBottom + LIST_GAP;
       // 标题块下沿（视口坐标）= 视口高 − bottom 常量；块内切换条底到块底的距离与过渡无关
       const varBottom = parseFloat(getComputedStyle(titleBlock).bottom) || 0;
       let tabsBottomInBlock = 0;
@@ -2743,7 +2745,7 @@ function TripActivitiesView({
                       setSelectedKey(item.key);
                       // 运动条目：只把地图飞到该天的点位与轨迹，不切换任何「当前天」；
                       // 打卡条目：只飞到该点位，清掉运动条目留下的 Day，避免顺带点亮当天其它照片散点
-                      setFocusDay(item.kind === 'sport' ? item.day : 0);
+                      setFocusDay(item.kind === 'sport' ? (item.day ?? 0) : 0);
                     }}
                   />
                 ))}
@@ -2794,7 +2796,7 @@ function ActivityRowItem({
         aria-pressed={active}
         title={title}
         onClick={onClick}
-        className={`group flex h-14 w-full items-center gap-2 overflow-hidden rounded-md p-1 text-left transition-colors duration-300 md:h-auto md:items-start md:gap-3 md:overflow-visible md:px-1.5 md:py-1.5 ${
+        className={`group flex h-16 w-full items-center gap-2 overflow-hidden rounded-md p-1 text-left transition-colors duration-300 md:h-auto md:items-start md:gap-3 md:overflow-visible md:px-1.5 md:py-1.5 ${
           active ? 'bg-black/20' : 'bg-black/10 hover:bg-black/20 md:bg-transparent'
         }`}
       >
@@ -2816,7 +2818,7 @@ function ActivityRowItem({
           <span className="block truncate text-[11px] uppercase tracking-[0.14em] text-[#CEA472] md:text-sm md:tracking-[0.22em]">
             {kicker}
           </span>
-          <span className="mt-0.5 block truncate text-[13px] font-semibold leading-snug text-white md:mt-1 md:text-xl">
+          <span className="mt-0.5 line-clamp-2 text-[13px] font-semibold leading-snug text-white md:mt-1 md:line-clamp-1 md:text-xl">
             {title}
           </span>
           {metaItems.length > 0 && (
