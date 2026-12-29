@@ -61,12 +61,13 @@ export default async function ActivitiesPage() {
       points,
     });
 
-    for (const note of settings.hikingNotes ?? []) {
+    for (const [noteIndex, note] of (settings.hikingNotes ?? []).entries()) {
       const day = trip.days.find(item => item.index === note.day);
       // 关联了照片且能取到 GPS 时，活动描点改用该照片的坐标；否则沿用按 Day 照片派生的逻辑
       const linked = findPhotoGpsPoint(gps, note.day, note.photo);
       activities.push({
-        key: `${entry.slug}-${note.day}`,
+        // 同一行程同一天可能配多条活动：加下标保证 key 唯一
+        key: `${entry.slug}-${note.day}-${noteIndex}`,
         type: note.kicker,
         title: note.title,
         tripTitle: trip.title,

@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { TripTrackData } from '@/lib/trip-gps';
+import type { TripMapPoi } from '@/components/trip-activities-map';
 import { MAP_OVERLAY_MAX_WIDTH } from '@/lib/layout-widths';
 
 const TripActivitiesMap = dynamic(
@@ -32,6 +33,10 @@ interface ActivitiesMapPanelProps {
   track?: TripTrackData | null;
   activeDay: number;
   onSelectDay: (day: number) => void;
+  // 打卡点位：与运动散点分开传，样式一致，选中态由 activePoiKey 控制
+  pois?: TripMapPoi[];
+  activePoiKey?: string | null;
+  onSelectPoi?: (key: string) => void;
   fallbackCenter?: [number, number];
   fitAllWhenIdle?: boolean;
   showAllTracks?: boolean;
@@ -55,6 +60,9 @@ export function ActivitiesMapPanel({
   track,
   activeDay,
   onSelectDay,
+  pois,
+  activePoiKey,
+  onSelectPoi,
   fallbackCenter,
   fitAllWhenIdle,
   showAllTracks,
@@ -124,6 +132,9 @@ export function ActivitiesMapPanel({
           track={track}
           activeDay={activeDay}
           onSelectDay={onSelectDay}
+          pois={pois}
+          activePoiKey={activePoiKey}
+          onSelectPoi={onSelectPoi}
           fallbackCenter={fallbackCenter}
           fitAllWhenIdle={fitAllWhenIdle}
           showAllTracks={showAllTracks}
