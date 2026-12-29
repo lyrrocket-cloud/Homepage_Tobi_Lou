@@ -468,7 +468,11 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
       : undefined;
 
   return (
-    <div className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden text-white">
+    <div
+      className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden text-white"
+      // 标题块的底边距：标题块自己用它定位，手机端活动视图的条目列表也用它锚在标题下方
+      style={{ ['--title-bottom' as string]: 'calc(clamp(59px, 15.6vw, 78px) * 1.7 + 84px)' }}
+    >
       {/* 照片层（总览背景） */}
       <div
         inert={tab !== 'photos' || viewDay !== null}
@@ -595,7 +599,6 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
         className={`pointer-events-none absolute inset-x-0 z-30 bottom-[var(--title-bottom)] transition-all duration-700 ease-out md:bottom-0 ${
           viewDay === null ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
         }`}
-        style={{ ['--title-bottom' as string]: 'calc(clamp(59px, 15.6vw, 78px) * 1.7 + 84px)' }}
       >
         <div
           className={`mx-auto flex ${CONTENT_MAX_WIDTH_CLASS} items-end px-5 pb-0 md:px-6 md:pb-16`}
@@ -622,7 +625,7 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
             </div>
 
             {/* 内容切换 + 封面设置：放在日期下方 */}
-            <div className="mt-4 flex items-center gap-5 md:mt-5 md:gap-7">
+            <div data-trip-tabs className="mt-4 flex items-center gap-5 md:mt-5 md:gap-7">
               {TRIP_TABS.map(item => {
                 const isActive = item.id === tab;
                 return (
@@ -2507,54 +2510,93 @@ function TripActivitiesView({
   // 运动 + 打卡合并成左上角的一份条目列表（运动在前，不再按天分组）
   const hasItems = checkinItems.length > 0 || sportItems.length > 0;
 
-  // 移动端版式：地图占据和照片视图封面照片完全相同的矩形（3:2 contain 居中那块），
-  // 活动条目改成标题块下方的竖向列表。两处位置都实测，避免和标题字数/换行耦合
+  // 移动端版式：导航 → 地图可视带 → 切换条（标题块）→ 两列条目网格，四段自上而下互不重叠。
+  // 地图带取「导航下沿 → 标题块上沿」这块空档里能放下的最大 3:2 矩形（与照片视图封面同尺寸），
+  // 空档内垂直居中；条目网格锚在切换条下沿 +12px。
+  // 量测完成前（mobileBox 为 null）列表整块不渲染，避免首帧先出现在视口顶部再跳位
   const rootRef = useRef<HTMLDivElement>(null);
-  // 列表与标题块之间的间距
+  // 列表/地图与切换条、导航之间的间距
   const LIST_GAP = 12;
+  // null = 还没在客户端量过：SSR 阶段整块不渲染，避免服务端 HTML 里列表先落在视口顶部
+  const [isMobile, setIsMobile] = useState<boolean | null>(null);
   const [mobileBox, setMobileBox] = useState<{
     bandTop: number;
-    bandBottom: number;
-    clipBottom: number;
+    bandClipBottom: number;
     listTop: number;
-    listHeight: number;
+    listMaxHeight: number;
   } | null>(null);
   useLayoutEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
+    // 布局位置（忽略入场动画的 transform）：把祖先逐级的 translateY 从 rect 里扣掉，
+    // 拿到的是动画结束后的稳定位置，避免首帧正好量在动画中途而把列表锚点带偏
+    const layoutRect = (el: HTMLElement, root: HTMLElement) => {
+      const rect = el.getBoundingClientRect();
+      let ty = 0;
+      let node: HTMLElement | null = el;
+      while (node && node !== root) {
+        const matrix = new DOMMatrixReadOnly(getComputedStyle(node).transform);
+        ty += matrix.m42;
+        node = node.parentElement;
+      }
+      return { top: rect.top - ty, bottom: rect.bottom - ty };
+    };
     const measure = () => {
       const root = rootRef.current;
-      // 标题块外层容器没有逐字入场动画的位移，用它的下沿量「标题块底部」
-      const titleBlock = document.querySelector('[data-trip-title-block]');
-      if (!mq.matches || !root || !titleBlock) {
+      // 切换条（照片/视频/活动）下沿：列表从这里往下 12px 开始
+      const tabs = document.querySelector<HTMLElement>('[data-trip-tabs]');
+      // 标题块外层容器没有逐字入场动画的位移，量它的上沿即可得到空档下界
+      const titleBlock = document.querySelector<HTMLElement>('[data-trip-title-block]');
+      const mobile = mq.matches;
+      setIsMobile(mobile);
+      if (!mobile || !root || !tabs || !titleBlock) {
         setMobileBox(null);
         return;
       }
       const rootRect = root.getBoundingClientRect();
       const cw = Math.round(rootRect.width);
       const ch = Math.round(rootRect.height);
-      if (!cw || !ch) return;
-      // 与照片视图一致：3:2 封面照在 contain 下居中占据的矩形
-      const photoW = Math.min(cw, Math.round((ch * 3) / 2));
-      const photoH = Math.round(photoW / 1.5);
-      const bandTop = Math.round((ch - photoH) / 2);
-      const bandBottom = bandTop + photoH;
-      // 列表从标题块下沿往下 12px 开始，到视口底部留 16px
-      const titleBottomOffset = Math.round(rootRect.bottom - titleBlock.getBoundingClientRect().bottom);
-      const listTop = ch - titleBottomOffset + LIST_GAP;
-      const listHeight = Math.max(96, ch - listTop - 16);
+      if (!cw || !ch) {
+        setMobileBox(null);
+        return;
+      }
+      const navBottom = document.querySelector('nav')?.getBoundingClientRect().bottom ?? 44;
+      const freeTop = Math.round(navBottom + LIST_GAP);
+      // 切换条下沿（稳定值）；标题块下沿与它同高，取 max 兜住两者的小数/负边距差
+      const tabsBottom = Math.max(
+        layoutRect(tabs, root).bottom - rootRect.top,
+        layoutRect(titleBlock, root).bottom - rootRect.top,
+      );
+      const freeBottom = Math.round(layoutRect(titleBlock, root).top - rootRect.top - LIST_GAP);
+      const freeHeight = freeBottom - freeTop;
+      const listTop = Math.round(tabsBottom + LIST_GAP);
+      if (freeHeight <= 0) {
+        setMobileBox(null);
+        return;
+      }
+      // 3:2 contain：宽高取都能放进空档的最大值，空档内垂直居中（与照片视图一样居中，不贴标题块）
+      const width = Math.min(cw, Math.round(freeHeight * 1.5));
+      const height = Math.round(width / 1.5);
+      const bandTop = freeTop + Math.round((freeHeight - height) / 2);
+      const listMaxHeight = Math.max(96, ch - listTop - 16);
       setMobileBox(prev =>
         prev &&
         prev.bandTop === bandTop &&
-        prev.bandBottom === bandBottom &&
+        prev.bandClipBottom === ch - bandTop - height &&
         prev.listTop === listTop &&
-        prev.listHeight === listHeight
+        prev.listMaxHeight === listMaxHeight
           ? prev
-          : { bandTop, bandBottom, clipBottom: ch - bandBottom, listTop, listHeight },
+          : { bandTop, bandClipBottom: ch - bandTop - height, listTop, listMaxHeight },
       );
     };
     measure();
+    // 字体加载完成后行高会变，重新量一次（ResizeObserver 只跟踪尺寸，跟踪不到纯位移）
+    void document.fonts?.ready.then(measure);
     const observer = new ResizeObserver(measure);
     if (rootRef.current) observer.observe(rootRef.current);
+    const titleBlock = document.querySelector('[data-trip-title-block]');
+    if (titleBlock) observer.observe(titleBlock);
+    const tabs = document.querySelector('[data-trip-tabs]');
+    if (tabs) observer.observe(tabs);
     mq.addEventListener('change', measure);
     window.addEventListener('resize', measure);
     return () => {
@@ -2580,12 +2622,12 @@ function TripActivitiesView({
         fallbackCenter={center ? [center[1], center[0]] : undefined}
         // 左上角条目列表会占用一块区域：取景时为它留出顶部安全区
         noteArea={hasItems}
-        // 移动端：地图画在和照片视图封面照片同一块矩形里（可视带 = 该矩形），
+        // 移动端：地图画在「导航下沿 → 标题块上沿」空档里那块 3:2 矩形内，
         // 取景安全区也按这条带子算（上下各再让 16px，轨迹不贴边）
         clipTop={mobileBox ? mobileBox.bandTop : undefined}
-        clipBottom={mobileBox ? mobileBox.clipBottom : undefined}
+        clipBottom={mobileBox ? mobileBox.bandClipBottom : undefined}
         topInset={mobileBox ? mobileBox.bandTop + 16 : undefined}
-        bottomInset={mobileBox ? mobileBox.clipBottom + 16 : undefined}
+        bottomInset={mobileBox ? mobileBox.bandClipBottom + 16 : undefined}
       />
 
       {/* 活动数据加载失败：一行提示 + 重试，重试会先清掉失败缓存再重新请求 */}
@@ -2609,17 +2651,16 @@ function TripActivitiesView({
       )}
 
       {/* 活动条目：运动（settings.hikingNotes）+ 打卡（settings.checkins）。
-          手机端是标题块下方的一列竖排条目（可视高度按实测给出，内部纵向滚动），
-          md 以上仍是左上一列文字块，两套版式共用同一份条目与选中态。
+          手机端是标题块下方的一列竖排条目，上下沿都由 CSS 锚定（标题块下沿 +12 → 视口底 -16），
+          内部纵向滚动、不覆盖标题块；md 以上仍是左上一列文字块，两套版式共用同一份条目与选中态。
           整趟行程的所有条目同一页列出（不按天分组），只有选中的条目有选中态：
           点运动条目聚焦该天轨迹与点位，点打卡条目飞到该点位 */}
-      {hasItems && (
+      {hasItems && isMobile !== null && (!isMobile || mobileBox) && (
         <div
           data-hiking-note
-          className="pointer-events-none absolute inset-x-0 top-[var(--list-top)] z-10 md:bottom-auto md:top-28"
+          className="pointer-events-none absolute inset-x-0 z-10 md:bottom-auto md:top-28"
           style={{
-            ['--list-top' as string]: `${mobileBox?.listTop ?? 0}px`,
-            maxHeight: mobileBox ? `${mobileBox.listHeight}px` : undefined,
+            top: mobileBox ? `${mobileBox.listTop}px` : undefined,
           }}
         >
           <div className={`mx-auto ${CONTENT_MAX_WIDTH_CLASS} px-5 md:px-6`}>
