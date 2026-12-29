@@ -2396,6 +2396,20 @@ function OverviewBackground({
 }
 
 // ===================== 活动（真实瓦片地图） =====================
+
+// 运动条目与打卡条目归一后的形状：同一份列表里按日期混排
+type ActivityItem = {
+  key: string;
+  kind: 'sport' | 'checkin';
+  kicker: string;
+  title: string;
+  metaItems: Array<{ label?: string; value: string; unit?: string; muted?: boolean }>;
+  hint?: string;
+  photo?: string;
+  date: string;
+  day: number;
+};
+
 function TripActivitiesView({
   slug,
   trip,
@@ -2433,13 +2447,28 @@ function TripActivitiesView({
     return (checkins ?? []).map((item, index) => {
       const linked = findPhotoGpsPointByKey(gps, item.photo);
       const day = item.day ? trip.days.find(entry => entry.index === item.day) : undefined;
+      // 日期优先级与活动集一致：显式日期 → 第几天对应日期 → 行程首日所在月份
+      const displayDate = item.date || (day ? day.date.slice(0, 10) : firstDate.slice(0, 7));
+      // 排序用 10 位日期（YYYY-MM 补成 YYYY-MM-01），显示仍用原串
+      const sortDate = displayDate.length === 7 ? `${displayDate}-01` : displayDate;
       return {
         key: `checkin-${index}`,
+        kind: 'checkin' as const,
+        kicker: item.category,
         title: item.title,
-        category: item.category,
-        note: item.note,
-        // 日期优先级与活动集一致：显式日期 → 第几天对应日期 → 行程首日所在月份
-        date: item.date || (day ? day.date.slice(0, 10) : firstDate.slice(0, 7)),
+        metaItems: [
+          { label: '日期', value: displayDate.replace(/-/g, '.') },
+          ...(item.note ? [{ value: item.note, muted: true }] : []),
+        ],
+        // 没有坐标时给出说明；GPS 还没就绪时不提示，避免误报
+        hint:
+          status === 'ready' && !linked
+            ? item.photo
+              ? '关联照片无坐标 · 地图上不显示点位'
+              : '未关联照片 · 地图上不显示点位'
+            : undefined,
+        date: sortDate,
+        day: linked?.day ?? item.day ?? 1,
         photo: item.photo,
         poi: linked
           ? {
@@ -2451,11 +2480,11 @@ function TripActivitiesView({
           : null,
       };
     });
-  }, [checkins, gps, trip]);
+  }, [checkins, gps, status, trip]);
 
   // 运动条目（settings.hikingNotes）：与打卡同一套文字块，选定照片（note.photo）作为左侧 3:2 图
-  const sportItems = useMemo(() => {
-    return (hikingNotes ?? []).map(note => {
+  const sportItems = useMemo<ActivityItem[]>(() => {
+    return (hikingNotes ?? []).map((note, index) => {
       // 统计项按配置渲染：未配置里程/爬升时不出现统计行，也不留空行（与原来徒步说明卡一致）
       const stats: Array<{ label: string; value: string; unit?: string }> = [];
       if (note.stats?.distance) {
@@ -2465,15 +2494,30 @@ function TripActivitiesView({
         stats.push({ label: '爬升', value: note.stats.ascent.value, unit: note.stats.ascent.unit });
       }
       return {
-        key: `sport-${note.day}`,
-        day: note.day,
+        key: `sport-${note.day}-${index}`,
+        kind: 'sport' as const,
         kicker: note.kicker,
         title: note.title,
-        stats,
+        metaItems: stats,
         photo: note.photo,
+        // 按天取行程日期用于混排；行程里没有这一天时排到末尾
+        date: trip.days.find(entry => entry.index === note.day)?.date.slice(0, 10) ?? '',
+        day: note.day,
       };
     });
-  }, [hikingNotes]);
+  }, [hikingNotes, trip.days]);
+
+  // 运动 + 打卡按日期混排成一份列表：升序；同日运动在前；没有日期的排末尾（稳定排序保留原相对顺序）
+  const activityItems = useMemo<ActivityItem[]>(() => {
+    return [...sportItems, ...checkinItems].sort((a, b) => {
+      if (!a.date && !b.date) return 0;
+      if (!a.date) return 1;
+      if (!b.date) return -1;
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      if (a.kind !== b.kind) return a.kind === 'sport' ? -1 : 1;
+      return 0;
+    });
+  }, [sportItems, checkinItems]);
 
   const pois = useMemo(
     () => checkinItems.flatMap(item => (item.poi ? [item.poi] : [])),
@@ -2502,13 +2546,13 @@ function TripActivitiesView({
   // null = 没有选中任何条目（总览态，按 Day 高亮的既有口径）
   const activePhotos = useMemo<string[] | null>(() => {
     if (!selectedKey) return null;
-    const sport = sportItems.find(item => item.key === selectedKey);
-    if (!sport) return [];
-    return sport.photo ? [sport.photo] : [];
-  }, [selectedKey, sportItems]);
+    const item = activityItems.find(entry => entry.key === selectedKey);
+    if (!item || item.kind !== 'sport') return [];
+    return item.photo ? [item.photo] : [];
+  }, [selectedKey, activityItems]);
 
-  // 运动 + 打卡合并成左上角的一份条目列表（运动在前，不再按天分组）
-  const hasItems = checkinItems.length > 0 || sportItems.length > 0;
+  // 运动 + 打卡合并成左上角的一份条目列表（按日期混排，不再按天分组）
+  const hasItems = activityItems.length > 0;
 
   // 移动端版式：导航 → 地图可视带 → 切换条（标题块）→ 两列条目网格，四段自上而下互不重叠。
   // 地图带取「导航下沿 → 标题块上沿」这块空档里能放下的最大 3:2 矩形（与照片视图封面同尺寸），
@@ -2527,24 +2571,10 @@ function TripActivitiesView({
   } | null>(null);
   useLayoutEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
-    // 布局位置（忽略入场动画的 transform）：把祖先逐级的 translateY 从 rect 里扣掉，
-    // 拿到的是动画结束后的稳定位置，避免首帧正好量在动画中途而把列表锚点带偏
-    const layoutRect = (el: HTMLElement, root: HTMLElement) => {
-      const rect = el.getBoundingClientRect();
-      let ty = 0;
-      let node: HTMLElement | null = el;
-      while (node && node !== root) {
-        const matrix = new DOMMatrixReadOnly(getComputedStyle(node).transform);
-        ty += matrix.m42;
-        node = node.parentElement;
-      }
-      return { top: rect.top - ty, bottom: rect.bottom - ty };
-    };
     const measure = () => {
       const root = rootRef.current;
       // 切换条（照片/视频/活动）下沿：列表从这里往下 12px 开始
       const tabs = document.querySelector<HTMLElement>('[data-trip-tabs]');
-      // 标题块外层容器没有逐字入场动画的位移，量它的上沿即可得到空档下界
       const titleBlock = document.querySelector<HTMLElement>('[data-trip-title-block]');
       const mobile = mq.matches;
       setIsMobile(mobile);
@@ -2559,24 +2589,33 @@ function TripActivitiesView({
         setMobileBox(null);
         return;
       }
-      const navBottom = document.querySelector('nav')?.getBoundingClientRect().bottom ?? 44;
-      const freeTop = Math.round(navBottom + LIST_GAP);
-      // 切换条下沿（稳定值）；标题块下沿与它同高，取 max 兜住两者的小数/负边距差
-      const tabsBottom = Math.max(
-        layoutRect(tabs, root).bottom - rootRect.top,
-        layoutRect(titleBlock, root).bottom - rootRect.top,
-      );
-      const freeBottom = Math.round(layoutRect(titleBlock, root).top - rootRect.top - LIST_GAP);
+      // 全部用 offset / computed style 口径：标题块有 700ms 的过渡，第一次量测往往正跑在
+      // 过渡中途，用 rect 会把切换条底量成 617、导航底量成 4 这种中间值，之后 ResizeObserver
+      // 只跟尺寸、锚点就再也回不来
+      const header = document.querySelector<HTMLElement>('header') ?? document.querySelector<HTMLElement>('nav');
+      const navBottom = header ? header.offsetHeight : 44;
+      const freeTop = Math.max(navBottom + LIST_GAP, 56);
+      // 标题块下沿（视口坐标）= 视口高 − bottom 常量；块内切换条底到块底的距离与过渡无关
+      const varBottom = parseFloat(getComputedStyle(titleBlock).bottom) || 0;
+      let tabsBottomInBlock = 0;
+      for (let n: HTMLElement | null = tabs; n && n !== titleBlock; n = n.offsetParent as HTMLElement | null) {
+        tabsBottomInBlock += n.offsetTop;
+      }
+      tabsBottomInBlock += tabs.offsetHeight;
+      const blockH = titleBlock.offsetHeight;
+      const blockTop = ch - varBottom - blockH;
+      const tabsBottom = ch - varBottom - (blockH - tabsBottomInBlock);
+      const freeBottom = Math.round(blockTop - LIST_GAP);
       const freeHeight = freeBottom - freeTop;
       const listTop = Math.round(tabsBottom + LIST_GAP);
       if (freeHeight <= 0) {
         setMobileBox(null);
         return;
       }
-      // 3:2 contain：宽高取都能放进空档的最大值，空档内垂直居中（与照片视图一样居中，不贴标题块）
+      // 3:2 contain：宽高取都能放进空档的最大值，贴标题块上沿（带上沿随标题块走，切换视图时位移最小）
       const width = Math.min(cw, Math.round(freeHeight * 1.5));
       const height = Math.round(width / 1.5);
-      const bandTop = freeTop + Math.round((freeHeight - height) / 2);
+      const bandTop = freeBottom - height;
       const listMaxHeight = Math.max(96, ch - listTop - 16);
       setMobileBox(prev =>
         prev &&
@@ -2591,16 +2630,22 @@ function TripActivitiesView({
     measure();
     // 字体加载完成后行高会变，重新量一次（ResizeObserver 只跟踪尺寸，跟踪不到纯位移）
     void document.fonts?.ready.then(measure);
+    // 标题块的过渡结束（transform / bottom 变化）再兜一次底
+    const titleBlockEl = document.querySelector<HTMLElement>('[data-trip-title-block]');
+    const onTransitionEnd = (event: TransitionEvent) => {
+      if (event.propertyName.includes('transform') || event.propertyName.includes('bottom')) measure();
+    };
+    titleBlockEl?.addEventListener('transitionend', onTransitionEnd as EventListener);
     const observer = new ResizeObserver(measure);
     if (rootRef.current) observer.observe(rootRef.current);
-    const titleBlock = document.querySelector('[data-trip-title-block]');
-    if (titleBlock) observer.observe(titleBlock);
+    if (titleBlockEl) observer.observe(titleBlockEl);
     const tabs = document.querySelector('[data-trip-tabs]');
     if (tabs) observer.observe(tabs);
     mq.addEventListener('change', measure);
     window.addEventListener('resize', measure);
     return () => {
       observer.disconnect();
+      titleBlockEl?.removeEventListener('transitionend', onTransitionEnd as EventListener);
       mq.removeEventListener('change', measure);
       window.removeEventListener('resize', measure);
     };
@@ -2677,56 +2722,28 @@ function TripActivitiesView({
                 className="pointer-events-auto relative grid grid-cols-2 gap-2 overflow-y-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-0 md:block md:max-h-[46svh] md:space-y-1.5 md:overflow-y-auto md:pb-0 md:pl-0 md:pr-1 md:[scrollbar-width:thin] md:[scrollbar-color:rgba(206,164,114,0.45)_transparent] md:[&::-webkit-scrollbar]:w-1 md:[&::-webkit-scrollbar-thumb]:rounded-full md:[&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 md:[&::-webkit-scrollbar-track]:bg-transparent"
                 style={{ maxHeight: mobileBox ? `${mobileBox.listMaxHeight}px` : undefined }}
               >
-                {sportItems.map((item, index) => (
+                {activityItems.map((item, index) => (
                   <ActivityRowItem
                     key={item.key}
                     index={index}
                     kicker={item.kicker}
                     title={item.title}
-                    metaItems={item.stats}
+                    metaItems={item.metaItems}
+                    hint={item.hint}
                     photo={item.photo}
                     active={item.key === selectedKey}
                     onClick={() => {
                       // 再点一次取消选中，回到总览态
                       if (item.key === selectedKey) {
                         setSelectedKey(null);
-                        setFocusDay(0);
+                        // 运动条目退出时清掉聚焦的 Day，避免留下半选中态
+                        if (item.kind === 'sport') setFocusDay(0);
                         return;
                       }
                       setSelectedKey(item.key);
-                      // 只把地图飞到该天的点位与轨迹，不切换任何「当前天」
-                      setFocusDay(item.day);
-                    }}
-                  />
-                ))}
-                {checkinItems.map((item, index) => (
-                  <ActivityRowItem
-                    key={item.key}
-                    index={sportItems.length + index}
-                    kicker={item.category}
-                    title={item.title}
-                    metaItems={[
-                      { label: '日期', value: item.date.replace(/-/g, '.') },
-                      ...(item.note ? [{ value: item.note, muted: true }] : []),
-                    ]}
-                    hint={
-                      status === 'ready' && !item.poi
-                        ? item.photo
-                          ? '关联照片无坐标 · 地图上不显示点位'
-                          : '未关联照片 · 地图上不显示点位'
-                        : undefined
-                    }
-                    photo={item.photo}
-                    active={item.key === selectedKey}
-                    onClick={() => {
-                      // 打卡条目：再点一次取消选中并回总览；选中时清掉运动条目留下的 Day，
-                      // 避免顺带点亮当天其它照片散点
-                      if (item.key === selectedKey) {
-                        setSelectedKey(null);
-                        return;
-                      }
-                      setSelectedKey(item.key);
-                      setFocusDay(0);
+                      // 运动条目：只把地图飞到该天的点位与轨迹，不切换任何「当前天」；
+                      // 打卡条目：只飞到该点位，清掉运动条目留下的 Day，避免顺带点亮当天其它照片散点
+                      setFocusDay(item.kind === 'sport' ? item.day : 0);
                     }}
                   />
                 ))}
