@@ -2781,7 +2781,7 @@ function ActivityRowItem({
 }) {
   return (
     <div
-      className="relative w-full shrink-0 md:w-auto"
+      className="photo-card relative w-full shrink-0 md:w-auto"
       style={{ ['--pc-delay' as string]: `${index * 40}ms` }}
     >
       {/* 当前条目：细金色竖线标记，保持文字块本来的样子，不额外包一层卡片 */}
