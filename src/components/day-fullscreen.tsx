@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { X, ChevronLeft, ChevronRight, Calendar, MapPin } from 'lucide-react';
 import type { TripData } from '@/lib/trips';
+import { prefersReducedMotion } from '@/lib/prefers-reduced-motion';
 
 interface DayFullscreenProps {
   trip: TripData;
@@ -42,7 +43,11 @@ export function DayFullscreen({ trip, startDayIndex = 0, onClose }: DayFullscree
     const container = containerRef.current;
     if (container) {
       const slide = container.children[clamped] as HTMLElement;
-      if (slide) container.scrollTo({ top: slide.offsetTop, behavior: 'smooth' });
+      if (slide)
+        container.scrollTo({
+          top: slide.offsetTop,
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        });
     }
   }, [trip.days.length]);
 

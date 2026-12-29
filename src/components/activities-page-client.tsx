@@ -8,6 +8,7 @@ import {
   ACTIVITIES_PANEL_RIGHT,
 } from '@/components/activities-map-panel';
 import { sizedImageUrl } from '@/lib/image-url';
+import { prefersReducedMotion } from '@/lib/prefers-reduced-motion';
 import { tripImageUrl, type TripHikingMetric } from '@/lib/trip-settings';
 import type { TripTrackData, TripTrackFeature } from '@/lib/trip-gps';
 
@@ -361,6 +362,14 @@ export function ActivitiesPageClient({
       ? CHECKIN_DAY_BASE + selectedCheckinIndex
       : 0;
 
+  // 切筛选后列表容器不重挂（容器 key 已移除），滚动位置需要显式归零：
+  // 直接赋值 scrollTop，不走 smooth，避免带惯性/缓动
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    list.scrollTop = 0;
+  }, [kindFilter, categoryFilter]);
+
   // 地图点位选中（或列表选中）后，条目若已超出列表可视区，只滚列表容器把条目带进来；
   // 已在可视区内则完全不动，避免列表无谓跳动
   useEffect(() => {
@@ -372,7 +381,10 @@ export function ActivitiesPageClient({
     const listBox = list.getBoundingClientRect();
     const itemBox = el.getBoundingClientRect();
     if (itemBox.top >= listBox.top && itemBox.bottom <= listBox.bottom) return;
-    list.scrollTo({ top: list.scrollTop + (itemBox.top - listBox.top) - 8, behavior: 'smooth' });
+    list.scrollTo({
+      top: list.scrollTop + (itemBox.top - listBox.top) - 8,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   }, [sportKey, checkinKey]);
 
   // 条目在手机端往往离地图较远：选中后把地图带进视野，交互才有反馈
@@ -381,7 +393,10 @@ export function ActivitiesPageClient({
     if (!el || typeof window === 'undefined') return;
     const rect = el.getBoundingClientRect();
     if (rect.top >= NAV_OFFSET - 8 && rect.bottom <= window.innerHeight) return;
-    window.scrollTo({ top: window.scrollY + rect.top - NAV_OFFSET, behavior: 'smooth' });
+    window.scrollTo({
+      top: window.scrollY + rect.top - NAV_OFFSET,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   };
 
   // 左上角说明：选中条目时显示该条信息，否则显示当前可见范围的两类计数
@@ -558,7 +573,6 @@ export function ActivitiesPageClient({
 
             <div className="relative min-h-0 flex-1">
               <div
-                key={`${kindFilter}-${categoryFilter}`}
                 ref={listRef}
                 className="photo-grid-fade h-full space-y-2 overflow-y-auto px-3 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent"
               >

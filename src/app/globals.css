@@ -720,6 +720,35 @@ html.lenis body {
     transform: none;
     filter: none;
   }
+
+  /* 首屏入场与循环脉冲 */
+  .animate-hero-title,
+  .animate-hero-sub,
+  .animate-hero-avatar,
+  .animate-pulse {
+    animation: none !important;
+  }
+  .carousel-content-enter {
+    animation: none !important;
+    opacity: 1;
+  }
+
+  /* 滚动揭示：初始即到位，无 32px 位移、无延迟 */
+  .reveal,
+  .reveal-delayed-1,
+  .reveal-delayed-2,
+  .reveal-delayed-3,
+  .reveal-delayed-4 {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto;
+  }
+
+  /* 轮播换图：卡片瞬时就位，不再 0.75s 滑动 */
+  .carousel-slide {
+    transition: none !important;
+  }
 }
 
 /* ===== 减少动态效果：关闭无限循环的环境动画（光斑/头像环/地图脉冲/骨架屏扫光） ===== */

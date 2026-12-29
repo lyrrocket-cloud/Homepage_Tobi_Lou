@@ -9,6 +9,8 @@ import { applyTripSettings, tripImageUrl, type TripCheckin, type TripHikingNote,
 import type { TripGpsData, TripTrackData } from '@/lib/trip-gps';
 import { findPhotoGpsPointByKey, isActivityHiddenPhoto } from '@/lib/trip-gps';
 import { CONTENT_MAX_WIDTH, CONTENT_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
+import { prefersReducedMotion } from '@/lib/prefers-reduced-motion';
+import { useMobileStage } from '@/lib/use-mobile-stage';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -276,6 +278,10 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
   // Day 详情触发元素 ref：closeDay 后焦点归位
   const focusTriggerRef = useRef<HTMLElement | null>(null);
   const carouselShellRef = useRef<HTMLDivElement | null>(null);
+  // 手机端「舞台带」（导航下沿 → 标题块上沿的最大 3:2 矩形）：照片 / 视频 / 活动三个视图共用。
+  // 量测写在根节点上，三个视图各自从 CSS 变量取同一条带；md 以上为 null（变量清空）
+  const pageRootRef = useRef<HTMLDivElement | null>(null);
+  const mobileStage = useMobileStage(pageRootRef);
 
   // 行程设置：标题/地点/日期/主封面/每日封面
   const [settings, setSettings] = useState<TripSettings>(initialSettings ?? {});
@@ -469,9 +475,19 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
 
   return (
     <div
+      ref={pageRootRef}
       className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden text-white"
       // 标题块的底边距：标题块自己用它定位，手机端活动视图的条目列表也用它锚在标题下方
-      style={{ ['--title-bottom' as string]: 'calc(clamp(59px, 15.6vw, 78px) * 1.7 + 84px)' }}
+      // --stage-top / --stage-h：手机端三个视图共用的舞台带（md 以上不写，保持桌面原有版式）
+      style={{
+        ['--title-bottom' as string]: 'calc(clamp(59px, 15.6vw, 78px) * 1.7 + 84px)',
+        ...(mobileStage
+          ? {
+              ['--stage-top' as string]: `${mobileStage.top}px`,
+              ['--stage-h' as string]: `${mobileStage.height}px`,
+            }
+          : null),
+      }}
     >
       {/* 照片层（总览背景） */}
       <div
@@ -913,7 +929,10 @@ function TripSettingsDialog({
           ? noteTitleRefs.current[emptySport[0]]
           : checkinTitleRefs.current[emptyCheckin[0]];
       if (first) {
-        first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        first.scrollIntoView({
+          block: 'center',
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        });
         first.focus({ preventScroll: true });
       }
       return;
@@ -2368,7 +2387,9 @@ function OverviewBackground({
             <div
               key={layer.id}
               ref={el => setLayerEl(layer.id, el)}
-              className="absolute inset-0 overflow-hidden"
+              // 手机端：照片层收进三个视图共用的舞台带（3:2 图正好铺满），blur 填充层跟着同一容器；
+              // 桌面端保持满屏（fullPhoto / letterbox 逻辑不变）
+              className="absolute inset-0 overflow-hidden max-md:bottom-auto max-md:top-[var(--stage-top,0px)] max-md:h-[var(--stage-h,100%)]"
               data-photo-layer={isTop ? 'top' : 'base'}
               style={{ ...maskStyle, opacity: isTop ? 0 : 1 }}
             >
@@ -2557,20 +2578,17 @@ function TripActivitiesView({
   const hasItems = activityItems.length > 0;
 
   // 移动端版式：导航 → 地图可视带 → 切换条（标题块）→ 两列条目网格，四段自上而下互不重叠。
-  // 地图带取「导航下沿 → 标题块上沿」这块空档里能放下的最大 3:2 矩形（与照片视图封面同尺寸），
-  // 空档内垂直居中；条目网格锚在切换条下沿 +12px。
-  // 量测完成前（mobileBox 为 null）列表整块不渲染，避免首帧先出现在视口顶部再跳位
+  // 地图带就是照片 / 视频视图共用的那条舞台带（useMobileStage）：导航下沿 → 标题块上沿之间
+  // 能放下的最大 3:2 矩形，贴标题块上沿；条目网格锚在切换条下沿 +12px。
+  // 量测完成前（listBox 为 null）列表整块不渲染，避免首帧先出现在视口顶部再跳位
   const rootRef = useRef<HTMLDivElement>(null);
-  // 列表/地图与切换条、导航之间的间距
+  // 列表与切换条、视口底之间的间距
   const LIST_GAP = 12;
   // null = 还没在客户端量过：SSR 阶段整块不渲染，避免服务端 HTML 里列表先落在视口顶部
   const [isMobile, setIsMobile] = useState<boolean | null>(null);
-  const [mobileBox, setMobileBox] = useState<{
-    bandTop: number;
-    bandClipBottom: number;
-    listTop: number;
-    listMaxHeight: number;
-  } | null>(null);
+  // 舞台带：与照片 / 视频视图同一条，量测口径在 useMobileStage 里
+  const stage = useMobileStage(rootRef, [hasItems]);
+  const [listBox, setListBox] = useState<{ listTop: number; listMaxHeight: number } | null>(null);
   useLayoutEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
     const measure = () => {
@@ -2581,22 +2599,17 @@ function TripActivitiesView({
       const mobile = mq.matches;
       setIsMobile(mobile);
       if (!mobile || !root || !tabs || !titleBlock) {
-        setMobileBox(null);
+        setListBox(null);
         return;
       }
-      const rootRect = root.getBoundingClientRect();
-      const cw = Math.round(rootRect.width);
-      const ch = Math.round(rootRect.height);
-      if (!cw || !ch) {
-        setMobileBox(null);
+      const ch = Math.round(root.getBoundingClientRect().height);
+      if (!ch) {
+        setListBox(null);
         return;
       }
       // 全部用 offset / computed style 口径：标题块有 700ms 的过渡，第一次量测往往正跑在
       // 过渡中途，用 rect 会把切换条底量成 617、导航底量成 4 这种中间值，之后 ResizeObserver
       // 只跟尺寸、锚点就再也回不来
-      const header = document.querySelector<HTMLElement>('header') ?? document.querySelector<HTMLElement>('nav');
-      const navBottom = header ? header.offsetHeight : 44;
-      const freeTop = navBottom + LIST_GAP;
       // 标题块下沿（视口坐标）= 视口高 − bottom 常量；块内切换条底到块底的距离与过渡无关
       const varBottom = parseFloat(getComputedStyle(titleBlock).bottom) || 0;
       let tabsBottomInBlock = 0;
@@ -2605,28 +2618,13 @@ function TripActivitiesView({
       }
       tabsBottomInBlock += tabs.offsetHeight;
       const blockH = titleBlock.offsetHeight;
-      const blockTop = ch - varBottom - blockH;
       const tabsBottom = ch - varBottom - (blockH - tabsBottomInBlock);
-      const freeBottom = Math.round(blockTop - LIST_GAP);
-      const freeHeight = freeBottom - freeTop;
       const listTop = Math.round(tabsBottom + LIST_GAP);
-      if (freeHeight <= 0) {
-        setMobileBox(null);
-        return;
-      }
-      // 3:2 contain：宽高取都能放进空档的最大值，贴标题块上沿（带上沿随标题块走，切换视图时位移最小）
-      const width = Math.min(cw, Math.round(freeHeight * 1.5));
-      const height = Math.round(width / 1.5);
-      const bandTop = freeBottom - height;
       const listMaxHeight = Math.max(96, ch - listTop - 16);
-      setMobileBox(prev =>
-        prev &&
-        prev.bandTop === bandTop &&
-        prev.bandClipBottom === ch - bandTop - height &&
-        prev.listTop === listTop &&
-        prev.listMaxHeight === listMaxHeight
+      setListBox(prev =>
+        prev && prev.listTop === listTop && prev.listMaxHeight === listMaxHeight
           ? prev
-          : { bandTop, bandClipBottom: ch - bandTop - height, listTop, listMaxHeight },
+          : { listTop, listMaxHeight },
       );
     };
     measure();
@@ -2669,12 +2667,12 @@ function TripActivitiesView({
         fallbackCenter={center ? [center[1], center[0]] : undefined}
         // 左上角条目列表会占用一块区域：取景时为它留出顶部安全区
         noteArea={hasItems}
-        // 移动端：地图画在「导航下沿 → 标题块上沿」空档里那块 3:2 矩形内，
+        // 移动端：地图画在「导航下沿 → 标题块上沿」那块 3:2 舞台带内（三个视图同一条），
         // 取景安全区也按这条带子算（上下各再让 16px，轨迹不贴边）
-        clipTop={mobileBox ? mobileBox.bandTop : undefined}
-        clipBottom={mobileBox ? mobileBox.bandClipBottom : undefined}
-        topInset={mobileBox ? mobileBox.bandTop + 16 : undefined}
-        bottomInset={mobileBox ? mobileBox.bandClipBottom + 16 : undefined}
+        clipTop={stage ? stage.top : undefined}
+        clipBottom={stage ? stage.containerHeight - stage.top - stage.height : undefined}
+        topInset={stage ? stage.top + 16 : undefined}
+        bottomInset={stage ? stage.containerHeight - stage.top - stage.height + 16 : undefined}
       />
 
       {/* 活动数据加载失败：一行提示 + 重试，重试会先清掉失败缓存再重新请求 */}
@@ -2702,12 +2700,12 @@ function TripActivitiesView({
           内部纵向滚动、不覆盖标题块；md 以上仍是左上一列文字块，两套版式共用同一份条目与选中态。
           整趟行程的所有条目同一页列出（不按天分组），只有选中的条目有选中态：
           点运动条目聚焦该天轨迹与点位，点打卡条目飞到该点位 */}
-      {hasItems && isMobile !== null && (!isMobile || mobileBox) && (
+      {hasItems && isMobile !== null && (!isMobile || (listBox && stage)) && (
         <div
           data-hiking-note
           className="pointer-events-none absolute inset-x-0 z-10 md:bottom-auto md:top-28"
           style={{
-            top: mobileBox ? `${mobileBox.listTop}px` : undefined,
+            top: listBox ? `${listBox.listTop}px` : undefined,
           }}
         >
           <div className={`mx-auto ${CONTENT_MAX_WIDTH_CLASS} px-5 md:px-6`}>
@@ -2722,7 +2720,7 @@ function TripActivitiesView({
                 role="group"
                 aria-label="活动条目"
                 className="pointer-events-auto relative grid grid-cols-2 gap-2 overflow-y-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-0 md:block md:max-h-[46svh] md:space-y-1.5 md:overflow-y-auto md:pb-0 md:pl-0 md:pr-1 md:[scrollbar-width:thin] md:[scrollbar-color:rgba(206,164,114,0.45)_transparent] md:[&::-webkit-scrollbar]:w-1 md:[&::-webkit-scrollbar-thumb]:rounded-full md:[&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 md:[&::-webkit-scrollbar-track]:bg-transparent"
-                style={{ maxHeight: mobileBox ? `${mobileBox.listMaxHeight}px` : undefined }}
+                style={{ maxHeight: listBox ? `${listBox.listMaxHeight}px` : undefined }}
               >
                 {activityItems.map((item, index) => (
                   <ActivityRowItem
@@ -3262,7 +3260,8 @@ function TripVideoView({
   return (
     <div className={`absolute inset-0 overflow-hidden bg-[#0a0a0f] ${active ? '' : 'pointer-events-none'}`}>
       {/* 背景：原生 video 播放代理流。
-          统一按 16:9 满宽居中，避免横竖屏下过度裁剪 */}
+          统一按 16:9 满宽，避免横竖屏下过度裁剪：
+          手机端贴舞台带上沿（带内下方余量由底部渐变吃掉），md 以上垂直居中再上提 50px */}
       <video
         key={current.bvid}
         ref={videoRef}
@@ -3275,7 +3274,7 @@ function TripVideoView({
         muted={!soundOn}
         preload="auto"
         onError={() => setVideoError(true)}
-        className="pointer-events-none absolute left-0 top-[calc(50%-50px)] aspect-video w-full -translate-y-1/2 object-cover"
+        className="pointer-events-none absolute left-0 top-[calc(50%-50px)] aspect-video w-full -translate-y-1/2 object-cover max-md:top-[var(--stage-top,0px)] max-md:translate-y-0"
         style={{
           maskImage:
             'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
