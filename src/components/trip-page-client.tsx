@@ -2674,8 +2674,8 @@ function TripActivitiesView({
               <div
                 role="group"
                 aria-label="活动条目"
-                className="pointer-events-auto relative flex flex-col gap-2 overflow-y-auto pb-1 pr-1 [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,#000_0,#000_calc(100%_-_28px),transparent_100%)] [&::-webkit-scrollbar]:w-0 md:block md:max-h-[46svh] md:space-y-1.5 md:overflow-y-auto md:pb-0 md:[mask-image:none] md:[scrollbar-width:thin] md:[scrollbar-color:rgba(206,164,114,0.45)_transparent] md:[&::-webkit-scrollbar]:w-1 md:[&::-webkit-scrollbar-thumb]:rounded-full md:[&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 md:[&::-webkit-scrollbar-track]:bg-transparent"
-                style={{ maxHeight: mobileBox ? `${mobileBox.listHeight}px` : undefined }}
+                className="pointer-events-auto relative grid grid-cols-2 gap-2 overflow-y-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-0 md:block md:max-h-[46svh] md:space-y-1.5 md:overflow-y-auto md:pb-0 md:pl-0 md:pr-1 md:[scrollbar-width:thin] md:[scrollbar-color:rgba(206,164,114,0.45)_transparent] md:[&::-webkit-scrollbar]:w-1 md:[&::-webkit-scrollbar-thumb]:rounded-full md:[&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 md:[&::-webkit-scrollbar-track]:bg-transparent"
+                style={{ maxHeight: mobileBox ? `${mobileBox.listMaxHeight}px` : undefined }}
               >
                 {sportItems.map((item, index) => (
                   <ActivityRowItem
@@ -2777,13 +2777,13 @@ function ActivityRowItem({
         aria-pressed={active}
         title={title}
         onClick={onClick}
-        className={`group flex w-full items-start gap-3 rounded-md px-1.5 py-1.5 text-left transition-colors duration-300 ${
+        className={`group flex h-14 w-full items-center gap-2 overflow-hidden rounded-md p-1 text-left transition-colors duration-300 md:h-auto md:items-start md:gap-3 md:overflow-visible md:px-1.5 md:py-1.5 ${
           active ? 'bg-black/20' : 'bg-black/10 hover:bg-black/20 md:bg-transparent'
         }`}
       >
-        {/* 选定照片：固定 3:2，按卡片高度自适应；没有配图时整块不渲染，避免留空占位 */}
+        {/* 选定照片：手机端 56×56 方形（object-cover，不变形）；md 以上恢复 3:2、按卡片高度自适应 */}
         {photo && (
-          <span className="relative block h-16 shrink-0 overflow-hidden bg-black/40 ring-1 ring-white/10 md:h-[84px] [aspect-ratio:3/2]">
+          <span className="relative block h-14 w-14 shrink-0 overflow-hidden bg-black/40 ring-1 ring-white/10 md:h-[84px] md:w-auto md:[aspect-ratio:3/2]">
             <img
               src={`${tripImageUrl(photo)}?w=400`}
               alt=""
@@ -2796,10 +2796,10 @@ function ActivityRowItem({
           className="min-w-0 flex-1"
           style={{ textShadow: '0 1px 3px rgba(0,0,0,0.95), 0 0 20px rgba(0,0,0,0.65)' }}
         >
-          <span className="block truncate text-sm uppercase tracking-[0.22em] text-[#CEA472]">
+          <span className="block truncate text-[11px] uppercase tracking-[0.14em] text-[#CEA472] md:text-sm md:tracking-[0.22em]">
             {kicker}
           </span>
-          <span className="mt-1 block truncate text-base font-semibold leading-snug text-white md:text-xl">
+          <span className="mt-0.5 block truncate text-[13px] font-semibold leading-snug text-white md:mt-1 md:text-xl">
             {title}
           </span>
           {metaItems.length > 0 && (
