@@ -96,9 +96,9 @@ const DAY_STRIDE = 100;
 const CHECKIN_DAY_BASE = 1000000;
 const NAV_OFFSET = 64;
 
-// 地图高度：沿用运动地图的视口相关高度
+// 地图高度：移动端沿用视口相关高度；桌面端锁成整页（父级高度链已固定为 100svh - 导航）
 const MAP_HEIGHT_CLASS =
-  'h-[76svh] min-h-[420px] lg:h-[calc(100svh-6.5rem)] lg:min-h-[560px]';
+  'h-[76svh] min-h-[420px] lg:h-full lg:min-h-0';
 
 // 轨迹体积大，按行程拉一次后缓存，切换条目不再重复请求
 const trackCache = new Map<string, Promise<TripTrackData | null>>();
@@ -121,10 +121,12 @@ function coverUrl(cover: string | undefined, width: number): string {
 // 列表只按日期倒序：日期相同的保持条目在数据里的原有顺序，
 // 不引入类型/分类等次级排序（Array.sort 本身稳定，这里显式用原始下标兜底）
 function sortByDateDesc<T extends { date: string }>(items: T[]): T[] {
+  // 与行程页口径一致：月份粒度（YYYY-MM）补成日粒度再比较
+  const sortKey = (date: string) => (date.length === 7 ? `${date}-01` : date);
   return items
     .map((item, index) => ({ item, index }))
     .sort((a, b) => {
-      const diff = b.item.date.localeCompare(a.item.date);
+      const diff = sortKey(b.item.date).localeCompare(sortKey(a.item.date));
       return diff !== 0 ? diff : a.index - b.index;
     })
     .map(({ item }) => item);
@@ -148,6 +150,10 @@ export function ActivitiesPageClient({
   checkins,
 }: ActivitiesPageClientProps) {
   const mapRef = useRef<HTMLDivElement | null>(null);
+  // 列表滚动容器：地图点位选中后只滚它，不滚 window（避免地图被带出视口）
+  const listRef = useRef<HTMLDivElement | null>(null);
+  // 条目 key → 按钮元素：用于把选中条目定位进列表可视区（key 含 slug，不用属性选择器）
+  const itemEls = useRef(new Map<string, HTMLButtonElement>());
 
   // null 表示「全部」：初始不选中任何条目，地图展示全部点位/轨迹总览，
   // 只有用户点击条目（或地图点位）才 flyTo 到单条
@@ -355,6 +361,20 @@ export function ActivitiesPageClient({
       ? CHECKIN_DAY_BASE + selectedCheckinIndex
       : 0;
 
+  // 地图点位选中（或列表选中）后，条目若已超出列表可视区，只滚列表容器把条目带进来；
+  // 已在可视区内则完全不动，避免列表无谓跳动
+  useEffect(() => {
+    const list = listRef.current;
+    const key = sportKey ?? checkinKey;
+    if (!list || !key) return;
+    const el = itemEls.current.get(key);
+    if (!el) return;
+    const listBox = list.getBoundingClientRect();
+    const itemBox = el.getBoundingClientRect();
+    if (itemBox.top >= listBox.top && itemBox.bottom <= listBox.bottom) return;
+    list.scrollTo({ top: list.scrollTop + (itemBox.top - listBox.top) - 8, behavior: 'smooth' });
+  }, [sportKey, checkinKey]);
+
   // 条目在手机端往往离地图较远：选中后把地图带进视野，交互才有反馈
   const revealMap = () => {
     const el = mapRef.current;
@@ -402,13 +422,15 @@ export function ActivitiesPageClient({
       : visibleCountText;
 
   return (
-    <main className="relative z-10 min-h-screen pt-11 pb-24">
-      <section aria-labelledby="activities-heading">
+    // 桌面端整页铺满：高度锁在「视口 - 导航」，不产生文档纵向滚动，地图吃掉剩余区域；
+    // 移动端保持原来的文档流（地图 + 列表上下排列，可滚动）
+    <main className="relative z-10 min-h-screen pt-11 pb-24 lg:h-[100svh] lg:min-h-0 lg:overflow-hidden lg:pb-0">
+      <section aria-labelledby="activities-heading" className="lg:h-full">
         <h2 id="activities-heading" className="sr-only">
           活动
         </h2>
 
-        <div ref={mapRef} className="relative">
+        <div ref={mapRef} className="relative lg:h-full">
           <ActivitiesMapPanel
             label="活动地图"
             points={sportPoints}
@@ -469,28 +491,22 @@ export function ActivitiesPageClient({
                 aria-label="大类筛选"
                 className="mt-1 flex flex-nowrap items-center gap-x-1 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
-                <span className="shrink-0 text-[13px] text-white/45">大类：</span>
+                <span className="shrink-0 text-sm text-gray-400">大类：</span>
                 {KIND_OPTIONS.map((option, index) => {
                   const active = kindFilter === option.value;
-                  const count =
-                    option.value === 'sport'
-                      ? activities.length
-                      : option.value === 'checkin'
-                        ? checkins.length
-                        : activities.length + checkins.length;
                   return (
                     <span key={option.value} className="flex shrink-0 items-center">
-                      {index > 0 && <span className="px-0.5 text-[#CEA472]/30">|</span>}
+                      {/* 只在「全部」与「运动」之间保留竖线分隔，「运动 / 打卡」直接挨着 */}
+                      {index === 1 && <span className="px-0.5 text-[#CEA472]/30">|</span>}
                       <button
                         type="button"
                         aria-pressed={active}
                         onClick={() => handleKindChange(option.value)}
-                        className={`animate-chip-in shrink-0 px-1.5 py-1 text-[13px] font-medium transition-[color,background-color] ${
+                        className={`animate-chip-in shrink-0 px-2 py-1.5 text-sm font-medium transition-[color,background-color] ${
                           active ? 'text-[#CEA472]' : 'text-white/80 hover:text-[#CEA472]'
                         }`}
                       >
                         {option.label}
-                        <span className="ml-1 text-[11px] text-white/40">{count}</span>
                       </button>
                     </span>
                   );
@@ -502,12 +518,12 @@ export function ActivitiesPageClient({
                 aria-label="小类筛选"
                 className="mt-1 flex flex-nowrap items-center gap-x-1 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
-                <span className="shrink-0 text-[13px] text-white/45">小类：</span>
+                <span className="shrink-0 text-sm text-gray-400">小类：</span>
                 <button
                   type="button"
                   aria-pressed={categoryFilter === ALL_FILTER}
                   onClick={() => handleCategoryChange(ALL_FILTER)}
-                  className={`animate-chip-in shrink-0 px-1.5 py-1 text-[13px] font-medium transition-[color,background-color] ${
+                  className={`animate-chip-in shrink-0 px-2 py-1.5 text-sm font-medium transition-[color,background-color] ${
                     categoryFilter === ALL_FILTER
                       ? 'text-[#CEA472]'
                       : 'text-white/80 hover:text-[#CEA472]'
@@ -529,7 +545,7 @@ export function ActivitiesPageClient({
                         disabled={disabled}
                         aria-pressed={active}
                         onClick={() => handleCategoryChange(category)}
-                        className={`animate-chip-in shrink-0 px-1.5 py-1 text-[13px] font-medium transition-[color,background-color] ${
+                        className={`animate-chip-in shrink-0 px-2 py-1.5 text-sm font-medium transition-[color,background-color] ${
                           active ? 'text-[#CEA472]' : 'text-white/80 hover:text-[#CEA472]'
                         } ${disabled ? 'cursor-not-allowed opacity-40' : ''}`}
                       >
@@ -543,6 +559,7 @@ export function ActivitiesPageClient({
             <div className="relative min-h-0 flex-1">
               <div
                 key={`${kindFilter}-${categoryFilter}`}
+                ref={listRef}
                 className="photo-grid-fade h-full space-y-2 overflow-y-auto px-3 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent"
               >
                 {visibleFeed.length === 0 ? (
@@ -580,6 +597,10 @@ export function ActivitiesPageClient({
                           type="button"
                           aria-pressed={active}
                           title={item.kind === 'checkin' ? item.note : undefined}
+                          ref={el => {
+                            if (el) itemEls.current.set(item.key, el);
+                            else itemEls.current.delete(item.key);
+                          }}
                           onClick={() => {
                             if (item.kind === 'sport') {
                               // 运动与打卡选中互斥；再次点击同一条 = 回到全览

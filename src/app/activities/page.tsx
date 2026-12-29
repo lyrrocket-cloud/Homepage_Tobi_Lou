@@ -111,8 +111,6 @@ export default async function ActivitiesPage() {
     }
   }
 
-  checkins.sort((a, b) => b.date.localeCompare(a.date));
-
   return (
     <ActivitiesPageClient trips={trips} activities={activities} checkins={checkins} />
   );
