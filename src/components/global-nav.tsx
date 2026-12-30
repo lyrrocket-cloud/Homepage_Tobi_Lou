@@ -24,7 +24,6 @@ export function GlobalNav() {
   const pathname = usePathname();
   const [tools, setTools] = useState<Tool[]>([]);
   const [showTools, setShowTools] = useState(false);
-  const [isAnimating, setIsAnimating] = useState(false);
   const toolsRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -66,7 +65,6 @@ export function GlobalNav() {
       timeoutRef.current = null;
     }
     setShowTools(true);
-    setIsAnimating(true);
   };
 
   // 鼠标离开时延迟关闭，给用户移动到菜单上的时间
@@ -76,7 +74,6 @@ export function GlobalNav() {
     }
     timeoutRef.current = setTimeout(() => {
       setShowTools(false);
-      setIsAnimating(false);
     }, 150);
   };
 
@@ -95,7 +92,6 @@ export function GlobalNav() {
     }
     timeoutRef.current = setTimeout(() => {
       setShowTools(false);
-      setIsAnimating(false);
     }, 150);
   };
 
@@ -123,6 +119,7 @@ export function GlobalNav() {
                     ? pathname.startsWith('/notes') ||
                       pathname.startsWith('/trips') ||
                       pathname.startsWith('/photos') ||
+                      pathname.startsWith('/videos') ||
                       pathname.startsWith('/activities')
                     : pathname.startsWith(link.href));
 
@@ -182,7 +179,7 @@ export function GlobalNav() {
 
             {/* 下拉菜单容器 - 使用 CSS Grid 实现高度动画 */}
             <div
-              className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 min-w-[220px] overflow-hidden transition-all duration-300 ease-out ${
+              className={`absolute top-full left-1/2 -translate-x-1/2 mt-1 min-w-[180px] overflow-hidden border border-white/[0.06] transition-all duration-300 ease-out ${
                 showTools
                   ? 'opacity-100 visible translate-y-0'
                   : 'opacity-0 invisible -translate-y-2'
@@ -192,40 +189,29 @@ export function GlobalNav() {
               }}
             >
               {/* 背景模糊层 */}
-              <div className="absolute inset-0 bg-[#0a0a0f]/80 backdrop-blur-xl rounded-lg shadow-xl" />
+              <div className="absolute inset-0 bg-[#0a0a0f]/85 backdrop-blur-xl" />
 
               {/* 内容层 */}
               <div className="relative">
                 {tools.length > 0 ? (
-                  tools.map((tool, index) => (
+                  tools.map(tool => (
                     <a
                       key={tool.id}
                       href={tool.url || '#'}
                       target={tool.url ? '_blank' : undefined}
                       rel={tool.url ? 'noopener noreferrer' : undefined}
                       onClick={!tool.url ? (e) => e.preventDefault() : undefined}
-                      className={`block px-4 py-3 transition-all duration-200 ${
-                        tool.isEmpty || !tool.url
-                          ? 'opacity-50 cursor-default'
-                          : 'hover:bg-[#CEA472]/10 hover:pl-5'
-                      } ${isAnimating ? 'animate-fadeIn' : ''}`}
-                      style={{
-                        animationDelay: `${index * 30}ms`,
-                        animationFillMode: 'backwards',
-                      }}
+                      className={`block px-4 py-2.5 text-[12px] leading-none tracking-[0.08em] text-white/60 hover:text-white transition-colors ${
+                        tool.isEmpty || !tool.url ? 'opacity-40 cursor-default' : ''
+                      }`}
                       onMouseEnter={handleMenuMouseEnter}
                       onMouseLeave={handleMenuMouseLeave}
                     >
-                      <div className="text-[#FFFFFF] text-sm font-medium">
-                        {tool.name}
-                      </div>
-                      <div className="text-[#FFFFFF]/50 text-xs mt-0.5">
-                        {tool.description}
-                      </div>
+                      {tool.name}
                     </a>
                   ))
                 ) : (
-                  <div className="px-4 py-3 text-[#FFFFFF]/50 text-sm">
+                  <div className="px-4 py-2.5 text-[12px] text-white/35">
                     加载中...
                   </div>
                 )}

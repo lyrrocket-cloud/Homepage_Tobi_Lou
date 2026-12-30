@@ -1,25 +1,66 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
-// 旅行集二级入口：旅程（一级列表）/ 照片汇总 / 活动汇总，三者在同一视图内互达
+// 旅行集二级入口：总览（旅程）/ 照片 / 视频 / 活动，四者在同一视图内互达
 const ITEMS = [
-  { key: 'notes', href: '/notes', label: '旅程' },
-  { key: 'photos', href: '/photos', label: '照片汇总' },
-  { key: 'activities', href: '/activities', label: '活动汇总' },
+  { key: 'notes', href: '/notes', label: '总览' },
+  { key: 'photos', href: '/photos', label: '照片' },
+  { key: 'videos', href: '/videos', label: '视频' },
+  { key: 'activities', href: '/activities', label: '活动' },
 ] as const;
 
 export type CollectionSection = (typeof ITEMS)[number]['key'];
+
+// 桌面端保持纯文字静态条（无背景、无胶囊）；手机端升级为吸顶条：
+// 下滑隐藏、上滑回位，动效只做位移与淡出
+const CONTAINER_CLASS =
+  'flex h-11 items-center gap-5 text-[12px] leading-none tracking-[0.08em] md:gap-7 ' +
+  'max-md:sticky max-md:top-[44px] max-md:z-30 max-md:-mx-4 max-md:border-b ' +
+  'max-md:border-white/[0.06] max-md:bg-[#0a0a0f]/85 max-md:px-4 max-md:backdrop-blur-md ' +
+  'max-md:transition-[transform,opacity] max-md:duration-200 max-md:ease-[cubic-bezier(0.33,1,0.68,1)] ' +
+  'max-md:motion-reduce:transition-none';
+
+// 「减少动态效果」下不做位移与淡出，始终可见
+const HIDDEN_CLASS =
+  'max-md:-translate-y-full max-md:opacity-0 max-md:motion-reduce:translate-y-0 max-md:motion-reduce:opacity-100';
 
 interface CollectionSubnavProps {
   current: CollectionSection;
 }
 
-// 纯文字切换条（无背景、无胶囊），与顶部导航区分成「次级」观感：
-// 选中项仅文字变金色；内容边界由父容器决定
 export function CollectionSubnav({ current }: CollectionSubnavProps) {
+  const [hidden, setHidden] = useState(false);
+  const [lastY, setLastY] = useState(0);
+
+  // 滚动方向判定：下滑收条、上滑回位；rAF 节流，卸载时清干净监听与帧回调
+  useEffect(() => {
+    let frame = 0;
+
+    const handleScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const y = window.scrollY;
+        if (y > lastY + 8 && y > 24) {
+          setHidden(true);
+        } else if (y < lastY - 8 || y < 24) {
+          setHidden(false);
+        }
+        setLastY(y);
+      });
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [lastY]);
+
   return (
-    <div className="flex items-center gap-5 text-sm md:gap-7">
+    <div className={`${CONTAINER_CLASS} ${hidden ? HIDDEN_CLASS : ''}`}>
       {ITEMS.map(item => {
         const active = item.key === current;
         return (
@@ -28,7 +69,7 @@ export function CollectionSubnav({ current }: CollectionSubnavProps) {
             href={item.href}
             aria-current={active ? 'page' : undefined}
             className={`transition-colors ${
-              active ? 'text-[#CEA472]' : 'text-white/60 hover:text-[#CEA472]'
+              active ? 'text-white' : 'text-white/35 hover:text-white/70'
             }`}
           >
             {item.label}
