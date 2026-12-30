@@ -9,7 +9,7 @@ import { applyTripSettings, tripImageUrl } from '@/lib/trip-settings';
 import { sizedImageUrl } from '@/lib/image-url';
 import { readTripSettings } from '@/lib/trip-settings-server';
 import { tripEntries } from '@/lib/trips-generated';
-import { CONTENT_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
+import { CONTENT_SHELL_CLASS } from '@/lib/layout-widths';
 
 export const metadata: Metadata = {
   title: '旅行集',
@@ -31,8 +31,8 @@ export default async function NotesPage() {
   );
 
   return (
-    <main className="relative z-10 min-h-screen pt-14 pb-24 px-4">
-      <div className={`${CONTENT_MAX_WIDTH_CLASS} mx-auto`}>
+    <main className="relative z-10 min-h-screen pt-14 pb-24">
+      <div className={`${CONTENT_SHELL_CLASS}`}>
         <div className="mb-6">
           <CollectionSubnav current="notes" />
         </div>

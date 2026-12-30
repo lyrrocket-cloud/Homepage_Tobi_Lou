@@ -806,13 +806,13 @@ function TripSettingsDialog({
       key: `sport-${index}`,
       kind: 'sport' as const,
       index,
-      message: `第 ${index + 1} 条（运动）标题不能为空`,
+      message: `第 ${index + 1} 条（户外）标题不能为空`,
     })),
     ...invalidTitles.checkin.map(index => ({
       key: `checkin-${index}`,
       kind: 'checkin' as const,
       index,
-      message: `第 ${index + 1} 条（打卡）标题不能为空`,
+      message: `第 ${index + 1} 条（足迹）标题不能为空`,
     })),
   ];
 
@@ -946,7 +946,7 @@ function TripSettingsDialog({
       return;
     }
     if (new Set(notes.map(note => note.day)).size !== notes.length) {
-      setError('同一天只能有一条运动记录，请调整 Day');
+      setError('同一天只能有一条户外记录，请调整 Day');
       return;
     }
 
@@ -1158,7 +1158,7 @@ function TripSettingsDialog({
             <div className="space-y-3 border border-[#CEA472]/20 bg-black/25 p-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h5 className="text-sm text-white/90">运动</h5>
+                  <h5 className="text-sm text-white/90">户外</h5>
                   <p className="mt-0.5 text-xs text-white/40">
                     徒步 / 骑行 / 桨板 / 冲浪 / 瀑降等，按天记录；里程、爬升留空则不显示统计行。
                   </p>
@@ -1167,7 +1167,7 @@ function TripSettingsDialog({
                   type="button"
                   variant="outline"
                   size="icon"
-                  aria-label="添加运动"
+                  aria-label="添加户外"
                   onClick={addNote}
                   className="shrink-0 bg-black/40 border-[#CEA472]/30 hover:bg-[#CEA472]/20 hover:border-[#CEA472]/50"
                 >
@@ -1176,7 +1176,7 @@ function TripSettingsDialog({
               </div>
 
               {notes.length === 0 && (
-                <p className="text-xs text-white/40">暂无运动记录，点击右上角 + 添加。</p>
+                <p className="text-xs text-white/40">暂无户外记录，点击右上角 + 添加。</p>
               )}
 
               {notes.map((note, noteIndex) => {
@@ -1199,7 +1199,7 @@ function TripSettingsDialog({
                         type="button"
                         variant="outline"
                         size="sm"
-                        aria-label="删除该运动"
+                        aria-label="删除该户外记录"
                         onClick={() => removeNote(noteIndex)}
                         className="border-red-500/30 text-red-500 hover:bg-red-500/10 hover:text-red-500"
                       >
@@ -1220,7 +1220,7 @@ function TripSettingsDialog({
                         <PresetChips
                           options={SPORT_TYPES}
                           value={note.kicker}
-                          label="常用运动类型"
+                          label="常用户外类型"
                           onChange={type => updateNote(noteIndex, { kicker: type })}
                         />
                       </div>
@@ -1308,7 +1308,7 @@ function TripSettingsDialog({
             <div className="space-y-3 border border-[#CEA472]/20 bg-black/25 p-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h5 className="text-sm text-white/90">打卡</h5>
+                  <h5 className="text-sm text-white/90">足迹</h5>
                   <p className="mt-0.5 text-xs text-white/40">
                     自定义条目（世界遗产 / 名山 / 酒店 / 美食 等）；关联照片后取该照片 GPS 作为地图点位。
                   </p>
@@ -1317,7 +1317,7 @@ function TripSettingsDialog({
                   type="button"
                   variant="outline"
                   size="icon"
-                  aria-label="添加打卡"
+                  aria-label="添加足迹"
                   onClick={addCheckin}
                   className="shrink-0 bg-black/40 border-[#CEA472]/30 hover:bg-[#CEA472]/20 hover:border-[#CEA472]/50"
                 >
@@ -1326,7 +1326,7 @@ function TripSettingsDialog({
               </div>
 
               {checkins.length === 0 && (
-                <p className="text-xs text-white/40">暂无打卡条目，点击右上角 + 添加。</p>
+                <p className="text-xs text-white/40">暂无足迹条目，点击右上角 + 添加。</p>
               )}
 
               {checkins.map((item, index) => {
@@ -1345,7 +1345,7 @@ function TripSettingsDialog({
                         type="button"
                         variant="outline"
                         size="sm"
-                        aria-label="删除该打卡"
+                        aria-label="删除该足迹"
                         onClick={() => removeCheckin(index)}
                         className="shrink-0 border-red-500/30 text-red-500 hover:bg-red-500/10 hover:text-red-500"
                       >
@@ -1366,7 +1366,7 @@ function TripSettingsDialog({
                         <PresetChips
                           options={CHECKIN_CATEGORIES}
                           value={item.category}
-                          label="常用打卡分类"
+                          label="常用足迹分类"
                           onChange={category => updateCheckin(index, { category })}
                         />
                       </div>

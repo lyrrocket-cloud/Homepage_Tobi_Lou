@@ -8,7 +8,7 @@ import {
   ACTIVITIES_PANEL_RIGHT,
 } from '@/components/activities-map-panel';
 import { CollectionSubnav } from '@/components/collection-subnav';
-import { CONTENT_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
+import { CONTENT_SHELL_CLASS } from '@/lib/layout-widths';
 import { sizedImageUrl } from '@/lib/image-url';
 import { prefersReducedMotion } from '@/lib/prefers-reduced-motion';
 import { tripImageUrl, type TripHikingMetric } from '@/lib/trip-settings';
@@ -213,8 +213,8 @@ function scrollWindowTo(targetY: number, rafRef: RafSlot, duration = AUTO_SCROLL
 
 const KIND_OPTIONS: Array<{ value: KindFilter; label: string }> = [
   { value: 'all', label: '全部' },
-  { value: 'sport', label: '运动' },
-  { value: 'checkin', label: '打卡' },
+  { value: 'sport', label: '户外' },
+  { value: 'checkin', label: '足迹' },
 ];
 
 export function ActivitiesPageClient({
@@ -501,8 +501,8 @@ export function ActivitiesPageClient({
         ? kindFilter === 'all'
           ? '全部'
           : kindFilter === 'sport'
-            ? '运动'
-            : '打卡'
+            ? '户外'
+            : '足迹'
         : categoryFilter;
 
   // 全览计数：选了小类时只报当前条数；未选小类时按大类报两类计数（大类单一类型时只显示那一类）
@@ -510,10 +510,10 @@ export function ActivitiesPageClient({
     categoryFilter !== ALL_FILTER
       ? `${visibleFeed.length} 条`
       : kindFilter === 'sport'
-        ? `${visibleActivities.length} 次运动`
+        ? `${visibleActivities.length} 次户外`
         : kindFilter === 'checkin'
-          ? `${visibleCheckins.length} 个打卡`
-          : `${visibleActivities.length} 次运动 · ${visibleCheckins.length} 个打卡`;
+          ? `${visibleCheckins.length} 个足迹`
+          : `${visibleActivities.length} 次户外 · ${visibleCheckins.length} 个足迹`;
 
   const captionDetail = selectedSport
     ? [
@@ -533,8 +533,8 @@ export function ActivitiesPageClient({
     // 桌面端整页铺满：高度锁在「视口 - 导航」，不产生文档纵向滚动，地图吃掉剩余区域；
     // 移动端保持原来的文档流（地图 + 列表上下排列，可滚动）
     <main className="relative z-10 min-h-screen pt-14 pb-24 lg:flex lg:h-[100svh] lg:min-h-0 lg:flex-col lg:overflow-hidden lg:pb-0">
-      {/* 旅行集二级入口：与地图说明共用同一条内容边界（居中留白 + 48px 内边距） */}
-      <div className={`${CONTENT_MAX_WIDTH_CLASS} mx-auto w-full px-4 lg:px-12`}>
+      {/* 旅行集二级入口：与地图说明共用同一条内容边界（居中留白 + 16px 内边距） */}
+      <div className={`${CONTENT_SHELL_CLASS} w-full`}>
         <div className="pb-4">
           <CollectionSubnav current="activities" />
         </div>
@@ -593,19 +593,13 @@ export function ActivitiesPageClient({
               className="relative z-10 animate-section-in px-4 pb-2 pt-3 lg:bg-gradient-to-b lg:from-black/30 lg:to-transparent lg:pt-2 [text-shadow:0_1px_3px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.9)]"
               style={{ animationDelay: '300ms' }}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="truncate text-xl font-semibold text-white">活动</span>
-                <span className="shrink-0 text-[12px] text-white/45">
-                  {visibleFeed.length} 条
-                </span>
-              </div>
               {/* 大类筛选：运动与打卡共用一张地图、一份列表 */}
               <div
                 role="group"
                 aria-label="大类筛选"
-                className="mt-1 flex flex-nowrap items-center gap-x-1 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="flex flex-nowrap items-center gap-x-1 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
-                <span className="shrink-0 text-sm text-gray-400">大类：</span>
+                <span className="shrink-0 text-sm text-white/45">大类：</span>
                 {KIND_OPTIONS.map((option, index) => {
                   const active = kindFilter === option.value;
                   return (
@@ -632,7 +626,7 @@ export function ActivitiesPageClient({
                 aria-label="小类筛选"
                 className="mt-1 flex flex-nowrap items-center gap-x-1 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
-                <span className="shrink-0 text-sm text-gray-400">小类：</span>
+                <span className="shrink-0 text-sm text-white/45">小类：</span>
                 <button
                   type="button"
                   aria-pressed={categoryFilter === ALL_FILTER}

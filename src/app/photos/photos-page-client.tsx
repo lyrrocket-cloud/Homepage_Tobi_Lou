@@ -16,7 +16,7 @@ import { CollectionSubnav } from '@/components/collection-subnav';
 import { sizedImageUrl } from '@/lib/image-url';
 import { tripImageUrl } from '@/lib/trip-settings';
 import type { TripAlbumSummary } from '@/app/api/trips/albums/route';
-import { CONTENT_MAX_WIDTH_CLASS, GALLERY_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
+import { CONTENT_MAX_WIDTH_CLASS, CONTENT_SHELL_CLASS } from '@/lib/layout-widths';
 import React from 'react';
 
 // 照片类型定义
@@ -80,7 +80,7 @@ function PhotoGalleryLoading() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/80 to-black/90" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-black/60" />
       </div>
-      <div className={`relative z-10 ${GALLERY_MAX_WIDTH_CLASS} mx-auto px-6 pt-28`}>
+      <div className={`relative z-10 ${CONTENT_MAX_WIDTH_CLASS} mx-auto px-6 pt-28`}>
         <div className="photo-grid-skeleton">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="photo-skeleton-card">
@@ -570,10 +570,10 @@ function PhotoGalleryContent() {
       {/* 主内容区 */}
       <div className="relative z-10 pt-14">
         {/* 旅行集二级入口：内容第一行，与时间轴 / 网格同一条内容边界 */}
-        <div className={`${CONTENT_MAX_WIDTH_CLASS} mx-auto px-4 pb-4`}>
+        <div className={`${CONTENT_SHELL_CLASS} pb-4`}>
           <CollectionSubnav current="photos" />
         </div>
-        <div className={`flex relative ${GALLERY_MAX_WIDTH_CLASS} mx-auto px-4`}>
+        <div className={`flex relative ${CONTENT_SHELL_CLASS}`}>
           {/* 时间轴切换按钮 - 移动端 */}
           {!isTimelineVisible && (
             <button

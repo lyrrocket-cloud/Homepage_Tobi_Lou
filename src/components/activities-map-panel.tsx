@@ -23,8 +23,8 @@ interface ActivityMapPoint {
 // 取自主内容宽度档，活动集文字与列表因此与其他页面的内容边界对齐。
 export const ACTIVITIES_CONTENT_MAX_WIDTH = MAP_OVERLAY_MAX_WIDTH;
 // 容器左右内边距（桌面端生效）：再收一道，文字与列表不贴屏幕/容器边缘；
-// 与说明行的 lg:px-12（48px）必须一致，否则两块内容会错位。
-export const ACTIVITIES_CONTENT_PADDING = 48;
+// 与说明行的 lg:px-4（16px，同 CONTENT_SHELL_CLASS）必须一致，否则两块内容会错位。
+export const ACTIVITIES_CONTENT_PADDING = 16;
 // 右侧列表的右缘：居中留白 + 内边距，与左上说明共用同一条内容边界
 export const ACTIVITIES_PANEL_RIGHT = `calc(max(0px, (100% - ${ACTIVITIES_CONTENT_MAX_WIDTH}px) / 2) + ${ACTIVITIES_CONTENT_PADDING}px)`;
 
@@ -180,8 +180,8 @@ export function ActivitiesMapPanel({
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
         <div
-          // lg:px-12（48px）必须与 ACTIVITIES_CONTENT_PADDING 一致：说明与右侧列表按同一内边距对齐
-          className="mx-auto flex w-full items-start justify-between gap-3 px-4 pt-6 sm:px-6 sm:pt-6 lg:px-12"
+          // lg:px-4（16px）必须与 ACTIVITIES_CONTENT_PADDING 一致：说明与右侧列表按同一内边距对齐
+          className="mx-auto flex w-full items-start justify-between gap-3 px-4 pt-6 sm:px-6 sm:pt-6 lg:px-4"
           style={{ maxWidth: ACTIVITIES_CONTENT_MAX_WIDTH }}
         >
           <div
