@@ -481,10 +481,10 @@ export function ActivitiesPageClient({
   return (
     // 桌面端整页铺满：高度锁在「视口 - 导航」，不产生文档纵向滚动，地图吃掉剩余区域；
     // 移动端保持原来的文档流（地图 + 列表上下排列，可滚动）
-    <main className="relative z-10 min-h-screen pt-11 pb-24 lg:flex lg:h-[100svh] lg:min-h-0 lg:flex-col lg:overflow-hidden lg:pb-0">
+    <main className="relative z-10 min-h-screen pt-14 pb-24 lg:flex lg:h-[100svh] lg:min-h-0 lg:flex-col lg:overflow-hidden lg:pb-0">
       {/* 旅行集二级入口：与地图说明共用同一条内容边界（居中留白 + 48px 内边距） */}
       <div className={`${CONTENT_MAX_WIDTH_CLASS} mx-auto w-full px-4 lg:px-12`}>
-        <div className="pb-3 lg:pb-2">
+        <div className="pb-4">
           <CollectionSubnav current="activities" />
         </div>
       </div>

@@ -302,7 +302,7 @@ export function PhotoGallery({
         </header>
 
         {/* 旅行集二级入口：导航正下方、内容第一行（不放 sticky header 内，避免改变已有吸顶偏移） */}
-        <div className="px-6 pb-4">
+        <div className="px-4 pb-4">
           <CollectionSubnav current="photos" />
         </div>
 

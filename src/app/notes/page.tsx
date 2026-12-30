@@ -31,7 +31,7 @@ export default async function NotesPage() {
   );
 
   return (
-    <main className="relative z-10 min-h-screen pt-28 pb-24 px-4">
+    <main className="relative z-10 min-h-screen pt-14 pb-24 px-4">
       <div className={`${CONTENT_MAX_WIDTH_CLASS} mx-auto`}>
         <div className="mb-6">
           <CollectionSubnav current="notes" />

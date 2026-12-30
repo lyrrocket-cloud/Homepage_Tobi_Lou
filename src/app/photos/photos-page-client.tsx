@@ -16,7 +16,7 @@ import { CollectionSubnav } from '@/components/collection-subnav';
 import { sizedImageUrl } from '@/lib/image-url';
 import { tripImageUrl } from '@/lib/trip-settings';
 import type { TripAlbumSummary } from '@/app/api/trips/albums/route';
-import { GALLERY_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
+import { CONTENT_MAX_WIDTH_CLASS, GALLERY_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
 import React from 'react';
 
 // 照片类型定义
@@ -570,7 +570,7 @@ function PhotoGalleryContent() {
       {/* 主内容区 */}
       <div className="relative z-10 pt-14">
         {/* 旅行集二级入口：内容第一行，与时间轴 / 网格同一条内容边界 */}
-        <div className={`${GALLERY_MAX_WIDTH_CLASS} mx-auto px-4 pb-4`}>
+        <div className={`${CONTENT_MAX_WIDTH_CLASS} mx-auto px-4 pb-4`}>
           <CollectionSubnav current="photos" />
         </div>
         <div className={`flex relative ${GALLERY_MAX_WIDTH_CLASS} mx-auto px-4`}>

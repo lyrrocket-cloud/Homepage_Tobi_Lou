@@ -2240,7 +2240,7 @@ function TripCarousel({
                 onHoverChange?.(itemIndex);
               }}
               aria-label={item.ariaLabel}
-              className="absolute bottom-0 left-1/2 origin-bottom overflow-hidden transition-all duration-500 ease-out"
+              className="absolute bottom-0 left-1/2 origin-bottom overflow-hidden transition-all duration-[750ms] ease-[cubic-bezier(0.33,1,0.68,1)]"
               style={{
                 width: 'var(--card-w)',
                 height: 'calc(var(--card-w) * 1.5)',
@@ -2264,7 +2264,7 @@ function TripCarousel({
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent" />
               <div
-                className={`absolute inset-0 bg-black/40 transition-opacity duration-500 ${
+                className={`absolute inset-0 bg-black/40 transition-opacity duration-[750ms] ease-[cubic-bezier(0.33,1,0.68,1)] ${
                   isHighlighted ? 'opacity-0' : 'opacity-100'
                 }`}
               />
@@ -3214,7 +3214,7 @@ function TripVideoView({
         aria-pressed={isActive}
         aria-hidden={!isVisibleSlot}
         tabIndex={isVisibleSlot ? 0 : -1}
-        className={`group absolute top-0 overflow-hidden transition-all duration-500 ease-out ${
+        className={`group absolute top-0 overflow-hidden transition-all duration-[750ms] ease-[cubic-bezier(0.33,1,0.68,1)] ${
           isActive ? 'shadow-[0_18px_45px_-12px_rgba(206,164,114,0.55)]' : ''
         }`}
         style={{
