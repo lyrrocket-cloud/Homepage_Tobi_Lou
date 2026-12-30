@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Plus, MapPin, Calendar, ChevronRight, Camera, Upload, Loader2, Check, Lock, Settings, Trash2, Edit, ChevronLeft, Menu } from 'lucide-react';
 import { UnifiedPhotoManager } from '@/components/unified-photo-manager';
+import { CollectionSubnav } from '@/components/collection-subnav';
 import { sizedImageUrl } from '@/lib/image-url';
 import { tripImageUrl } from '@/lib/trip-settings';
 import type { TripAlbumSummary } from '@/app/api/trips/albums/route';
@@ -568,6 +569,10 @@ function PhotoGalleryContent() {
     <div className="min-h-screen bg-transparent relative overflow-hidden">
       {/* 主内容区 */}
       <div className="relative z-10 pt-14">
+        {/* 旅行集二级入口：内容第一行，与时间轴 / 网格同一条内容边界 */}
+        <div className={`${GALLERY_MAX_WIDTH_CLASS} mx-auto px-4 pb-4`}>
+          <CollectionSubnav current="photos" />
+        </div>
         <div className={`flex relative ${GALLERY_MAX_WIDTH_CLASS} mx-auto px-4`}>
           {/* 时间轴切换按钮 - 移动端 */}
           {!isTimelineVisible && (
@@ -722,7 +727,7 @@ function PhotoGalleryContent() {
               <h2 className="text-xl font-semibold text-white flex items-center gap-2">
                 {selectedYear === 'all' ? '全部照片' : 
                   typeof selectedYear === 'number' ? `${selectedYear}年` :
-                  specialYears.find(s => s.id === selectedYear)?.label || '影像集'
+                  specialYears.find(s => s.id === selectedYear)?.label || '照片汇总'
                 }
                 {selectedCategories.length > 0 && (
                   <span className="text-[#CEA472]">

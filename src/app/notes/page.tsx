@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { MapPin, Calendar } from 'lucide-react';
 import { notes } from '@/lib/notes';
 import { NoteCard } from '@/components/note-card';
+import { CollectionSubnav } from '@/components/collection-subnav';
 import { applyTripSettings, tripImageUrl } from '@/lib/trip-settings';
 import { sizedImageUrl } from '@/lib/image-url';
 import { readTripSettings } from '@/lib/trip-settings-server';
@@ -32,6 +33,9 @@ export default async function NotesPage() {
   return (
     <main className="relative z-10 min-h-screen pt-28 pb-24 px-4">
       <div className={`${CONTENT_MAX_WIDTH_CLASS} mx-auto`}>
+        <div className="mb-6">
+          <CollectionSubnav current="notes" />
+        </div>
         <div className="space-y-4 sm:space-y-6 photo-grid-fade">
           {/* Trip Gallery 在游记列表里作为第一项，和 NoteCard 间距一致 */}
           {trips.map((trip, index) => (

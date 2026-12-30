@@ -7,6 +7,8 @@ import {
   ActivitiesMapPanel,
   ACTIVITIES_PANEL_RIGHT,
 } from '@/components/activities-map-panel';
+import { CollectionSubnav } from '@/components/collection-subnav';
+import { CONTENT_MAX_WIDTH_CLASS } from '@/lib/layout-widths';
 import { sizedImageUrl } from '@/lib/image-url';
 import { prefersReducedMotion } from '@/lib/prefers-reduced-motion';
 import { tripImageUrl, type TripHikingMetric } from '@/lib/trip-settings';
@@ -155,6 +157,8 @@ export function ActivitiesPageClient({
   const listRef = useRef<HTMLDivElement | null>(null);
   // 条目 key → 按钮元素：用于把选中条目定位进列表可视区（key 含 slug，不用属性选择器）
   const itemEls = useRef(new Map<string, HTMLButtonElement>());
+  // 条目滚动的 rAF id：新选中开始时先取消旧的，快速连点不会叠加多段滚动
+  const scrollRaf = useRef<number | null>(null);
 
   // null 表示「全部」：初始不选中任何条目，地图展示全部点位/轨迹总览，
   // 只有用户点击条目（或地图点位）才 flyTo 到单条
@@ -371,7 +375,8 @@ export function ActivitiesPageClient({
   }, [kindFilter, categoryFilter]);
 
   // 地图点位选中（或列表选中）后，条目若已超出列表可视区，只滚列表容器把条目带进来；
-  // 已在可视区内则完全不动，避免列表无谓跳动
+  // 已在可视区内则完全不动，避免列表无谓跳动。
+  // 时长与地图 flyTo 一致（800ms），缓动 easeInOutCubic，列表滚动与地图取景同时收尾。
   useEffect(() => {
     const list = listRef.current;
     const key = sportKey ?? checkinKey;
@@ -381,10 +386,47 @@ export function ActivitiesPageClient({
     const listBox = list.getBoundingClientRect();
     const itemBox = el.getBoundingClientRect();
     if (itemBox.top >= listBox.top && itemBox.bottom <= listBox.bottom) return;
-    list.scrollTo({
-      top: list.scrollTop + (itemBox.top - listBox.top) - 8,
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-    });
+
+    const target = list.scrollTop + (itemBox.top - listBox.top) - 8;
+    const from = list.scrollTop;
+    const dist = target - from;
+
+    if (prefersReducedMotion()) {
+      list.scrollTop = target;
+      return;
+    }
+
+    if (scrollRaf.current != null) cancelAnimationFrame(scrollRaf.current);
+
+    const DURATION = 800;
+    const ease = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const start = performance.now();
+
+    const step = (now: number) => {
+      const p = Math.min(1, (now - start) / DURATION);
+      list.scrollTop = from + dist * ease(p);
+      scrollRaf.current = p < 1 ? requestAnimationFrame(step) : null;
+    };
+    scrollRaf.current = requestAnimationFrame(step);
+
+    // 用户主动干预（滚轮 / 触摸 / 按住滚动条）立即接管，取消自动滚动
+    const cancel = () => {
+      if (scrollRaf.current != null) {
+        cancelAnimationFrame(scrollRaf.current);
+        scrollRaf.current = null;
+      }
+    };
+    list.addEventListener('wheel', cancel, { once: true, passive: true });
+    list.addEventListener('touchstart', cancel, { once: true, passive: true });
+    list.addEventListener('pointerdown', cancel, { once: true });
+
+    return () => {
+      cancel();
+      list.removeEventListener('wheel', cancel);
+      list.removeEventListener('touchstart', cancel);
+      list.removeEventListener('pointerdown', cancel);
+    };
   }, [sportKey, checkinKey]);
 
   // 条目在手机端往往离地图较远：选中后把地图带进视野，交互才有反馈
@@ -439,10 +481,16 @@ export function ActivitiesPageClient({
   return (
     // 桌面端整页铺满：高度锁在「视口 - 导航」，不产生文档纵向滚动，地图吃掉剩余区域；
     // 移动端保持原来的文档流（地图 + 列表上下排列，可滚动）
-    <main className="relative z-10 min-h-screen pt-11 pb-24 lg:h-[100svh] lg:min-h-0 lg:overflow-hidden lg:pb-0">
-      <section aria-labelledby="activities-heading" className="lg:h-full">
+    <main className="relative z-10 min-h-screen pt-11 pb-24 lg:flex lg:h-[100svh] lg:min-h-0 lg:flex-col lg:overflow-hidden lg:pb-0">
+      {/* 旅行集二级入口：与地图说明共用同一条内容边界（居中留白 + 48px 内边距） */}
+      <div className={`${CONTENT_MAX_WIDTH_CLASS} mx-auto w-full px-4 lg:px-12`}>
+        <div className="pb-3 lg:pb-2">
+          <CollectionSubnav current="activities" />
+        </div>
+      </div>
+      <section aria-labelledby="activities-heading" className="lg:min-h-0 lg:flex-1">
         <h2 id="activities-heading" className="sr-only">
-          活动
+          活动汇总
         </h2>
 
         <div ref={mapRef} className="relative lg:h-full">

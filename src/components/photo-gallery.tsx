@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { MapPin, Calendar, Camera, Upload, Loader2, ChevronLeft, Menu, Home } from 'lucide-react';
 import { UnifiedPhotoManager } from '@/components/unified-photo-manager';
+import { CollectionSubnav } from '@/components/collection-subnav';
 import { sizedImageUrl } from '@/lib/image-url';
 import React from 'react';
 
@@ -235,9 +236,9 @@ export function PhotoGallery({
     if (pageTitle) return pageTitle;
     if (selectedCategories.length === 1) {
       const cat = categories.find(c => c.id === selectedCategories[0]);
-      return cat ? `影像集 · ${cat.name}` : '影像集';
+      return cat ? `照片汇总 · ${cat.name}` : '照片汇总';
     }
-    return '影像集';
+    return '照片汇总';
   };
 
   return (
@@ -275,7 +276,7 @@ export function PhotoGallery({
                     <button
                       onClick={() => window.location.href = '/photos'}
                       className="p-1.5 text-[#CEA472] hover:bg-[#CEA472]/20 transition-colors"
-                      title="返回影像集"
+                      title="返回照片汇总"
                     >
                       <ChevronLeft className="w-5 h-5" />
                     </button>
@@ -299,6 +300,11 @@ export function PhotoGallery({
             </div>
           </div>
         </header>
+
+        {/* 旅行集二级入口：导航正下方、内容第一行（不放 sticky header 内，避免改变已有吸顶偏移） */}
+        <div className="px-6 pb-4">
+          <CollectionSubnav current="photos" />
+        </div>
 
         <div className="flex relative">
           {/* 时间轴切换按钮 - 移动端 */}
