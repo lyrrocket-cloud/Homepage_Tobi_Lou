@@ -141,6 +141,76 @@ function metricText(metric?: TripHikingMetric, fallbackUnit = ''): string {
   return `${metric.value}${unit.toLowerCase() === 'km' ? 'km' : unit}`;
 }
 
+// 自动滚动时长：与地图 flyTo 的 0.8s 对齐，列表/页面与取景同时收尾
+const AUTO_SCROLL_MS = 800;
+// 每帧循环的 rafId：同一滚动面再次触发时先取消上一帧循环，快速连点不会叠加多段动画
+type RafSlot = { current: number | null };
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+// 自算时长的滚动：不用浏览器的 smooth（时长由引擎决定，与地图飞行对不上）。
+// reduce 时 duration 视为 0，直接一步到位。
+function scrollWithRaf(
+  rafRef: RafSlot,
+  read: () => number,
+  write: (value: number) => void,
+  target: number,
+  duration: number,
+): void {
+  if (rafRef.current != null) {
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+  }
+  const start = read();
+  const distance = target - start;
+  const ms = prefersReducedMotion() ? 0 : duration;
+  if (ms <= 0 || Math.abs(distance) < 0.5) {
+    write(target);
+    return;
+  }
+  const t0 = performance.now();
+  const step = (now: number) => {
+    const p = Math.min(1, (now - t0) / ms);
+    if (p >= 1) {
+      write(target);
+      rafRef.current = null;
+      return;
+    }
+    write(start + distance * easeInOutCubic(p));
+    rafRef.current = requestAnimationFrame(step);
+  };
+  rafRef.current = requestAnimationFrame(step);
+}
+
+function scrollListTo(
+  list: HTMLElement,
+  targetTop: number,
+  rafRef: RafSlot,
+  duration = AUTO_SCROLL_MS,
+): void {
+  scrollWithRaf(
+    rafRef,
+    () => list.scrollTop,
+    value => {
+      list.scrollTop = value;
+    },
+    targetTop,
+    duration,
+  );
+}
+
+function scrollWindowTo(targetY: number, rafRef: RafSlot, duration = AUTO_SCROLL_MS): void {
+  scrollWithRaf(
+    rafRef,
+    () => window.scrollY,
+    value => window.scrollTo(0, value),
+    targetY,
+    duration,
+  );
+}
+
 const KIND_OPTIONS: Array<{ value: KindFilter; label: string }> = [
   { value: 'all', label: '全部' },
   { value: 'sport', label: '运动' },
@@ -159,6 +229,8 @@ export function ActivitiesPageClient({
   const itemEls = useRef(new Map<string, HTMLButtonElement>());
   // 条目滚动的 rAF id：新选中开始时先取消旧的，快速连点不会叠加多段滚动
   const scrollRaf = useRef<number | null>(null);
+  // 页面滚动的 rAF id：手机端把地图带进视野时用，与列表滚动互不取消
+  const pageRaf = useRef<number | null>(null);
 
   // null 表示「全部」：初始不选中任何条目，地图展示全部点位/轨迹总览，
   // 只有用户点击条目（或地图点位）才 flyTo 到单条
@@ -388,27 +460,8 @@ export function ActivitiesPageClient({
     if (itemBox.top >= listBox.top && itemBox.bottom <= listBox.bottom) return;
 
     const target = list.scrollTop + (itemBox.top - listBox.top) - 8;
-    const from = list.scrollTop;
-    const dist = target - from;
 
-    if (prefersReducedMotion()) {
-      list.scrollTop = target;
-      return;
-    }
-
-    if (scrollRaf.current != null) cancelAnimationFrame(scrollRaf.current);
-
-    const DURATION = 800;
-    const ease = (t: number) =>
-      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    const start = performance.now();
-
-    const step = (now: number) => {
-      const p = Math.min(1, (now - start) / DURATION);
-      list.scrollTop = from + dist * ease(p);
-      scrollRaf.current = p < 1 ? requestAnimationFrame(step) : null;
-    };
-    scrollRaf.current = requestAnimationFrame(step);
+    scrollListTo(list, target, scrollRaf);
 
     // 用户主动干预（滚轮 / 触摸 / 按住滚动条）立即接管，取消自动滚动
     const cancel = () => {
@@ -435,10 +488,8 @@ export function ActivitiesPageClient({
     if (!el || typeof window === 'undefined') return;
     const rect = el.getBoundingClientRect();
     if (rect.top >= NAV_OFFSET - 8 && rect.bottom <= window.innerHeight) return;
-    window.scrollTo({
-      top: window.scrollY + rect.top - NAV_OFFSET,
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-    });
+    // 与列表同一条 rAF 实现：800ms 到位，reduce 时一步到位
+    scrollWindowTo(window.scrollY + rect.top - NAV_OFFSET, pageRaf);
   };
 
   // 左上角说明：选中条目时显示该条信息，否则显示当前可见范围的两类计数
@@ -674,9 +725,9 @@ export function ActivitiesPageClient({
                             }
                             revealMap();
                           }}
-                          className={`group flex w-full items-stretch gap-3 overflow-hidden text-left transition-[background-color,color] duration-300 ${
+                          className={`group flex w-full items-stretch gap-3 overflow-hidden text-left transition-[background-color,color,box-shadow] duration-300 ${
                             active
-                              ? 'bg-[#CEA472]/10'
+                              ? 'bg-[#CEA472]/10 shadow-[inset_0_0_0_1px_rgba(206,164,114,0.55)]'
                               : 'bg-black/40 backdrop-blur-sm hover:bg-black/60'
                           }`}
                         >

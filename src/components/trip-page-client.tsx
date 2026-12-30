@@ -2240,7 +2240,7 @@ function TripCarousel({
                 onHoverChange?.(itemIndex);
               }}
               aria-label={item.ariaLabel}
-              className="absolute bottom-0 left-1/2 origin-bottom overflow-hidden transition-all duration-[750ms] ease-[cubic-bezier(0.33,1,0.68,1)]"
+              className="absolute bottom-0 left-1/2 origin-bottom overflow-hidden transition-all duration-[750ms] ease-[cubic-bezier(0.33,1,0.68,1)] motion-reduce:transition-none"
               style={{
                 width: 'var(--card-w)',
                 height: 'calc(var(--card-w) * 1.5)',
@@ -2264,7 +2264,7 @@ function TripCarousel({
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent" />
               <div
-                className={`absolute inset-0 bg-black/40 transition-opacity duration-[750ms] ease-[cubic-bezier(0.33,1,0.68,1)] ${
+                className={`absolute inset-0 bg-black/40 transition-opacity duration-[750ms] ease-[cubic-bezier(0.33,1,0.68,1)] motion-reduce:transition-none ${
                   isHighlighted ? 'opacity-0' : 'opacity-100'
                 }`}
               />
@@ -2802,8 +2802,10 @@ function ActivityRowItem({
         aria-pressed={active}
         title={title}
         onClick={onClick}
-        className={`group flex h-16 w-full items-center gap-2 overflow-hidden rounded-md p-1 text-left transition-colors duration-300 md:h-auto md:items-start md:gap-3 md:overflow-visible md:px-1.5 md:py-1.5 ${
-          active ? 'bg-black/20' : 'bg-black/10 hover:bg-black/20 md:bg-transparent'
+        className={`group flex h-16 w-full items-center gap-2 overflow-hidden rounded-md p-1 text-left transition-[background-color,color,box-shadow] duration-300 md:h-auto md:items-start md:gap-3 md:overflow-visible md:px-1.5 md:py-1.5 ${
+          active
+            ? 'bg-black/20 shadow-[inset_0_0_0_1px_rgba(206,164,114,0.55)]'
+            : 'bg-black/10 hover:bg-black/20 md:bg-transparent'
         }`}
       >
         {/* 选定照片：手机端 56×56 方形（object-cover，不变形）；md 以上恢复 3:2、按卡片高度自适应 */}
@@ -3214,7 +3216,7 @@ function TripVideoView({
         aria-pressed={isActive}
         aria-hidden={!isVisibleSlot}
         tabIndex={isVisibleSlot ? 0 : -1}
-        className={`group absolute top-0 overflow-hidden transition-all duration-[750ms] ease-[cubic-bezier(0.33,1,0.68,1)] ${
+        className={`group absolute top-0 overflow-hidden transition-all duration-[750ms] ease-[cubic-bezier(0.33,1,0.68,1)] motion-reduce:transition-none ${
           isActive ? 'shadow-[0_18px_45px_-12px_rgba(206,164,114,0.55)]' : ''
         }`}
         style={{

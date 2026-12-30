@@ -908,7 +908,7 @@ export function TripActivitiesMap({
         fitDayRef.current(activeDay, !reduced);
         lastFitKeyRef.current = key;
         fitTimerRef.current = null;
-      }, 100);
+      }, 0);
     }
     return () => {
       if (fitTimerRef.current) {
