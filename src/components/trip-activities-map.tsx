@@ -965,6 +965,17 @@ export function TripActivitiesMap({
     else map.flyTo(center, zoom, { duration: 0.8, easeLinearity: 0.25 });
   }, [activePoiKey, mapReady]);
 
+  // 移动端可视带上下边缘羽化：遮罩坐标系是整屏（容器仍是 inset-0），
+  // 按 clipTop / clipBottom 在带子上下各做 24px 渐隐，观感与照片/视频舞台带的羽化同级。
+  // 桌面两端都为 null，不写 mask。
+  const BAND_FADE = 24;
+  let bandMask: string | undefined;
+  if (clipTop != null || clipBottom != null) {
+    const top = clipTop ?? 0;
+    const bottom = clipBottom ?? 0;
+    bandMask = `linear-gradient(to bottom, transparent ${top}px, #000 ${top + BAND_FADE}px, #000 calc(100% - ${bottom + BAND_FADE}px), transparent calc(100% - ${bottom}px))`;
+  }
+
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0a0a0f]">
       <style>{`
@@ -989,6 +1000,9 @@ export function TripActivitiesMap({
             clipTop != null || clipBottom != null
               ? `inset(${clipTop ?? 0}px 0 ${clipBottom ?? 0}px 0)`
               : undefined,
+          // 带子上下边缘 24px 羽化；与 clipPath 共用整屏坐标系
+          maskImage: bandMask,
+          WebkitMaskImage: bandMask,
         }}
       />
 

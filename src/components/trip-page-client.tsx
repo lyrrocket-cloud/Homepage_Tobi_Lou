@@ -493,7 +493,7 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
       <div
         inert={tab !== 'photos' || viewDay !== null}
         aria-hidden={tab !== 'photos' || viewDay !== null}
-        className={`absolute inset-0 transition-all duration-700 ease-out ${
+        className={`trip-view-fade absolute inset-0 transition-all duration-700 ease-out ${
           tab === 'photos' ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
         }`}
       >
@@ -509,7 +509,7 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
       <div
         inert={tab !== 'photos' || viewDay === null}
         aria-hidden={tab !== 'photos' || viewDay === null}
-        className={`absolute inset-0 transition-all duration-700 ease-out ${
+        className={`trip-view-fade absolute inset-0 transition-all duration-700 ease-out ${
           viewDay !== null ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
         }`}
       >
@@ -528,7 +528,7 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
       <div
         inert={tab !== 'videos'}
         aria-hidden={tab !== 'videos'}
-        className={`absolute inset-0 transition-all duration-700 ease-out ${
+        className={`trip-view-fade absolute inset-0 transition-all duration-700 ease-out ${
           tab === 'videos' ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
         }`}
       >
@@ -545,7 +545,7 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
       <div
         inert={tab !== 'activities'}
         aria-hidden={tab !== 'activities'}
-        className={`absolute inset-0 bg-[#0a0a0f] transition-all duration-700 ease-out ${
+        className={`trip-view-fade absolute inset-0 bg-[#0a0a0f] transition-all duration-700 ease-out ${
           tab === 'activities' ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-10'
         }`}
       >
@@ -567,7 +567,7 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
       {/* 照片总览的 Day 轮播（活动页不按天展示，因此不再共用） */}
       <div
         ref={carouselShellRef}
-        className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 transition-all duration-700 ease-out ${
+        className={`trip-view-fade pointer-events-none absolute inset-x-0 bottom-0 z-20 transition-all duration-700 ease-out ${
           showDayCarousel ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}
       >
@@ -590,7 +590,7 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
 
       {/* 固定顶部返回：与标题一样跨标签保持同一个 DOM */}
       <div
-        className={`pointer-events-none absolute inset-x-0 top-16 z-30 transition-opacity duration-700 ease-out ${
+        className={`trip-view-fade pointer-events-none absolute inset-x-0 top-16 z-30 transition-opacity duration-700 ease-out ${
           viewDay === null ? 'opacity-100' : 'opacity-0'
         }`}
       >
@@ -612,7 +612,7 @@ export function TripPageClient({ trip, initialSettings, initialTab = 'photos' }:
           手机端标题位于底部轮播上方，桌面端仍固定在左下角 */}
       <div
         data-trip-title-block
-        className={`pointer-events-none absolute inset-x-0 z-30 bottom-[var(--title-bottom)] transition-all duration-700 ease-out md:bottom-0 ${
+        className={`trip-view-fade pointer-events-none absolute inset-x-0 z-30 bottom-[var(--title-bottom)] transition-all duration-700 ease-out md:bottom-0 ${
           viewDay === null ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
         }`}
       >
@@ -1774,6 +1774,8 @@ function PhotoLayerContent({
     if (compact) {
       setFit('contain');
       setFitReady(true);
+      // 手机端同样需要照片盒：整屏大图的上下边缘羽化按它定位
+      syncBox();
       return;
     }
     const img = imgRef.current;
@@ -1836,12 +1838,13 @@ function PhotoLayerContent({
 
   // 主图边缘羽化：把照片盒左右（或上下）边缘 72px 淡出到虚化留白。
   // 不羽化时亮照片边缘与虚化底之间会出现一条竖直硬边（实测 luma 台阶 50+）。
+  // 手机端（非 letterbox）同样按照片盒羽化，只用固定的 24px：露出的是同源的虚化填充层。
   let featherStyle: CSSProperties | undefined;
-  if (letterbox && photoBox) {
+  if (photoBox) {
     const { left, top, width, height, cw, ch } = photoBox;
     const gutterX = (cw - width) / 2;
     const gutterY = (ch - height) / 2;
-    if (gutterX > 1) {
+    if (letterbox && gutterX > 1) {
       // 只留很窄一条过渡消缝：0.25×留白宽，上限 40px（大视口也不把照片边缘雾化开）、下限 16px
       const f = Math.round(Math.min(Math.max(gutterX * 0.25, 16), 40));
       featherStyle = {
@@ -1853,7 +1856,8 @@ function PhotoLayerContent({
         }px, transparent ${left + width}px)`,
       };
     } else if (gutterY > 1) {
-      const f = Math.round(Math.min(Math.max(gutterY * 0.25, 16), 40));
+      // 桌面 letterbox 维持按留白比例取值（上限 40px）；手机端固定 24px
+      const f = letterbox ? Math.round(Math.min(Math.max(gutterY * 0.25, 16), 40)) : 24;
       featherStyle = {
         maskImage: `linear-gradient(to bottom, transparent ${top}px, #000 ${top + f}px, #000 ${
           top + height - f
@@ -1919,7 +1923,8 @@ function PhotoLayerContent({
 }
 
 // ===================== 照片交叉淡入 =====================
-const PHOTO_FADE_MS = 700;
+// 与 .carousel-slide 的 0.75s 横移同长同曲线：旧图淡出、新图淡入与卡片位移同时结束
+const PHOTO_FADE_MS = 750;
 const photoPreloadCache = new Map<string, Promise<void>>();
 
 // 提前把图片下载并 decode 好，切图时不再等 onLoad
@@ -1999,7 +2004,7 @@ function usePhotoCrossfade(src: string, duration = PHOTO_FADE_MS) {
       animations.push(
         el.animate([{ opacity: Number.isFinite(from) ? from : 1 }, { opacity: 0 }], {
           duration,
-          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          easing: 'cubic-bezier(0.33, 1, 0.68, 1)',
           fill: 'forwards',
         }),
       );
@@ -2008,7 +2013,7 @@ function usePhotoCrossfade(src: string, duration = PHOTO_FADE_MS) {
     animations.push(
       elNew.animate([{ opacity: 0 }, { opacity: 1 }], {
         duration,
-        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        easing: 'cubic-bezier(0.33, 1, 0.68, 1)',
         fill: 'forwards',
       }),
     );
@@ -2294,7 +2299,10 @@ function TripCarousel({
         >
           ←
         </button>
-        <span className="min-w-20 text-center text-xs tabular-nums tracking-wider text-[#CEA472]/80">
+        <span
+          key={activeIndex}
+          className="page-num-fade min-w-20 text-center text-xs tabular-nums tracking-wider text-[#CEA472]/80"
+        >
           {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
         </span>
         <button
@@ -2375,7 +2383,7 @@ function OverviewBackground({
 
   return (
     <div
-      className={`absolute inset-0 bg-[#0a0a0f] transition-opacity duration-700 ease-out ${
+      className={`trip-view-fade absolute inset-0 bg-[#0a0a0f] transition-opacity duration-700 ease-out ${
         hidden ? 'opacity-0' : 'opacity-100'
       }`}
     >
@@ -2955,7 +2963,9 @@ function TripDayView({
     ariaLabel: `查看第 ${i + 1} 张照片`,
     label: (
       <div className="text-[8px] uppercase tracking-wider text-[#CEA472] md:text-[10px]">
-        {String(i + 1).padStart(2, '0')}
+        <span key={i} className="page-num-fade">
+          {String(i + 1).padStart(2, '0')}
+        </span>
         <span className="ml-1 text-white/40">/ {String(photos.length).padStart(2, '0')}</span>
       </div>
     ),
