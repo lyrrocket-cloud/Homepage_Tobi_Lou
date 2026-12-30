@@ -566,14 +566,13 @@ function PhotoGalleryContent() {
   };
 
   return (
-    <div className="min-h-screen bg-transparent relative overflow-hidden">
+    <div className="min-h-screen bg-transparent relative overflow-x-clip">
       {/* 主内容区 */}
       <div className="relative z-10 pt-14">
         {/* 旅行集二级入口：内容第一行，与时间轴 / 网格同一条内容边界 */}
-        <div className={`${CONTENT_SHELL_CLASS} pb-4`}>
+        <div className={`${CONTENT_SHELL_CLASS}`}>
           <CollectionSubnav current="photos" />
-        </div>
-        <div className={`flex relative ${CONTENT_SHELL_CLASS}`}>
+          <div className="flex relative">
           {/* 时间轴切换按钮 - 移动端 */}
           {!isTimelineVisible && (
             <button
@@ -861,6 +860,7 @@ function PhotoGalleryContent() {
               </div>
             )}
           </main>
+        </div>
         </div>
       </div>
 

@@ -33,9 +33,7 @@ export default async function NotesPage() {
   return (
     <main className="relative z-10 min-h-screen pt-14 pb-24">
       <div className={`${CONTENT_SHELL_CLASS}`}>
-        <div className="mb-6">
-          <CollectionSubnav current="notes" />
-        </div>
+        <CollectionSubnav current="notes" />
         <div className="space-y-4 sm:space-y-6 photo-grid-fade">
           {/* Trip Gallery 在游记列表里作为第一项，和 NoteCard 间距一致 */}
           {trips.map((trip, index) => (

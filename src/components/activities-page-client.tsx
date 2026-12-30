@@ -101,7 +101,7 @@ const NAV_OFFSET = 64;
 
 // 地图高度：移动端沿用视口相关高度；桌面端锁成整页（父级高度链已固定为 100svh - 导航）
 const MAP_HEIGHT_CLASS =
-  'h-[76svh] min-h-[420px] lg:h-full lg:min-h-0';
+  'h-[38svh] min-h-[280px] shrink-0 lg:h-full lg:min-h-0';
 
 // 轨迹体积大，按行程拉一次后缓存，切换条目不再重复请求
 const trackCache = new Map<string, Promise<TripTrackData | null>>();
@@ -530,21 +530,18 @@ export function ActivitiesPageClient({
       : visibleCountText;
 
   return (
-    // 桌面端整页铺满：高度锁在「视口 - 导航」，不产生文档纵向滚动，地图吃掉剩余区域；
-    // 移动端保持原来的文档流（地图 + 列表上下排列，可滚动）
-    <main className="relative z-10 min-h-screen pt-14 pb-24 lg:flex lg:h-[100svh] lg:min-h-0 lg:flex-col lg:overflow-hidden lg:pb-0">
+    // 移动端与桌面端都是一屏锁定：地图吃掉固定高度，列表吃掉剩余区域，只有列表内部滚动
+    <main className="relative z-10 flex h-[100svh] flex-col overflow-hidden pt-14 pb-6 lg:min-h-0 lg:pb-0">
       {/* 旅行集二级入口：与地图说明共用同一条内容边界（居中留白 + 16px 内边距） */}
       <div className={`${CONTENT_SHELL_CLASS} w-full`}>
-        <div className="pb-4">
-          <CollectionSubnav current="activities" />
-        </div>
+        <CollectionSubnav current="activities" />
       </div>
-      <section aria-labelledby="activities-heading" className="lg:min-h-0 lg:flex-1">
+      <section aria-labelledby="activities-heading" className="max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col lg:min-h-0 lg:flex-1">
         <h2 id="activities-heading" className="sr-only">
           活动汇总
         </h2>
 
-        <div ref={mapRef} className="relative lg:h-full">
+        <div ref={mapRef} className="relative max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col lg:h-full">
           <ActivitiesMapPanel
             label="活动地图"
             points={sportPoints}
@@ -585,7 +582,7 @@ export function ActivitiesPageClient({
               移动端=地图下方的文档流区块（上下分区，不重叠），保持不透明深底、不加 backdrop-filter。
               移动端补一层与地图同色的深底：列表背后不再是地图而是全局背景照片，没有底色会露出亮带 */}
           <div
-            className="pointer-events-auto z-20 flex h-[46svh] max-h-[calc(76svh-11rem)] flex-col bg-[#0a0a0f] lg:absolute lg:inset-x-0 lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px] lg:bg-[#0a0a0f]/45 lg:shadow-[0_18px_50px_-12px_rgba(0,0,0,0.8)] lg:backdrop-blur-[10px]"
+            className="pointer-events-auto z-20 flex min-h-0 flex-1 flex-col bg-[#0a0a0f] lg:absolute lg:inset-x-0 lg:top-6 lg:bottom-12 lg:left-auto lg:right-[var(--act-panel-right)] lg:h-auto lg:max-h-none lg:w-[360px] lg:bg-[#0a0a0f]/45 lg:shadow-[0_18px_50px_-12px_rgba(0,0,0,0.8)] lg:backdrop-blur-[10px]"
             // 桌面端与地图左上说明共用同一条内容边界（居中留白 + 内边距）；移动端与地图同宽上下堆叠
             style={{ ['--act-panel-right' as string]: ACTIVITIES_PANEL_RIGHT }}
           >
@@ -664,10 +661,10 @@ export function ActivitiesPageClient({
               </div>
             </div>
 
-            <div className="relative min-h-0 flex-1">
+            <div className="relative flex min-h-0 flex-1 flex-col">
               <div
                 ref={listRef}
-                className="photo-grid-fade h-full space-y-2 overflow-y-auto px-3 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent"
+                className="photo-grid-fade flex-1 min-h-0 space-y-2 overflow-y-auto px-3 py-3 [scrollbar-width:thin] [scrollbar-color:rgba(206,164,114,0.45)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CEA472]/40 [&::-webkit-scrollbar-track]:bg-transparent"
               >
                 {visibleFeed.length === 0 ? (
                   <div className="flex h-full flex-col items-center justify-center px-4 text-center text-white/40">
