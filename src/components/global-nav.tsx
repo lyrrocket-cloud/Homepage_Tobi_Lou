@@ -102,8 +102,6 @@ export function GlobalNav() {
   const links = [
     { href: '/', label: '首页', external: false },
     { href: '/notes', label: '旅行集', external: false },
-    { href: '/photos', label: '影像集', external: false },
-    { href: '/activities', label: '活动集', external: false },
   ];
 
   return (
@@ -116,13 +114,16 @@ export function GlobalNav() {
           {/* 中间导航链接 */}
           <div className="flex items-center gap-4 md:gap-8">
             {links.map((link) => {
-              // 旅行集包含 /notes 以及所有 /trips/* 行程页（如 /trips/202610CSHK）
+              // 旅行集包含 /notes、所有 /trips/* 行程页，以及 /photos、/activities 二级入口页
               const isActive =
                 !link.external &&
                 (link.href === '/'
                   ? pathname === '/'
                   : link.href === '/notes'
-                    ? pathname.startsWith('/notes') || pathname.startsWith('/trips')
+                    ? pathname.startsWith('/notes') ||
+                      pathname.startsWith('/trips') ||
+                      pathname.startsWith('/photos') ||
+                      pathname.startsWith('/activities')
                     : pathname.startsWith(link.href));
 
               const className = isActive
