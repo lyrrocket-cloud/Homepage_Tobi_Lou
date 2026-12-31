@@ -109,7 +109,7 @@ export function GlobalNav() {
           <div className="w-0 md:w-10"></div>
 
           {/* 中间导航链接 */}
-          <div className="flex items-center gap-4 md:gap-8">
+          <div className="flex items-center gap-6 md:gap-12">
             {links.map((link) => {
               // 旅行包含 /notes、所有 /trips/* 行程页，以及 /photos、/videos、/activities 二级入口页
               const isActive =
