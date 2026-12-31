@@ -14,9 +14,12 @@ export default function VideosPage() {
         <CollectionSubnav current="videos" />
       </div>
       <div className={`${CONTENT_SHELL_CLASS} grid min-h-[56svh] place-items-center`}>
-        <p className="text-[13px] leading-none tracking-[0.08em] text-white/30">
-          视频内容整理中
-        </p>
+        <div className="flex flex-col items-center">
+          <span className="mb-3 block h-px w-6 bg-white/25" />
+          <p className="text-[13px] leading-none tracking-[0.08em] text-white/55 [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">
+            视频内容整理中
+          </p>
+        </div>
       </div>
     </main>
   );
