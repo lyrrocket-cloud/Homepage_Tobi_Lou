@@ -353,6 +353,8 @@ export function TripActivitiesMap({
   const trackSegmentsByDayRef = useRef<Map<number, [number, number][][]>>(new Map());
   const refitRef = useRef<() => void>(() => {});
   const fitDayRef = useRef<(day: number, animate: boolean) => void>(() => {});
+  // 挂载瓦片层的动作：延迟到首次取景之后再执行，见地图初始化处的说明
+  const attachTilesRef = useRef<(() => void) | null>(null);
   // 上一次取景的「Day + 选中活动」签名：同一 Day 内切换活动也要重新取景
   const lastFitKeyRef = useRef<string | null>(null);
   const fitTimerRef = useRef<number | null>(null);
@@ -523,8 +525,8 @@ export function TripActivitiesMap({
       // 底色 #0a0a0f：本地瓦片解码完之前，地图区域是可见的深色底而不是纯黑空白
       map.getContainer().style.background = '#0a0a0f';
 
-      // 初始直接落在当天第一个点附近，zoom 与按天取景的低倍一致，
-      // 避免先请求未托管的 z13 边缘瓦片
+      // 初始直接落在当天第一个点附近：这只是给 map 一个能放图层的视野，
+      // 瓦片层还没挂（见下方 attachTiles），所以这里的层级不会产生任何瓦片请求
       const initial = pointsRef.current.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
       const first = initial.find(p => p.day === activeDayRef.current) ?? initial[0];
       // 总览态（fitAll）不跳到第一个点：先落在兜底视野（同一轮 effect 内就会被 fitBounds 接管），
@@ -543,16 +545,28 @@ export function TripActivitiesMap({
       trackPane.style.zIndex = '380';
       trackPane.style.pointerEvents = 'none';
 
-      // 单层 LocalFirstTileLayer，避免 placeholder + main 双瓦片同 z/x/y 重复请求
-      new LocalFirstTileLayer(localTiles, {
-        minZoom: 3,
-        maxZoom: 19,
-        detectRetina: false,
-        updateWhenIdle: true,
-        keepBuffer: 4,
-        remoteFallback: REMOTE_TILE_FALLBACK,
-        onLocalTile: () => setUsingLocalTiles(true),
-      }).addTo(map);
+      // 单层 LocalFirstTileLayer，避免 placeholder + main 双瓦片同 z/x/y 重复请求。
+      // 但挂载时机推到「首次取景之后」（attachTiles）：GridLayer 在 addTo 的瞬间就会按当时的视野
+      // 请求一层瓦片，若这时视野还是上面估算的初始层级，随后 fitBounds 再跳到最终取景，
+      // 首帧就会先铺一层默认 zoom 的瓦片再切到最终层级（桌面端表现为闪一下）。
+      // 改后：首帧视野照旧设置（Leaflet 必须先有视野才能放图层），但没有瓦片层，
+      // 中间层级不会发出任何请求，最终取景落到哪里就只请求哪一层。
+      let tilesAttached = false;
+      const attachTiles = () => {
+        if (tilesAttached || !map) return;
+        tilesAttached = true;
+        new LocalFirstTileLayer(localTiles, {
+          minZoom: 3,
+          maxZoom: 19,
+          detectRetina: false,
+          updateWhenIdle: true,
+          keepBuffer: 4,
+          remoteFallback: REMOTE_TILE_FALLBACK,
+          onLocalTile: () => setUsingLocalTiles(true),
+        }).addTo(map);
+        applyTileStyle();
+      };
+      attachTilesRef.current = attachTiles;
 
       tilePane = map.getPane('tilePane');
       applyTileStyle();
@@ -573,6 +587,7 @@ export function TripActivitiesMap({
       abort?.abort();
       observer?.disconnect();
       window.removeEventListener('resize', applyTileStyle);
+      attachTilesRef.current = null;
       map?.remove();
       mapRef.current = null;
       markersRef.current = [];
@@ -594,7 +609,11 @@ export function TripActivitiesMap({
     const validPois = (pois ?? []).filter(
       p => Number.isFinite(p.lat) && Number.isFinite(p.lng),
     );
-    if (!valid.length && !validPois.length) return;
+    if (!valid.length && !validPois.length) {
+      // 没有点位就不会取景：此时直接挂上瓦片层，保持初始视野可见
+      attachTilesRef.current?.();
+      return;
+    }
 
     // 高亮口径：选中活动时只看它自己关联的照片点位；未选中时按 Day 高亮
     const isPointActive = (point: TripMapPointLike) => {
@@ -767,6 +786,8 @@ export function TripActivitiesMap({
     fitDay(activeDayRef.current, !firstFit);
     didFitRef.current = true;
     lastFitKeyRef.current = fitKey(activeDayRef.current, activePhotosRef.current);
+    // 视野已定，这时候才挂瓦片层：只按最终取景请求一层瓦片，不再先铺默认层级再切层级
+    attachTilesRef.current?.();
   }, [points, pois, mapReady, track]);
 
   // 左上角条目列表（运动/打卡）出现或高度变化时重新取景：
