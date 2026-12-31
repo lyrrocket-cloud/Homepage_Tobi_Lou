@@ -573,17 +573,6 @@ function PhotoGalleryContent() {
         <div className={`${CONTENT_SHELL_CLASS}`}>
           <CollectionSubnav current="photos" />
           <div className="flex relative">
-          {/* 时间轴切换按钮 - 移动端 */}
-          {!isTimelineVisible && (
-            <button
-              onClick={() => setIsTimelineVisible(true)}
-              className="lg:hidden fixed left-0 top-[108px] z-20 flex items-center justify-center border border-white/10 bg-[#0a0a0f]/70 p-2 text-white/60 backdrop-blur-md transition-colors hover:text-[#CEA472]"
-              title="显示时间轴"
-            >
-              <Menu className="w-4 h-4" />
-            </button>
-          )}
-
           {/* 左侧时间轴 */}
           <aside className={`min-h-[calc(100vh-65px)] sticky top-[65px] self-start transition-all duration-300 overflow-hidden animate-section-in ${
             isTimelineVisible ? 'w-48' : 'w-0 lg:w-48'
@@ -687,44 +676,71 @@ function PhotoGalleryContent() {
           </aside>
 
           {/* 右侧内容区 */}
-          <main className="flex-1 p-6">
-            {/* 分类筛选栏 */}
-            <div className="mb-6 flex items-center gap-3 flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap animate-section-in" style={{ animationDelay: '200ms' }}>
-              <span className="shrink-0 whitespace-nowrap text-sm text-gray-400">分类：</span>
-              <button
-                onClick={() => setSelectedCategories([])}
-                className={`shrink-0 whitespace-nowrap animate-chip-in px-2 py-1.5 text-sm font-medium transition-colors ${
-                  selectedCategories.length === 0
-                    ? 'text-[#CEA472]'
-                    : 'text-[#FFFFFF]/80 hover:text-[#CEA472]'
-                }`}
-                style={{ animationDelay: '220ms' }}
-              >
-                全部
-              </button>
-              <span className="shrink-0 whitespace-nowrap text-[#CEA472]/30">|</span>
-              {categories.map((cat, i) => {
-                const isActive = selectedCategories.includes(cat.id);
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => toggleCategoryFilter(cat.id)}
-                    className={`shrink-0 whitespace-nowrap animate-chip-in px-2 py-1.5 text-sm font-medium transition-colors ${
-                      isActive ? 'text-[#CEA472]'
-                        : 'text-[#FFFFFF]/80 hover:text-[#CEA472]'
-                    }`}
-                    style={{ animationDelay: `${280 + i * 60}ms` }}
-                  >
-                    {cat.name}
-                  </button>
-                );
-              })}
+          <main className="min-w-0 flex-1 p-6">
+            {/* 移动端首屏不占位的大标题（桌面隐藏），保证无障碍语义 */}
+            <h2 className="sr-only md:hidden">全部照片</h2>
+
+            {/* 分类筛选栏：左侧横滚分类 + 右侧移动端工具组 */}
+            <div className="mb-6 flex items-center gap-3 animate-section-in" style={{ animationDelay: '200ms' }}>
+              <div className="flex min-w-0 flex-1 items-center gap-3 flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible">
+                <span className="shrink-0 whitespace-nowrap text-sm text-gray-400">分类：</span>
+                <button
+                  onClick={() => setSelectedCategories([])}
+                  className={`shrink-0 whitespace-nowrap animate-chip-in px-2 py-1.5 text-sm font-medium transition-colors ${
+                    selectedCategories.length === 0
+                      ? 'text-[#CEA472]'
+                      : 'text-[#FFFFFF]/80 hover:text-[#CEA472]'
+                  }`}
+                  style={{ animationDelay: '220ms' }}
+                >
+                  全部
+                </button>
+                <span className="shrink-0 whitespace-nowrap text-[#CEA472]/30">|</span>
+                {categories.map((cat, i) => {
+                  const isActive = selectedCategories.includes(cat.id);
+                  return (
+                    <button
+                      key={cat.id}
+                      onClick={() => toggleCategoryFilter(cat.id)}
+                      className={`shrink-0 whitespace-nowrap animate-chip-in px-2 py-1.5 text-sm font-medium transition-colors ${
+                        isActive ? 'text-[#CEA472]'
+                          : 'text-[#FFFFFF]/80 hover:text-[#CEA472]'
+                      }`}
+                      style={{ animationDelay: `${280 + i * 60}ms` }}
+                    >
+                      {cat.name}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* 移动端工具组：时间轴 + 相册设置，固定不参与横滚 */}
+              <div className="flex shrink-0 items-center gap-1.5 md:hidden">
+                <button
+                  onClick={() => setIsTimelineVisible(true)}
+                  title="显示时间轴"
+                  className="flex h-8 w-8 items-center justify-center border border-white/10 text-white/55 transition-colors hover:text-[#CEA472]"
+                >
+                  <Menu className="w-4 h-4" />
+                </button>
+                <UnifiedPhotoManager
+                  onPhotoAdded={loadPhotos}
+                  renderTrigger={(open) => (
+                    <button
+                      onClick={open}
+                      title="相册设置"
+                      className="flex h-8 w-8 items-center justify-center border border-white/10 text-white/55 transition-colors hover:text-[#CEA472]"
+                    >
+                      <Settings className="w-4 h-4" />
+                    </button>
+                  )}
+                />
+              </div>
             </div>
 
-            {/* 标题 + 管理按钮 */}
-            <div className="mb-6 flex items-center justify-between animate-section-in" style={{ animationDelay: '300ms' }}>
-              <h2 className="sr-only md:hidden">全部照片</h2>
-              <h2 className="hidden md:flex text-xl font-semibold text-white items-center gap-2">
+            {/* 标题 + 管理按钮（移动端整块隐藏，桌面保持原样） */}
+            <div className="mb-6 hidden items-center justify-between md:flex animate-section-in" style={{ animationDelay: '300ms' }}>
+              <h2 className="text-xl font-semibold text-white flex items-center gap-2">
                 {selectedYear === 'all' ? '全部照片' : 
                   typeof selectedYear === 'number' ? `${selectedYear}年` :
                   specialYears.find(s => s.id === selectedYear)?.label || '照片汇总'

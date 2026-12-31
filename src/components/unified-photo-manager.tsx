@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, type ReactNode } from 'react';
 import Image from 'next/image';
 import {
   Dialog,
@@ -229,9 +229,11 @@ async function fetchPhotosFromDb(): Promise<{
 
 interface UnifiedPhotoManagerProps {
   onPhotoAdded?: () => void;
+  // 自定义入口按钮：移动端把齿轮收进分类行右侧工具组时复用同一套密码/管理流程
+  renderTrigger?: (open: () => void) => ReactNode;
 }
 
-export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) {
+export function UnifiedPhotoManager({ onPhotoAdded, renderTrigger }: UnifiedPhotoManagerProps) {
   // 基础状态
   const [isPasswordOpen, setIsPasswordOpen] = useState(false);
   const [isManageOpen, setIsManageOpen] = useState(false);
@@ -662,14 +664,16 @@ export function UnifiedPhotoManager({ onPhotoAdded }: UnifiedPhotoManagerProps) 
   return (
     <>
       {/* 管理按钮 */}
-      <Button
-        onClick={handleOpen}
-        variant="outline"
-        size="icon"
-        className="group border-0 shadow-none bg-transparent hover:bg-transparent"
-      >
-        <Settings className="w-4 h-4 text-white/40 transition-colors group-hover:text-white/70" />
-      </Button>
+      {renderTrigger ? renderTrigger(handleOpen) : (
+        <Button
+          onClick={handleOpen}
+          variant="outline"
+          size="icon"
+          className="group border-0 shadow-none bg-transparent hover:bg-transparent"
+        >
+          <Settings className="w-4 h-4 text-white/40 transition-colors group-hover:text-white/70" />
+        </Button>
+      )}
 
       {/* 密码验证弹窗 */}
       <Dialog open={isPasswordOpen} onOpenChange={setIsPasswordOpen}>
