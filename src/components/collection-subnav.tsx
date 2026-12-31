@@ -13,12 +13,13 @@ const ITEMS = [
 
 export type CollectionSection = (typeof ITEMS)[number]['key'];
 
-// 桌面端保持纯文字静态条（无背景、无胶囊）；手机端升级为吸顶条：
-// 下滑隐藏、上滑回位，动效只做位移与淡出
+// 桌面端保持纯文字静态条（无背景、无胶囊）；手机端是吸顶的渐隐雾带：
+// 无底色边界、无分割线，四项等分，下滑隐藏、上滑回位，动效只做位移与淡出
 const CONTAINER_CLASS =
-  'flex h-11 items-center gap-5 text-[12px] leading-none tracking-[0.08em] md:gap-7 ' +
-  'max-md:sticky max-md:top-[44px] max-md:z-30 max-md:-mx-4 max-md:border-b ' +
-  'max-md:border-white/[0.06] max-md:bg-[#0a0a0f]/85 max-md:px-4 max-md:backdrop-blur-md ' +
+  'flex h-11 items-center gap-7 text-[12px] leading-none tracking-[0.08em] ' +
+  'max-md:sticky max-md:top-[44px] max-md:z-30 max-md:-mx-4 max-md:-mt-3 max-md:h-14 max-md:gap-0 max-md:px-4 ' +
+  'max-md:bg-[linear-gradient(to_bottom,rgba(10,10,15,0.92)_0%,rgba(10,10,15,0.6)_55%,rgba(10,10,15,0)_100%)] ' +
+  'max-md:backdrop-blur-[3px] max-md:text-[13px] max-md:tracking-[0.04em] ' +
   'max-md:transition-[transform,opacity] max-md:duration-200 max-md:ease-[cubic-bezier(0.33,1,0.68,1)] ' +
   'max-md:motion-reduce:transition-none';
 
@@ -68,8 +69,8 @@ export function CollectionSubnav({ current }: CollectionSubnavProps) {
             key={item.key}
             href={item.href}
             aria-current={active ? 'page' : undefined}
-            className={`transition-colors ${
-              active ? 'text-white' : 'text-white/35 hover:text-white/70'
+            className={`block max-md:flex-1 max-md:text-center transition-colors ${
+              active ? 'text-white' : 'text-white/45 hover:text-white/75'
             }`}
           >
             {item.label}
