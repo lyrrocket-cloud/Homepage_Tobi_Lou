@@ -18,7 +18,7 @@ interface Tool {
  * 全局毛玻璃导航栏
  * 在 layout 中全局渲染，路由切换时不会重新渲染。
  * 根据当前路径自动高亮对应导航项。
- * 工具箱支持下拉菜单，实现苹果风格的丝滑展开/收起动画。
+ * 工具支持下拉菜单，实现苹果风格的丝滑展开/收起动画。
  */
 export function GlobalNav() {
   const pathname = usePathname();
@@ -97,7 +97,7 @@ export function GlobalNav() {
 
   const links = [
     { href: '/', label: '首页', external: false },
-    { href: '/notes', label: '旅行集', external: false },
+    { href: '/notes', label: '旅行', external: false },
   ];
 
   return (
@@ -110,7 +110,7 @@ export function GlobalNav() {
           {/* 中间导航链接 */}
           <div className="flex items-center gap-4 md:gap-8">
             {links.map((link) => {
-              // 旅行集包含 /notes、所有 /trips/* 行程页，以及 /photos、/activities 二级入口页
+              // 旅行包含 /notes、所有 /trips/* 行程页，以及 /photos、/videos、/activities 二级入口页
               const isActive =
                 !link.external &&
                 (link.href === '/'
@@ -148,7 +148,7 @@ export function GlobalNav() {
             );
           })}
 
-          {/* 工具箱下拉菜单 - 苹果风格动画 */}
+          {/* 工具下拉菜单 - 苹果风格动画 */}
           <div
             className="relative"
             ref={toolsRef}
@@ -156,25 +156,9 @@ export function GlobalNav() {
             onMouseLeave={handleMouseLeave}
           >
             <button
-              className="text-[#FFFFFF]/80 hover:text-[#CEA472] transition-colors text-sm font-medium flex items-center gap-1"
+              className="text-[#FFFFFF]/80 hover:text-[#CEA472] transition-colors text-sm font-medium"
             >
-              工具箱
-              {/* 下拉箭头 */}
-              <svg
-                className={`w-3 h-3 transition-transform duration-300 ${
-                  showTools ? 'rotate-180' : ''
-                }`}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
+              工具
             </button>
 
             {/* 下拉菜单容器 - 使用 CSS Grid 实现高度动画 */}
