@@ -577,7 +577,7 @@ function PhotoGalleryContent() {
           {!isTimelineVisible && (
             <button
               onClick={() => setIsTimelineVisible(true)}
-              className="lg:hidden fixed left-0 top-24 z-30 bg-[#CEA472] text-[#0a0a0f] p-1.5 shadow-lg"
+              className="lg:hidden fixed left-0 top-[108px] z-20 flex items-center justify-center border border-white/10 bg-[#0a0a0f]/70 p-2 text-white/60 backdrop-blur-md transition-colors hover:text-[#CEA472]"
               title="显示时间轴"
             >
               <Menu className="w-4 h-4" />
@@ -689,11 +689,11 @@ function PhotoGalleryContent() {
           {/* 右侧内容区 */}
           <main className="flex-1 p-6">
             {/* 分类筛选栏 */}
-            <div className="mb-6 flex items-center gap-3 flex-wrap animate-section-in" style={{ animationDelay: '200ms' }}>
-              <span className="text-sm text-gray-400">分类：</span>
+            <div className="mb-6 flex items-center gap-3 flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap animate-section-in" style={{ animationDelay: '200ms' }}>
+              <span className="shrink-0 whitespace-nowrap text-sm text-gray-400">分类：</span>
               <button
                 onClick={() => setSelectedCategories([])}
-                className={`animate-chip-in px-2 py-1.5 text-sm font-medium transition-colors ${
+                className={`shrink-0 whitespace-nowrap animate-chip-in px-2 py-1.5 text-sm font-medium transition-colors ${
                   selectedCategories.length === 0
                     ? 'text-[#CEA472]'
                     : 'text-[#FFFFFF]/80 hover:text-[#CEA472]'
@@ -702,14 +702,14 @@ function PhotoGalleryContent() {
               >
                 全部
               </button>
-              <span className="text-[#CEA472]/30">|</span>
+              <span className="shrink-0 whitespace-nowrap text-[#CEA472]/30">|</span>
               {categories.map((cat, i) => {
                 const isActive = selectedCategories.includes(cat.id);
                 return (
                   <button
                     key={cat.id}
                     onClick={() => toggleCategoryFilter(cat.id)}
-                    className={`animate-chip-in px-2 py-1.5 text-sm font-medium transition-colors ${
+                    className={`shrink-0 whitespace-nowrap animate-chip-in px-2 py-1.5 text-sm font-medium transition-colors ${
                       isActive ? 'text-[#CEA472]'
                         : 'text-[#FFFFFF]/80 hover:text-[#CEA472]'
                     }`}
@@ -723,7 +723,8 @@ function PhotoGalleryContent() {
 
             {/* 标题 + 管理按钮 */}
             <div className="mb-6 flex items-center justify-between animate-section-in" style={{ animationDelay: '300ms' }}>
-              <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+              <h2 className="sr-only md:hidden">全部照片</h2>
+              <h2 className="hidden md:flex text-xl font-semibold text-white items-center gap-2">
                 {selectedYear === 'all' ? '全部照片' : 
                   typeof selectedYear === 'number' ? `${selectedYear}年` :
                   specialYears.find(s => s.id === selectedYear)?.label || '照片汇总'
