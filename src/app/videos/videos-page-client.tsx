@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Calendar, ChevronLeft, MapPin, Menu, Play, Video } from 'lucide-react';
+import { Calendar, ChevronLeft, MapPin, Menu, Video } from 'lucide-react';
 import { CollectionSubnav } from '@/components/collection-subnav';
 import { CardContent } from '@/components/ui/card';
 import { sizedImageUrl } from '@/lib/image-url';
@@ -229,7 +229,7 @@ export function VideoCollection({ items }: { items: VideoItemPayload[] }) {
                   <button
                     onClick={() => setIsTimelineVisible(true)}
                     title="显示时间轴"
-                    className="flex h-8 w-8 items-center justify-center border border-white/10 text-white/55 transition-colors hover:text-[#CEA472]"
+                    className="flex h-8 w-8 items-center justify-center text-white/55 transition-colors hover:text-[#CEA472]"
                   >
                     <Menu className="w-4 h-4" />
                   </button>
@@ -255,11 +255,11 @@ export function VideoCollection({ items }: { items: VideoItemPayload[] }) {
               {/* 视频网格 */}
               {filteredItems.length === 0 ? (
                 <div
-                  className="flex flex-col items-center justify-center h-64 text-gray-500 animate-section-in"
+                  className="flex flex-col items-center justify-center h-64 text-white/55 animate-section-in"
                   style={{ animationDelay: '400ms' }}
                 >
                   <Video className="w-12 h-12 mb-4 opacity-50" />
-                  <p>暂无视频</p>
+                  <p className="[text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">暂无视频</p>
                   <p className="text-sm mt-1">视频会随行程自动汇总到这里</p>
                 </div>
               ) : (
@@ -277,11 +277,6 @@ export function VideoCollection({ items }: { items: VideoItemPayload[] }) {
                     >
                       <div className="relative aspect-[4/3] overflow-hidden">
                         <VideoCover cover={item.cover} fallback={item.tripCover} alt={item.title} />
-
-                        <div className="absolute top-2 right-2 flex items-center gap-1 bg-black/60 px-2 py-0.5 text-xs text-[#CEA472] backdrop-blur-sm">
-                          <Play className="w-3 h-3" />
-                          <span>视频</span>
-                        </div>
 
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                       </div>

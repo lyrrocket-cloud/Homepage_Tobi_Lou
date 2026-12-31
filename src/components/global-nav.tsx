@@ -58,8 +58,9 @@ export function GlobalNav() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // 鼠标进入时清除定时器
+  // 鼠标进入时清除定时器（触屏设备无 hover，跳过：否则首次 tap 会先被兼容 mouseenter 打开、再被 click 收起）
   const handleMouseEnter = () => {
+    if (!window.matchMedia('(hover: hover)').matches) return;
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
@@ -156,7 +157,11 @@ export function GlobalNav() {
             onMouseLeave={handleMouseLeave}
           >
             <button
-              className="text-[#FFFFFF]/80 hover:text-[#CEA472] transition-colors text-sm font-medium"
+              type="button"
+              onClick={() => setShowTools(v => !v)}
+              aria-haspopup="menu"
+              aria-expanded={showTools}
+              className="flex h-5 items-center leading-none text-[#FFFFFF]/80 hover:text-[#CEA472] transition-colors text-sm font-medium"
             >
               工具
             </button>

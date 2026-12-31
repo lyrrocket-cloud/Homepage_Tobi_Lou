@@ -719,7 +719,7 @@ function PhotoGalleryContent() {
                 <button
                   onClick={() => setIsTimelineVisible(true)}
                   title="显示时间轴"
-                  className="flex h-8 w-8 items-center justify-center border border-white/10 text-white/55 transition-colors hover:text-[#CEA472]"
+                  className="flex h-8 w-8 items-center justify-center text-white/55 transition-colors hover:text-[#CEA472]"
                 >
                   <Menu className="w-4 h-4" />
                 </button>
@@ -729,7 +729,7 @@ function PhotoGalleryContent() {
                     <button
                       onClick={open}
                       title="相册设置"
-                      className="flex h-8 w-8 items-center justify-center border border-white/10 text-white/55 transition-colors hover:text-[#CEA472]"
+                      className="flex h-8 w-8 items-center justify-center text-white/55 transition-colors hover:text-[#CEA472]"
                     >
                       <Settings className="w-4 h-4" />
                     </button>
@@ -768,9 +768,9 @@ function PhotoGalleryContent() {
                 ))}
               </div>
             ) : filteredPhotos.length === 0 && filteredAlbums.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-64 text-gray-500 animate-section-in" style={{ animationDelay: '400ms' }}>
+              <div className="flex flex-col items-center justify-center h-64 text-white/55 animate-section-in" style={{ animationDelay: '400ms' }}>
                 <Camera className="w-12 h-12 mb-4 opacity-50" />
-                <p>暂无照片</p>
+                <p className="[text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">暂无照片</p>
                 <p className="text-sm mt-1">点击右上角&quot;管理&quot;添加照片</p>
               </div>
             ) : (

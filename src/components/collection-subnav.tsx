@@ -70,7 +70,7 @@ export function CollectionSubnav({ current }: CollectionSubnavProps) {
             href={item.href}
             aria-current={active ? 'page' : undefined}
             className={`block max-md:text-center transition-colors ${
-              active ? 'text-white' : 'text-white/45 hover:text-white/75'
+              active ? 'text-[#CEA472]' : 'text-[#FFFFFF]/80 hover:text-[#CEA472]'
             }`}
           >
             {item.label}

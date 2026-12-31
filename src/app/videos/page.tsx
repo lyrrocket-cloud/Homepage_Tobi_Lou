@@ -8,7 +8,7 @@ import { readTripSettings } from '@/lib/trip-settings-server';
 import { tripEntries } from '@/lib/trips-generated';
 
 export const metadata: Metadata = {
-  title: '旅行集 · 视频',
+  title: '旅行 · 视频',
   description: '旅行影像与短片合集。',
 };
 
