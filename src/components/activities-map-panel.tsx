@@ -149,6 +149,9 @@ export function ActivitiesMapPanel({
           maxFitZoom={maxFitZoom}
           // 只有一个点的活动（骑行/桨板等没有轨迹）保持原来的 13：再放大反而看不出位置
           singlePointMaxZoom={13}
+          // 手机端这块地图只有 38svh，瓦片再用默认深色滤镜会连地名都读不出来：
+          // 打开更亮的一档滤镜（桌面端不受影响，仍走默认滤镜）
+          brighterTilesOnCompact
         />
       </div>
 
@@ -156,6 +159,10 @@ export function ActivitiesMapPanel({
         浮层文字区渐变压暗：只压地图、不拦鼠标（pointer-events: none）。
         移动端底部一条自下而上（让地图底边压到与列表同色的近实底，两者拼接处不出现色差），
         顶部再来一条自上而下（只有移动端会把说明文字直接压在地图上）。
+        两条都只为「边缘不露亮带 + 文字对比」服务，峰值与高度都收到刚好够用的范围：
+        顶部峰值 0.8 收到 96px（说明文字区高度），底部 0.93 只保留在最底边、
+        30% 处已降到 0.55 —— 手机端地图本身只有 38svh（约 320px），
+        原来的 140px 顶部 + 54% 底部会把整块地图压到近黑（实测平均亮度 14.8/255）。
         桌面端不再有左右两侧的大范围压暗层：地图从左缘一直连续铺到屏幕右缘，
         不会再被左侧 0.92 渐变与右侧 panelWidth+220 渐变切出明暗分区；
         文字可读性交给说明文字的 text-shadow 和右侧浮层自己的毛玻璃面板。
@@ -163,18 +170,18 @@ export function ActivitiesMapPanel({
       */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[54%] lg:hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[30%] lg:hidden"
         style={{
           background:
-            'linear-gradient(to top, rgba(10,10,15,0.93) 0%, rgba(10,10,15,0.88) 46%, rgba(10,10,15,0.55) 74%, rgba(10,10,15,0) 100%)',
+            'linear-gradient(to top, rgba(10,10,15,0.93) 0%, rgba(10,10,15,0.55) 34%, rgba(10,10,15,0.18) 66%, rgba(10,10,15,0) 100%)',
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[140px] lg:hidden"
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[96px] lg:hidden"
         style={{
           background:
-            'linear-gradient(to bottom, rgba(10,10,15,0.92) 0%, rgba(10,10,15,0.72) 48%, rgba(10,10,15,0) 100%)',
+            'linear-gradient(to bottom, rgba(10,10,15,0.8) 0%, rgba(10,10,15,0.45) 55%, rgba(10,10,15,0) 100%)',
         }}
       />
 

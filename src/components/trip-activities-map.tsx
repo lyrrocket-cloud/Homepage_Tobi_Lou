@@ -78,6 +78,9 @@ interface TripActivitiesMapProps {
   activePoiKey?: string | null;
   // 点击打卡点位（与列表联动）
   onSelectPoi?: (key: string) => void;
+  // 手机 / 平板（< lg）是否用更亮的瓦片滤镜：活动页的小地图（38svh）上下都有边缘压暗层，
+  // 0.66 的亮度叠上去后地名读不出来；行程页地图更大、压暗层不同，保持原滤镜不传即可
+  brighterTilesOnCompact?: boolean;
 }
 
 // GeoJSON（[lng, lat]）转 Leaflet 的 [lat, lng]，按 feature.properties.day 分组
@@ -338,6 +341,7 @@ export function TripActivitiesMap({
   pois,
   activePoiKey,
   onSelectPoi,
+  brighterTilesOnCompact = false,
 }: TripActivitiesMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -376,9 +380,14 @@ export function TripActivitiesMap({
   const fitAllRef = useRef(fitAllWhenIdle ?? false);
   const didFitRef = useRef(false);
   const isCompactRef = useRef(false);
+  const brighterTilesRef = useRef(brighterTilesOnCompact);
   const [mapReady, setMapReady] = useState(false);
   // 至少一张瓦片来自 /tiles：版权署名额外注明本地离线瓦片
   const [usingLocalTiles, setUsingLocalTiles] = useState(false);
+
+  useEffect(() => {
+    brighterTilesRef.current = brighterTilesOnCompact;
+  }, [brighterTilesOnCompact]);
 
   useEffect(() => {
     activeDayRef.current = activeDay;
@@ -455,17 +464,24 @@ export function TripActivitiesMap({
     let observer: ResizeObserver | null = null;
     let abort: AbortController | null = null;
 
-    // 浅色 OSM 瓦片做深色化处理，贴合站点深色风格
-    // 桌面与移动端统一滤镜：反相 + 降饱和压到近 #0a0a0f 的深色底。
+    // 浅色 OSM 瓦片做深色化处理，贴合站点深色风格。
+    // 桌面（lg 及以上）滤镜：反相 + 降饱和压到近 #0a0a0f 的深色底。
     // brightness 0.66（原 0.42）把地名从近黑的暗灰抬到可读的中间灰，陆地/水系/等高线也能看出层次；
     // contrast 1.04 让反相后的暗部保留边界而不发灰，整体仍是深色暗金基调，不向亮色地图靠。
+    // 手机 / 平板（< lg）在活动页另用一档更亮的滤镜（brighterTilesOnCompact）：
+    // 那块地图只有 38svh、上下还有边缘渐变，brightness 0.66 叠上去后地名几乎读不出来，
+    // 因此把亮度抬到 0.95、少降一点饱和；行程页地图不传该开关，仍是 0.66。
     // 滤镜只挂在瓦片 pane 上，轨迹图层、点位与浮层都不受影响。
+    const TILE_FILTER_WIDE = 'invert(1) grayscale(0.82) brightness(0.66) saturate(0.5) contrast(1.04)';
+    const TILE_FILTER_COMPACT = 'invert(1) grayscale(0.7) brightness(0.95) saturate(0.55) contrast(1.05)';
     let tilePane: HTMLElement | undefined = undefined;
     const applyTileStyle = () => {
       isCompactRef.current = window.innerWidth < 768;
       if (!tilePane) return;
+      // 断点与移动端压暗层一致（lg = 1024px），避免 768–1023 用「桌面滤镜 + 移动端压暗」；
+      // 只有活动页的小地图才会打开 brighterTilesOnCompact，行程页仍是原来的 0.66
       tilePane.style.filter =
-        'invert(1) grayscale(0.82) brightness(0.66) saturate(0.5) contrast(1.04)';
+        brighterTilesRef.current && window.innerWidth < 1024 ? TILE_FILTER_COMPACT : TILE_FILTER_WIDE;
       tilePane.style.opacity = '1';
     };
 
