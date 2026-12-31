@@ -2973,7 +2973,10 @@ function TripDayView({
     ),
   }));
 
-  const maskWrap = 'pointer-events-none absolute inset-0 w-full overflow-hidden';
+  // 手机端照片层与总览共用同一条舞台带（--stage-top / --stage-h），切到 Day 详情时
+  // 照片盒不上下错位；md 以上仍保持原来的满屏居中
+  const maskWrap =
+    'pointer-events-none absolute inset-0 w-full overflow-hidden max-md:bottom-auto max-md:top-[var(--stage-top,0px)] max-md:h-[var(--stage-h,100%)]';
   const maskStyle: CSSProperties = {
     maskImage: 'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
     WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
