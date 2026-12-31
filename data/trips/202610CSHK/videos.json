@@ -1,0 +1,51 @@
+{
+  "slug": "202610CSHK",
+  "generatedAt": "2026-12-31T00:00:00",
+  "videos": [
+    {
+      "bvid": "BV1zaypzREPp",
+      "page": 1,
+      "title": "麦理浩径｜最拥挤的城，却把一半留给山海",
+      "short": "麦理浩径",
+      "cover": "https://i2.hdslb.com/bfs/archive/41ad94b1f4822d2721b5ba1d4f6fcc383f295486.jpg@480w_270h_1c.webp",
+      "embedUrl": "//player.bilibili.com/player.html?bvid=BV1zaypzREPp&page=1&high_quality=1&danmaku=0&muted=0&autoplay=0",
+      "note": "由行程页 TRIP_VIDEOS 回填，供视频汇总页读取"
+    },
+    {
+      "bvid": "BV1ZT1xzYEfF",
+      "page": 1,
+      "title": "香港一日｜从旺角走到太平山顶看夜景",
+      "short": "香港一日",
+      "cover": "https://i2.hdslb.com/bfs/archive/8709ce9e9e03ed69957b697d48612891046c4ea1.jpg@480w_270h_1c.webp",
+      "embedUrl": "//player.bilibili.com/player.html?bvid=BV1ZT1xzYEfF&page=1&high_quality=1&danmaku=0&muted=0&autoplay=0",
+      "note": "由行程页 TRIP_VIDEOS 回填，供视频汇总页读取"
+    },
+    {
+      "bvid": "BV1oHn86wEHe",
+      "page": 1,
+      "title": "一封侨批过南洋，千年潮汕在眼前",
+      "short": "千年潮汕",
+      "cover": "https://i2.hdslb.com/bfs/archive/d8f2b96f4375a1743c2d19092e3b7e2727902584.jpg@480w_270h_1c.webp",
+      "embedUrl": "//player.bilibili.com/player.html?bvid=BV1oHn86wEHe&page=1&high_quality=1&danmaku=0&muted=0&autoplay=0",
+      "note": "由行程页 TRIP_VIDEOS 回填，供视频汇总页读取"
+    },
+    {
+      "bvid": "BV17Jx76CEJe",
+      "page": 1,
+      "title": "去一趟潮汕，记得多带一个胃",
+      "short": "潮汕美食",
+      "cover": "https://i1.hdslb.com/bfs/archive/18bceafbd170285064170824278e6fe65773fc74.jpg@480w_270h_1c.webp",
+      "embedUrl": "//player.bilibili.com/player.html?bvid=BV17Jx76CEJe&page=1&high_quality=1&danmaku=0&muted=0&autoplay=0",
+      "note": "由行程页 TRIP_VIDEOS 回填，供视频汇总页读取"
+    },
+    {
+      "bvid": "BV1d4456NENk",
+      "page": 1,
+      "title": "环游南澳岛，追着灯塔和海风",
+      "short": "南澳岛",
+      "cover": "https://i1.hdslb.com/bfs/archive/3d77121a483d0508f83a5dac2793a91c3957e284.jpg@480w_270h_1c.webp",
+      "embedUrl": "//player.bilibili.com/player.html?bvid=BV1d4456NENk&page=1&high_quality=1&danmaku=0&muted=0&autoplay=0",
+      "note": "由行程页 TRIP_VIDEOS 回填，供视频汇总页读取"
+    }
+  ]
+}
