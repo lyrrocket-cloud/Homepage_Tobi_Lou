@@ -682,11 +682,11 @@ function PhotoGalleryContent() {
 
             {/* 分类筛选栏：左侧横滚分类 + 右侧移动端工具组 */}
             <div className="mb-6 flex items-center gap-3 animate-section-in" style={{ animationDelay: '200ms' }}>
-              <div className="flex min-w-0 flex-1 items-center gap-3 flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible">
-                <span className="shrink-0 whitespace-nowrap text-sm text-gray-400">分类：</span>
+              <div className="flex min-w-0 flex-1 items-center gap-1.5 flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:gap-3 md:overflow-visible">
+                <span className="hidden shrink-0 whitespace-nowrap text-sm text-gray-400 md:inline">分类：</span>
                 <button
                   onClick={() => setSelectedCategories([])}
-                  className={`shrink-0 whitespace-nowrap animate-chip-in px-2 py-1.5 text-sm font-medium transition-colors ${
+                  className={`shrink-0 whitespace-nowrap animate-chip-in px-1 py-1.5 text-xs font-medium transition-colors md:px-2 md:text-sm ${
                     selectedCategories.length === 0
                       ? 'text-[#CEA472]'
                       : 'text-[#FFFFFF]/80 hover:text-[#CEA472]'
@@ -702,7 +702,7 @@ function PhotoGalleryContent() {
                     <button
                       key={cat.id}
                       onClick={() => toggleCategoryFilter(cat.id)}
-                      className={`shrink-0 whitespace-nowrap animate-chip-in px-2 py-1.5 text-sm font-medium transition-colors ${
+                      className={`shrink-0 whitespace-nowrap animate-chip-in px-1 py-1.5 text-xs font-medium transition-colors md:px-2 md:text-sm ${
                         isActive ? 'text-[#CEA472]'
                           : 'text-[#FFFFFF]/80 hover:text-[#CEA472]'
                       }`}
